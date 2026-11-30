@@ -1,0 +1,11 @@
+machine_id,name,ip,environment,service_name,port,timeout
+srv-web-01,web01,192.0.2.10,production,ssh,22,3
+srv-web-01,web01,192.0.2.10,production,http,80,2
+srv-web-01,web01,192.0.2.10,production,https,443,2
+srv-db-01,db01,192.0.2.20,production,ssh,22,3
+srv-db-01,db01,192.0.2.20,production,postgresql,5432,5
+srv-test-01,test01,192.0.2.30,test,ssh,22,
+srv-test-01,test01,192.0.2.30,test,http-alt,8080,2
+pc-admin-01,poste-admin,192.0.2.40,test,,,
+srv-bad-ip,ip-invalide,999.0.2.1,test,ssh,22,3
+srv-bad-port,port-invalide,192.0.2.50,test,custom,0,3

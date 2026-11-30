@@ -1,0 +1,14 @@
+{
+  "results": [
+    {"machine_id": "srv-web-01", "port": 22, "timestamp": "2026-11-30T09:00:00+00:00", "status": "UP"},
+    {"machine_id": "srv-web-01", "port": 80, "timestamp": "2026-11-30T09:00:00+00:00", "status": "UP"},
+    {"machine_id": "srv-web-01", "port": 443, "timestamp": "2026-11-30T09:00:00+00:00", "status": "DOWN", "detail": "connexion refusée (simulée)"},
+    {"machine_id": "srv-db-01", "port": 22, "timestamp": "2026-11-30T09:00:01+00:00", "status": "UP"},
+    {"machine_id": "srv-db-01", "port": 5432, "timestamp": "2026-11-30T09:00:01+00:00", "status": "ERROR", "detail": "délai dépassé (simulé)"},
+    {"machine_id": "srv-test-01", "port": 22, "timestamp": "2026-11-30T09:00:02+00:00", "status": "UP"},
+    {"machine_id": "srv-test-01", "port": 8080, "timestamp": "2026-11-30T08:55:00+00:00", "status": "UP"},
+    {"machine_id": "srv-test-01", "port": 8080, "timestamp": "2026-11-30T09:00:02+00:00", "status": "DOWN", "detail": "résultat plus récent pour le même service"},
+    {"machine_id": "srv-inconnu-99", "port": 22, "timestamp": "2026-11-30T09:00:03+00:00", "status": "UP"},
+    {"machine_id": "srv-web-01", "port": 22, "timestamp": "2026-11-30T09:00:04+00:00", "status": "MAYBE"}
+  ]
+}
