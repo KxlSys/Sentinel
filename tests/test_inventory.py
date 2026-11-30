@@ -138,11 +138,24 @@ class FileErrorsTest(InventoryTestCase):
         path.write_bytes(b"\xef\xbb\xbf" + json.dumps({"machines": [machine()]}).encode("utf-8"))
         self.assertEqual(len(inventory.load_inventory(path, 3.0).machines), 1)
 
-    def test_csv_inconsistent_rows_and_missing_column(self):
+    def test_csv_same_id_with_other_attributes_is_a_duplicate(self):
+        """Même identifiant, autre IP : doublon ; la première machine valide est conservée (comme en JSON)."""
         path = self.folder / "inv.csv"
         path.write_text("machine_id,name,ip,environment,service_name,port,timeout\n"
-                        "m1,web,192.0.2.1,test,ssh,22,3\nm1,web,192.0.2.99,test,http,80,3\n", encoding="utf-8")
-        self.assertEqual([a.code for a in inventory.load_inventory(path, 3.0).anomalies], ["INCONSISTENT_ROWS"])
+                        "m1,web,192.0.2.1,test,ssh,22,3\nm1,web,192.0.2.1,test,http,80,3\n"
+                        "m1,doublon,192.0.2.99,test,ssh,22,3\n", encoding="utf-8")
+        result = inventory.load_inventory(path, 3.0)
+        self.assertEqual([(m.name, len(m.services)) for m in result.machines], [("web", 2)])
+        self.assertEqual([a.code for a in result.anomalies], ["DUPLICATE_ID"])
+
+    def test_csv_header_only_is_an_empty_inventory(self):
+        path = self.folder / "vide.csv"
+        path.write_text("machine_id,name,ip,environment,service_name,port,timeout\n", encoding="utf-8")
+        result = inventory.load_inventory(path, 3.0)
+        self.assertEqual((result.machines, result.anomalies), ([], []))
+
+    def test_csv_missing_column(self):
+        path = self.folder / "inv.csv"
         path.write_text("machine_id,name,ip\nm1,web,192.0.2.1\n", encoding="utf-8")
         with self.assertRaises(InventoryError):
             inventory.load_inventory(path, 3.0)

@@ -1,0 +1,25 @@
+Nov 30 10:03:10 srv-web sshd[1004]: Failed password for root from 203.0.113.10 port 50004 ssh2
+Nov 30 10:00:05 srv-web sshd[1001]: Failed password for root from 203.0.113.10 port 50001 ssh2
+Nov 30 10:01:00 srv-web sshd[1002]: Failed password for invalid user test from 203.0.113.10 port 50002 ssh2
+Nov 30 10:02:30 srv-web sshd[1003]: Failed password for root from 203.0.113.10 port 50003 ssh2
+Nov 30 10:04:50 srv-web sshd[1005]: Failed password for admin from 203.0.113.10 port 50005 ssh2
+Nov 30 10:00:00 srv-web sshd[2001]: Failed password for root from 198.51.100.7 port 51001 ssh2
+Nov 30 10:05:00 srv-web sshd[2002]: Failed password for root from 198.51.100.7 port 51002 ssh2
+Nov 30 10:12:00 srv-web sshd[2003]: Failed password for root from 198.51.100.7 port 51003 ssh2
+Nov 30 10:20:00 srv-web sshd[2004]: Failed password for root from 198.51.100.7 port 51004 ssh2
+Nov 30 10:31:00 srv-web sshd[2005]: Failed password for root from 198.51.100.7 port 51005 ssh2
+2026-11-30T11:00:00 srv-bdd sshd[3001]: Failed password for admin from 192.0.2.50 port 52001 ssh2
+2026-11-30T11:02:00 srv-bdd sshd[3002]: Failed password for admin from 192.0.2.50 port 52002 ssh2
+2026-11-30T11:06:00 srv-bdd sshd[3004]: Accepted password for admin from 192.0.2.50 port 52004 ssh2
+2026-11-30T11:04:00 srv-bdd sshd[3003]: Failed password for admin from 192.0.2.50 port 52003 ssh2
+2026-11-30T11:10:00 srv-bdd sshd[4001]: Failed password for alice from 192.0.2.60 port 53001 ssh2
+2026-11-30T11:11:00 srv-bdd sshd[4002]: Failed password for alice from 192.0.2.60 port 53002 ssh2
+2026-11-30T11:12:00 srv-bdd sshd[4003]: Accepted password for alice from 192.0.2.60 port 53003 ssh2
+Nov 30 12:00:00 srv-web sshd[5001]: Failed password for bob from 192.0.2.70 port 54001 ssh2
+Nov 30 12:01:00 srv-web sshd[5002]: Failed password for bob from 192.0.2.70 port 54002 ssh2
+Nov 30 12:02:00 srv-web sshd[5003]: Failed password for bob from 192.0.2.70 port 54003 ssh2
+Nov 30 12:30:00 srv-web sshd[5004]: Accepted publickey for bob from 192.0.2.70 port 54004 ssh2
+Nov 30 12:31:00 srv-web CRON[6001]: pam_unix(cron:session): session opened for user root
+ceci n'est pas une ligne de log
+Nov 99 25:00:00 srv-web sshd[7001]: Failed password for root from 10.0.0.1 port 55001 ssh2
+sshd[7002]: Failed password for root from 10.0.0.2 port 55002 ssh2

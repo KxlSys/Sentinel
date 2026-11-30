@@ -97,20 +97,20 @@ def _records_from_csv(text: str, path: Path) -> list[tuple[str, Any]]:
     if missing:
         raise InventoryError(f"{path} : colonnes manquantes dans l'en-tête : {', '.join(missing)}")
 
-    # Une ligne par service : on regroupe les lignes par machine_id (ordre conservé).
-    machines: dict[str, dict[str, Any]] = {}
+    # Une ligne par service : les lignes qui décrivent la MÊME machine (même identifiant,
+    # nom, IP et environnement) sont regroupées. Une ligne avec le même identifiant mais
+    # un autre nom / IP / environnement est une AUTRE machine : la validation la traitera
+    # comme un doublon d'identifiant, exactement comme en JSON.
+    machines: dict[tuple[str, str, str, str], dict[str, Any]] = {}
     for line_number, row in enumerate(reader, start=2):  # ligne 1 = en-tête
         row = {key: (value or "").strip() for key, value in row.items() if key is not None}
-        machine_id = row["machine_id"]
-        if machine_id not in machines:
-            machines[machine_id] = {
-                "id": machine_id, "name": row["name"], "ip": row["ip"],
-                "environment": row["environment"], "services": [],
-                "_line": line_number, "_inconsistent": False,
+        key = (row["machine_id"], row["name"], row["ip"], row["environment"])
+        if key not in machines:
+            machines[key] = {
+                "id": row["machine_id"], "name": row["name"], "ip": row["ip"],
+                "environment": row["environment"], "services": [], "_line": line_number,
             }
-        machine = machines[machine_id]
-        if (row["name"], row["ip"], row["environment"]) != (machine["name"], machine["ip"], machine["environment"]):
-            machine["_inconsistent"] = True
+        machine = machines[key]
         # Ligne sans service (machine déclarée sans service) : les trois colonnes sont vides.
         if row["service_name"] or row["port"] or row["timeout"]:
             machine["services"].append(
@@ -143,9 +143,6 @@ def _validate(records: list[tuple[str, Any]], source: str, default_timeout: floa
             missing.append("services")
         if missing:
             reject(label, "MISSING_FIELD", f"champ(s) manquant(s) ou vide(s) : {', '.join(missing)}")
-            continue
-        if record.get("_inconsistent"):
-            reject(label, "INCONSISTENT_ROWS", "lignes de la même machine avec nom, IP ou environnement différents")
             continue
         if not is_valid_ipv4(record["ip"]):
             reject(label, "INVALID_IP", f"adresse IPv4 invalide : {record['ip']}")

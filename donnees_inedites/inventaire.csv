@@ -1,0 +1,13 @@
+machine_id,name,ip,environment,service_name,port,timeout
+M01,srv-web,192.168.10.10,production,http,80,2
+M01,srv-web,192.168.10.10,production,https,443,2
+M01,srv-web,192.168.10.10,production,ssh,22,3
+M02,srv-bdd,192.168.10.20,production,mysql,3306,2
+M02,srv-bdd,192.168.10.20,production,ssh,22,3
+M03,pc-test,192.168.20.5,test,ssh,22,3
+M04,srv-dns,192.168.10.30,production,dns,53,1
+M02,doublon,192.168.10.99,test,ssh,22,3
+M05,ip-fausse,192.168.300.1,test,ssh,22,3
+M06,port-faux,192.168.10.40,test,web,70000,2
+M07,,192.168.10.50,production,ssh,22,3
+M08,env-faux,192.168.10.60,preprod,ssh,22,3

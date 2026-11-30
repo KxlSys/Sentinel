@@ -86,8 +86,10 @@ class ParsingTest(LogTestCase):
         result = self.parse(["n'importe quoi", "Nov 30 08:00:00 srv sshd[1]: Failed password for",
                              "Nov 31 08:00:00 srv sshd[1]: Failed password for a from 192.0.2.1",
                              "Nov 30 08:00:00 srv CRON[2]: session opened",
-                             "Nov 30 08:00:00 srv sshd[1]: Failed password for a from nom-d-hote port 1", ""])
-        self.assertEqual(len(result.unrecognized), 5)
+                             "Nov 30 08:00:00 srv sshd[1]: Failed password for a from nom-d-hote port 1",
+                             "sshd[7002]: Failed password for root from 10.0.0.2 port 55002 ssh2",  # sans date
+                             ""])
+        self.assertEqual(len(result.unrecognized), 6)
         self.assertEqual(result.unrecognized[0].location, "ligne 1")
         self.assertEqual(result.events, [])
 

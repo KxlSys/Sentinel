@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import io
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -319,6 +320,30 @@ class EndToEndTest(unittest.TestCase):
         self.assertIn("Erreur : incident inconnu : abc", out)
         self.assertIn("transition OPEN -> RESOLVED interdite", out)
         self.assertIn('Choix invalide : "7"', out)
+
+
+class UnseenDataTest(unittest.TestCase):
+    """T31 : jeu de données inédit (donnees_inedites/), autres seuils, sans modifier le code."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        shutil.copytree(ROOT / "donnees_inedites", Path(self._tmp.name) / "donnees_inedites")
+        self.config = str(Path(self._tmp.name) / "donnees_inedites" / "config.json")
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_expected_results(self):
+        code, out, _ = run_main(["--no-color", "--config", self.config, "inventory"])
+        self.assertEqual(code, cli.EXIT_OK)
+        self.assertIn("Machines valides      : 4", out)
+        code, out, _ = run_main(["--no-color", "--config", self.config, "supervision"])
+        self.assertIn("Disponibilité      : 43%", out)
+        code, out, _ = run_main(["--no-color", "--config", self.config, "analyze"])
+        self.assertIn("Lignes non reconnues             : 4", out)
+        self.assertIn("Alertes détectées dans cette analyse : 2", out)
+        self.assertIn("203.0.113.10", out)
+        self.assertIn("admin", out)
 
 
 class OutputEncodingTest(unittest.TestCase):

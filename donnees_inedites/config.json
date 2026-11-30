@@ -1,0 +1,42 @@
+{
+  "inventory": {
+    "path": "inventaire.csv"
+  },
+  "supervision": {
+    "mode": "simulation",
+    "scenario_path": "scenarios.json",
+    "default_timeout_seconds": 3
+  },
+  "logs": {
+    "paths": [
+      "auth.log",
+      "vide.log"
+    ],
+    "default_timezone": "+01:00",
+    "default_year": 2026
+  },
+  "detection": {
+    "r1": {
+      "enabled": true,
+      "failure_threshold": 5,
+      "window_minutes": 10,
+      "severity": "HIGH"
+    },
+    "r2": {
+      "enabled": true,
+      "failure_threshold": 3,
+      "window_minutes": 10,
+      "severity": "CRITICAL"
+    }
+  },
+  "storage": {
+    "incidents_path": "../out/inedit/incidents.json",
+    "alerts_path": "../out/inedit/alerts.json"
+  },
+  "reports": {
+    "output_directory": "../out/inedit"
+  },
+  "display": {
+    "max_anomalies": 10
+  }
+}
