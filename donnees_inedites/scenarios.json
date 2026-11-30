@@ -1,0 +1,14 @@
+{
+  "results": [
+    {"machine_id": "M01", "port": 80, "timestamp": "2026-11-30T10:00:00", "status": "UP"},
+    {"machine_id": "M01", "port": 443, "timestamp": "2026-11-30T10:00:00", "status": "DOWN", "detail": "certificat expiré (simulé)"},
+    {"machine_id": "M01", "port": 22, "timestamp": "2026-11-30T10:00:00", "status": "UP"},
+    {"machine_id": "M02", "port": 3306, "timestamp": "2026-11-30T10:00:00", "status": "ERROR", "detail": "délai dépassé (simulé)"},
+    {"machine_id": "M02", "port": 22, "timestamp": "2026-11-30T09:00:00", "status": "DOWN"},
+    {"machine_id": "M02", "port": 22, "timestamp": "2026-11-30T10:00:00", "status": "UP"},
+    {"machine_id": "M03", "port": 22, "timestamp": "2026-11-30T10:00:00", "status": "UP"},
+    {"machine_id": "M03", "port": 22, "timestamp": "2026-11-30T10:00:00", "status": "DOWN", "detail": "résultat contradictoire"},
+    {"machine_id": "M01", "port": 80, "timestamp": "2026-11-30T10:00:00", "status": "PEUT-ETRE"},
+    {"machine_id": "M03"}
+  ]
+}

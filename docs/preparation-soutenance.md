@@ -4,8 +4,7 @@ Cadre (CDC §14, S3 §6) : 20 minutes — 4 min architecture, 8 min démonstrati
 individuelles et modification en direct, 2 min bilan. **6 diapositives maximum.** Chaque membre intervient.
 La démonstration doit fonctionner sur un **jeu de données différent** de celui du développement.
 
-État au 30/11/2026 (P0-FINAL) : seules la configuration, le menu et les commandes (routage) sont
-implémentés. Les colonnes « État » l'indiquent honnêtement.
+État au 30/11/2026 : application complète (branche `feature/core`).
 
 ## 1. Les dix questions du support S3
 
@@ -27,7 +26,7 @@ implémentés. Les colonnes « État » l'indiquent honnêtement.
 | Explication | empreinte SHA-256 de la ligne + rang d'occurrence dans son fichier ; une réanalyse produit les mêmes identifiants ; deux lignes identiques dans un même fichier restent deux événements. Limites : `contracts.md` §8.4. |
 | Démonstration | analyser deux fois `data/ssh.log` (ou le même fichier listé deux fois dans `logs.paths`) |
 | Tests | T22 (et T12 pour la ligne dupliquée légitime de `203.0.113.45`) |
-| État | **Stratégie documentée, non implémentée** (Phase 2) |
+| État | **Prêt** — `logs.event_id`, tests `test_t22_…`, `test_t22c_…` |
 
 ### Q3. Montrer le test du seuil exact et expliquer le résultat attendu
 
@@ -37,7 +36,7 @@ implémentés. Les colonnes « État » l'indiquent honnêtement.
 | Explication | N = 5 et M = 10 : 5 échecs de `198.51.100.99` entre 08:30:00 et 08:40:00 → **alerte**, car la fenêtre est inclusive (INT-01) et le seuil est atteint (≥, pas >). Avec 4 échecs (seuil − 1) → aucune alerte. Remplacer `>=` par `>` doit faire échouer le test. |
 | Démonstration | `python -m unittest tests.test_logs -v` |
 | Tests | T16a (seuil exact), T17 (seuil − 1), T18a (fenêtre exacte), T18b (dépassement) |
-| État | **Non implémenté** (Phase 3) |
+| État | **Prêt** — `tests/test_logs.py::R1Test::test_t16a_exact_threshold_triggers` |
 
 ### Q4. Comment distinguer un incident ouvert d'un incident résolu ?
 
@@ -47,7 +46,7 @@ implémentés. Les colonnes « État » l'indiquent honnêtement.
 | Explication | champ `status` (OPEN, IN_PROGRESS, RESOLVED) ; seules les transitions OPEN → IN_PROGRESS → RESOLVED sont permises ; l'historique conserve chaque changement avec sa date. |
 | Démonstration | menu 4 ou `python main.py incidents` |
 | Tests | `test_only_forward_transitions_are_allowed` (table, **fait**) ; T24, T25 (comportement, à faire) |
-| État | **Partiel** : structure faite, gestion non implémentée (Phase 3) |
+| État | **Prêt** — `python main.py incidents`, tests T24 / T25 |
 
 ### Q5. Que se passe-t-il si le fichier de logs contient une ligne incorrecte ?
 
@@ -57,7 +56,7 @@ implémentés. Les colonnes « État » l'indiquent honnêtement.
 | Explication | la ligne est comptée et listée (fichier + numéro de ligne), jamais supprimée en silence ; l'analyse continue. |
 | Démonstration | `data/ssh.log` contient 5 lignes incorrectes (CRON, texte libre, ligne tronquée, date impossible, `message repeated`) et 1 ligne `Invalid user` reconnue mais non comptée comme échec |
 | Tests | T13 |
-| État | **Données prêtes, non implémenté** (Phase 2) |
+| État | **Prêt** — `python main.py analyze` affiche les 5 lignes non reconnues |
 
 ### Q6. Comment les données sont-elles sauvegardées et rechargées ?
 
@@ -67,7 +66,7 @@ implémentés. Les colonnes « État » l'indiquent honnêtement.
 | Explication | JSON `{"version": 1, "incidents": [...]}` ; écriture dans un fichier temporaire puis `os.replace` (atomique) ; un fichier corrompu n'est jamais écrasé ; une seule instance écrivante. |
 | Démonstration | créer un incident, quitter, relancer, le retrouver avec son historique |
 | Tests | T27, T28 |
-| État | **Stratégie documentée, non implémentée** (Phase 3) |
+| État | **Prêt** — `incidents.write_json_atomic`, test T27 |
 
 ### Q7. Ajouter un filtre par IP à un affichage existant (modification en direct)
 
@@ -77,7 +76,7 @@ implémentés. Les colonnes « État » l'indiquent honnêtement.
 | Explication | ajouter un paramètre (`--ip` en mode commande, ou une saisie dans le menu), filtrer une liste d'`Alert` sur `alert.ip`, valider l'IP saisie avec `inventory.is_valid_ipv4`, ajouter un test. |
 | Démonstration | à préparer lorsque l'affichage des alertes existera |
 | Tests | à écrire pendant l'entraînement |
-| État | **À préparer** (après Phase 3) |
+| État | **À s'entraîner** (fonctionnalité de base disponible) |
 
 ### Q8. Ajouter le nombre d'incidents ouverts au rapport (modification en direct)
 
@@ -87,7 +86,7 @@ implémentés. Les colonnes « État » l'indiquent honnêtement.
 | Explication | compter `sum(1 for i in incidents if i.status is IncidentStatus.OPEN)` et ajouter une ligne au résumé ; tester avec 0, 1 et plusieurs incidents. |
 | Démonstration | `python main.py report` |
 | Tests | à ajouter à T30 |
-| État | **À préparer** (après Phase 3) |
+| État | **À s'entraîner** (fonctionnalité de base disponible) |
 
 ### Q9. Modifier un seuil et prouver que la détection change correctement
 
@@ -97,7 +96,7 @@ implémentés. Les colonnes « État » l'indiquent honnêtement.
 | Explication | aucune valeur de seuil dans le code ; passer `detection.r1.failure_threshold` de 5 à 7 : `203.0.113.45` (6 échecs) ne déclenche plus R1. Les alertes déjà enregistrées sont conservées (INT-16) ; l'analyse affiche séparément les alertes détectées et les nouvelles. |
 | Démonstration | modifier `config.json`, relancer `python main.py analyze` |
 | Tests | `test_changed_threshold_is_taken_into_account` (lecture du seuil, **fait**) ; T21 (détection, à faire) |
-| État | **Partiel** |
+| État | **Prêt** — passer `detection.r1.failure_threshold` à 7 : `203.0.113.45` (6 échecs) ne déclenche plus R1 |
 
 ### Q10. Expliquer une portion de code produite avec l'aide de l'IA et le test qui la valide
 

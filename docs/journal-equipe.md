@@ -85,6 +85,35 @@ développement parallèle (`docs/missions/`). Travail **généré par Claude (as
 
 **À faire par l'équipe :** lire sa fiche de mission ; après fusion autorisée de la PR #1, créer sa branche.
 
+### 2026-11-30 — Implémentation (branche `feature/core`)
+
+**Réalisé :** application complète (F1 à F6), 166 tests, Crash Test 10/10, rapports exemples, documentation
+technique. Travail **généré par Claude (assistant IA)**. **Aucune relecture humaine** à ce jour.
+
+**À faire par l'équipe :** chaque membre relit et sait expliquer son module (A : `inventory.py`,
+B : `supervision.py`, C : `logs.py`, D : `incidents.py` / `rapports.py`), rejoue le Crash Test, prépare un jeu
+de données inédit (T31) et complète ce journal avec ses contributions réelles.
+
+### 2026-11-30 — Contribution d'un membre de l'équipe (nom à compléter par l'intéressé·e)
+
+**Reçu :** une implémentation indépendante complète (`assr-sentinel.zip` : `main.py`, `config.json`, `README.md`,
+modules `src/`, 13 tests, données de démonstration).
+**Repris dans le projet :** le journal `auth.log` (sans modification) et les cas de l'inventaire et des scénarios,
+convertis en **jeu de données inédit** (`donnees_inedites/`) ; deux idées de tests (inventaire CSV vide,
+ligne de journal sans date).
+**Utilité constatée :** les résultats attendus décrits dans son README (R1 sur `203.0.113.10`, R2 sur `admin`,
+4 lignes non reconnues) sont **identiques** à ceux de Sentinel : validation croisée de deux implémentations.
+Ses données ont aussi révélé l'anomalie ANO-DEV-001 (doublon en CSV), corrigée.
+**Non repris :** son architecture (dictionnaires, format CSV `;`), incompatible avec les formats publiés.
+
+*Ce paragraphe décrit les fichiers reçus ; le membre concerné complète lui-même son entrée (tâches, difficultés,
+usage de l'IA).*
+
+### 2026-11-30 — Finalisation (branche `feature/core`)
+
+**Réalisé :** présentation de l'interface (bannière, couleurs, tableaux), captures réelles, jeu inédit,
+175 tests, documentation finale, contenu de la soutenance. Travail **généré par Claude (assistant IA)**.
+
 ## 4. Bilan final (à rédiger le 6/12)
 
 Modèle détaillé : [`preparation-soutenance.md`](preparation-soutenance.md) §4 (membres, contributions réelles,

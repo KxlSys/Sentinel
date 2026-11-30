@@ -1,0 +1,33 @@
+RÉSUMÉ ASSR SENTINEL
+========================================
+
+Services indisponibles
+  3 sur 7 services (disponibilité 57%)
+  - srv-web-01 https :443 DOWN connexion refusée (simulée)
+  - srv-db-01 postgresql :5432 ERROR délai dépassé (simulé)
+  - srv-test-01 http-alt :8080 DOWN résultat plus récent pour le même service
+
+IP suspectes (alertes R1 / R2)
+  - 198.51.100.23 : R1, R2
+  - 198.51.100.99 : R1
+  - 203.0.113.45 : R1
+  (34 événements SSH analysés, dont 29 échecs)
+
+Incidents non résolus : 2 (dont 1 ouverts, sur 2 au total)
+  - INC-0001 [OPEN] CRITICAL : [R2] connexion réussie de « deploy » depuis 198.51.100.23 à 09:04:10 après 5 échecs en 10 min (seuil : 5)
+  - INC-0002 [IN_PROGRESS] HIGH : [R1] 6 échecs SSH depuis 203.0.113.45 entre 08:00:05 et 08:04:30 (seuil : 5 en 10 min)
+
+Anomalies détectées : 13
+  - [NO_VALID_SERVICE] inventory.json, machine #4 (pc-admin-01) : aucun service valide : machine rejetée
+  - [DUPLICATE_ID] inventory.json, machine #5 (srv-web-01) : identifiant déjà utilisé : srv-web-01
+  - [INVALID_IP] inventory.json, machine #6 (srv-bad-ip) : adresse IPv4 invalide : 192.0.2.300
+  - [INVALID_SERVICE] inventory.json, machine #7 (srv-bad-port) : service #1 rejeté : port invalide : 70000 (attendu entre 1 et 65535)
+  - [NO_VALID_SERVICE] inventory.json, machine #7 (srv-bad-port) : aucun service valide : machine rejetée
+  - [MISSING_FIELD] inventory.json, machine #8 (srv-no-name) : champ(s) manquant(s) ou vide(s) : name
+  - [INVALID_SCENARIO] scenarios.json, résultat #10 : statut inconnu : MAYBE (UP, DOWN ou ERROR)
+  - [UNKNOWN_TARGET] scénario, srv-inconnu-99:22 : machine ou port absent de l'inventaire : résultat ignoré
+  - [UNRECOGNIZED_LINE] ssh.log, ligne 8 : ligne non reconnue : Nov 30 08:05:00 srv-web-01 CRON[1300]: pam_unix(cron:session): session opened fo
+  - [UNRECOGNIZED_LINE] ssh.log, ligne 19 : ligne non reconnue : cette ligne ne ressemble pas du tout a un journal SSH
+  - [UNRECOGNIZED_LINE] ssh.log, ligne 20 : ligne non reconnue : Nov 30 08:45:00 srv-web-01 sshd[1210]: Failed password for
+  - [UNRECOGNIZED_LINE] ssh.log, ligne 35 : ligne non reconnue : Nov 31 99:99:99 srv-test-01 sshd[4011]: Failed password for root from 203.0.113.
+  - [UNRECOGNIZED_LINE] ssh.log, ligne 40 : ligne non reconnue : Nov 30 10:07:00 srv-web-01 sshd[1210]: message repeated 2 times: [ Failed passwo

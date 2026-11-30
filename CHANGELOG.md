@@ -6,6 +6,30 @@ version effectivement qualifiée pour la livraison du 7 décembre 2026.
 
 ## [Non publié] — 1.0.0.dev0
 
+### Finalisation, 2026-11-30
+
+- Présentation : grande bannière, mode simulation, ERROR en orange, gravités colorées, compteurs alignés,
+  messages [OK] ; variable `FORCE_COLOR` ; captures réelles dans `docs/captures/`.
+- Jeu de données inédit `donnees_inedites/` (issu des données d'un membre de l'équipe), test T31.
+- Corrigé ANO-DEV-001 : en CSV, un identifiant en double rejetait aussi la machine valide.
+- 175 tests ; documentation finale ; contenu de la soutenance (`docs/soutenance.md`).
+
+### Implémentation complète (`feature/core`), 2026-11-30
+
+#### Ajouté
+- F1 `inventory.py` : inventaire JSON / CSV, validation, anomalies, filtre par environnement.
+- F2 `supervision.py` : scénarios JSON, résultat le plus récent, conflits, bilans.
+- F3 `logs.py` : formats syslog et ISO 8601, déduplication, statistiques, top 3, règles R1 et R2.
+- F4 / F5 `incidents.py` : alertes sans doublon, incidents et transitions, historique, sauvegarde JSON atomique.
+- F5 `rapports.py` : exports CSV, JSON, TXT et résumé console.
+- `commandes.py` : les 5 traitements (tableaux, couleurs, sous-menu des incidents) ; commande `incidents`
+  avec `--show`, `--convert`, `--status`, `--comment`.
+- 80 tests métier (166 au total), documentation technique, Crash Test exécuté, rapports exemples.
+
+#### Modifié
+- `load_scenarios` renvoie aussi les anomalies des entrées invalides ; `build_text_summary` accepte une limite d'affichage.
+- README et documentation simplifiés.
+
 ### P0-GATE (qualification finale des fondations), 2026-11-30
 
 #### Ajouté

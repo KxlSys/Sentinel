@@ -44,6 +44,10 @@ class IncidentNotFoundError(SentinelError):
     """L'identifiant d'incident demandé n'existe pas."""
 
 
+class AlertNotFoundError(SentinelError):
+    """L'identifiant d'alerte demandé n'existe pas."""
+
+
 class InvalidTransitionError(SentinelError):
     """Transition de statut d'incident non autorisée."""
 

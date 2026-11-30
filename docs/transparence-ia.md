@@ -97,7 +97,33 @@ Claude a produit **l'intégralité** du contenu initial du dépôt à partir d'u
   exécuté contre une copie où la correction était retirée (échec constaté), puis contre la branche (succès).
 - **Vérifications humaines :** toujours **aucune** à ce jour.
 
-## 5. Phases suivantes
+## 5. Implémentation (`feature/core`, 30/11/2026)
+
+Sur instruction de l'utilisateur (simplification : priorité à une application fonctionnelle), **Claude** a
+implémenté l'ensemble des fonctionnalités F1 à F6 (inventaire, supervision, journaux et R1 / R2, incidents,
+sauvegarde, rapports, menu et commandes), 80 tests métier, la documentation technique, le Crash Test
+(10 cas exécutés réellement) et les rapports exemples.
+
+Vérifications réalisées par Claude : exécution de chaque commande sur les données de démonstration ; 166 tests
+(164 réussis, 2 ignorés) ; Crash Test 10/10. Trois de ses propres tests étaient faux au premier lancement
+(attentes erronées sur le tri des fuseaux, sur « une rafale = une alerte » et sur la fenêtre inclusive) :
+ils ont été corrigés, pas le code, après vérification du comportement attendu. Un défaut réel trouvé à
+l'essai (`incidents --show 1` refusait le numéro court) a été corrigé avant le commit.
+
+**Vérifications humaines : aucune à ce jour.** Chaque membre doit pouvoir expliquer le code de son module
+(CDC §12) : les fonctions sont volontairement courtes et commentées pour cela.
+
+## 6. Finalisation (30/11/2026)
+
+- **Claude** : améliorations visuelles, captures (rendu SVG de la sortie réelle du programme), analyse des
+  fichiers d'un membre de l'équipe, jeu de données inédit, correction d'ANO-DEV-001, documentation et contenu
+  de la soutenance.
+- Les fichiers reçus du camarade contiennent un dossier « Claude outputs » : l'usage éventuel d'un outil d'IA
+  pour **sa** contribution est à déclarer par lui-même ci-dessous.
+- **ChatGPT** : maquettes visuelles de référence et audit des rapports.
+- **Vérifications humaines : aucune consignée à ce jour.**
+
+## 7. Phases suivantes
 
 Pour chaque phase, ajouter : outil, objet de l'aide, extrait de prompt, ce qui a été conservé/modifié,
 vérifications **réellement** faites et par qui. Ne jamais déclarer une vérification humaine qui n'a pas eu lieu.

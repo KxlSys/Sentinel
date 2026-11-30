@@ -6,8 +6,9 @@ import io
 import unittest
 
 from tests._helpers import ROOT  # noqa: F401  (ajoute la racine au chemin d'import)
-from src.affichage import banner, color_supported, format_anomalies, format_status, format_table, style
-from src.models import Anomaly, ServiceStatus
+from src.affichage import (banner, big_text, color_supported, format_anomalies, format_severity, format_status,
+                           format_table, key_values, style, success, visible_length)
+from src.models import Anomaly, ServiceStatus, Severity
 
 
 class FakeTty(io.StringIO):
@@ -55,6 +56,35 @@ class ColorTest(unittest.TestCase):
         self.assertIn("ASSR SENTINEL", text)
         self.assertIn("v1.2.3", text)
         self.assertNotIn("\033[", text)
+
+
+class PresentationTest(unittest.TestCase):
+    def test_big_text_has_five_aligned_rows(self):
+        rows = big_text("sentinel")
+        self.assertEqual(len(rows), 5)
+        self.assertTrue(rows[0].startswith(" ####"))
+
+    def test_banner_shows_simulation_mode(self):
+        self.assertIn("MODE SIMULATION", banner("ASSR Sentinel", "1.0"))
+
+    def test_error_status_is_orange_and_critical_is_bold_red(self):
+        self.assertEqual(format_status(ServiceStatus.ERROR, color=True), "\033[38;5;208mERROR\033[0m")
+        self.assertEqual(format_severity(Severity.CRITICAL, color=True), "\033[1;31mCRITICAL\033[0m")
+        self.assertEqual(format_severity(Severity.HIGH, color=False), "HIGH")
+
+    def test_success_and_key_values(self):
+        self.assertEqual(success("3 rapports exportés"), "[OK] 3 rapports exportés")
+        self.assertEqual(key_values([("UP", 4), ("ERROR", 1)]).splitlines(), ["  UP    : 4", "  ERROR : 1"])
+
+    def test_colored_cells_stay_aligned(self):
+        table = format_table(["S", "x"], [[format_status(ServiceStatus.UP, True), "a"],
+                                          [format_status(ServiceStatus.ERROR, True), "b"]], color=True)
+        rows = table.splitlines()[2:]
+        self.assertEqual(visible_length(rows[0]), visible_length(rows[1]))
+
+    def test_force_color_variable(self):
+        self.assertTrue(color_supported(io.StringIO(), environ={"FORCE_COLOR": "1"}))
+        self.assertFalse(color_supported(io.StringIO(), environ={"FORCE_COLOR": "1", "NO_COLOR": "1"}))
 
 
 class AnomalySummaryTest(unittest.TestCase):

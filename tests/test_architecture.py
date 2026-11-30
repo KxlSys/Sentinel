@@ -34,7 +34,13 @@ ALLOWED_INTERNAL_IMPORTS: dict[str, set[str]] = {
     "logs": {"models", "exceptions"},
     "incidents": {"models", "exceptions"},
     "rapports": {"models", "exceptions", "incidents"},
+    # Couche interface : assemble tous les modules et affiche les résultats.
+    "commandes": {"models", "exceptions", "config", "affichage", "inventory", "supervision", "logs",
+                  "incidents", "rapports"},
 }
+
+#: Seul module de src/ autorisé à dialoguer avec l'utilisateur (print / input).
+INTERFACE_MODULES = {"commandes"}
 
 PROJECT_MODULES = set(ALLOWED_INTERNAL_IMPORTS)
 
@@ -84,7 +90,7 @@ class ArchitectureTest(unittest.TestCase):
                 self.assertEqual(forbidden, set(), f"src/{name}.py importe des modules non autorisés")
 
     def test_business_modules_never_print_nor_ask_input(self):
-        for name in PROJECT_MODULES:
+        for name in PROJECT_MODULES - INTERFACE_MODULES:
             with self.subTest(module=name):
                 self.assertEqual(called_builtins(_source(name)) & {"print", "input"}, set())
 

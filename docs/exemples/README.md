@@ -1,17 +1,23 @@
 # Rapports exemples
 
-Livrable du cahier des charges (§10) : rapports CSV, JSON et TXT **générés par le logiciel**.
+Livrable du cahier des charges (§10) : rapports CSV, JSON et TXT **générés par le logiciel**, sans retouche.
 
-**État : vide.** Les fonctions d'export (`src/rapports.py`) ne sont pas encore implémentées ;
-aucun rapport n'a donc été généré. Aucun fichier ne doit être ajouté ici à la main.
+| Fichier | Contenu |
+|---|---|
+| `supervision.csv` | un service contrôlé par ligne (7 services) |
+| `alertes-incidents.json` | 4 alertes, 2 incidents (1 OPEN, 1 IN_PROGRESS) et leur historique |
+| `resume.txt` | services indisponibles, IP suspectes, incidents non résolus, 13 anomalies |
 
-Procédure prévue lors de la qualification finale :
+Procédure suivie (30/11/2026, branche `feature/core`, Windows 11, Python 3.13.14), sur une copie des
+données de démonstration :
 
-1. Partir d'un dossier `out/` vide et des données de démonstration du dépôt.
-2. Exécuter `python main.py analyze` puis `python main.py report` (ou le menu 3 puis 5).
-3. Copier les fichiers produits dans `out/` vers ce dossier, **sans les modifier**.
-4. Indiquer ci-dessous le commit, la date, le système et la version de Python utilisés.
+```bash
+python main.py --config <copie>/config.json analyze
+python main.py --config <copie>/config.json incidents --convert 4
+python main.py --config <copie>/config.json incidents --convert 1
+python main.py --config <copie>/config.json incidents --status 2 IN_PROGRESS --comment "blocage de l'IP demandé"
+python main.py --config <copie>/config.json report
+```
 
-| Fichier | Commande | Commit | Date | Système / Python |
-|---|---|---|---|---|
-| | | | | |
+Les fichiers de `<copie>/out/` ont ensuite été copiés ici sans modification.
+Les dates des incidents sont celles de l'exécution.

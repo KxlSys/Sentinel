@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1283" height="807" viewBox="0 0 1283 807">
+<rect width="100%" height="100%" rx="8" fill="#0d1117"/>
+<circle cx="18" cy="16" r="6" fill="#ff5f56"/><circle cx="38" cy="16" r="6" fill="#ffbd2e"/><circle cx="58" cy="16" r="6" fill="#27c93f"/>
+<text x="641.5" y="20" fill="#8b949e" font-family="Consolas,Menlo,monospace" font-size="12" text-anchor="middle">python main.py report</text>
+<g font-family="Consolas,'DejaVu Sans Mono',Menlo,monospace" font-size="14" xml:space="preserve">
+<text y="48"></text>
+<text y="67"><tspan x="18.0" fill="#39c5cf" font-weight="bold">=== Résumé ===</tspan></text>
+<text y="86"><tspan x="18.0" fill="#c9d1d9">RÉSUMÉ ASSR SENTINEL</tspan></text>
+<text y="105"><tspan x="18.0" fill="#c9d1d9">========================================</tspan></text>
+<text y="124"></text>
+<text y="143"><tspan x="18.0" fill="#c9d1d9">Services indisponibles</tspan></text>
+<text y="162"><tspan x="18.0" fill="#c9d1d9">  3 sur 7 services (disponibilité 57%)</tspan></text>
+<text y="181"><tspan x="18.0" fill="#c9d1d9">  - srv-web-01 https :443 DOWN connexion refusée (simulée)</tspan></text>
+<text y="200"><tspan x="18.0" fill="#c9d1d9">  - srv-db-01 postgresql :5432 ERROR délai dépassé (simulé)</tspan></text>
+<text y="219"><tspan x="18.0" fill="#c9d1d9">  - srv-test-01 http-alt :8080 DOWN résultat plus récent pour le même service</tspan></text>
+<text y="238"></text>
+<text y="257"><tspan x="18.0" fill="#c9d1d9">IP suspectes (alertes R1 / R2)</tspan></text>
+<text y="276"><tspan x="18.0" fill="#c9d1d9">  - 198.51.100.23 : R1, R2</tspan></text>
+<text y="295"><tspan x="18.0" fill="#c9d1d9">  - 198.51.100.99 : R1</tspan></text>
+<text y="314"><tspan x="18.0" fill="#c9d1d9">  - 203.0.113.45 : R1</tspan></text>
+<text y="333"><tspan x="18.0" fill="#c9d1d9">  (34 événements SSH analysés, dont 29 échecs)</tspan></text>
+<text y="352"></text>
+<text y="371"><tspan x="18.0" fill="#c9d1d9">Incidents non résolus : 1 (dont 0 ouverts, sur 1 au total)</tspan></text>
+<text y="390"><tspan x="18.0" fill="#c9d1d9">  - INC-0001 [IN_PROGRESS] CRITICAL : [R2] connexion réussie de « deploy » depuis 198.51.100.23 à 09:04:10 après 5 échecs en 10 min (seuil : 5)</tspan></text>
+<text y="409"></text>
+<text y="428"><tspan x="18.0" fill="#c9d1d9">Anomalies détectées : 13</tspan></text>
+<text y="447"><tspan x="18.0" fill="#c9d1d9">  - [NO_VALID_SERVICE] inventory.json, machine #4 (pc-admin-01) : aucun service valide : machine rejetée</tspan></text>
+<text y="466"><tspan x="18.0" fill="#c9d1d9">  - [DUPLICATE_ID] inventory.json, machine #5 (srv-web-01) : identifiant déjà utilisé : srv-web-01</tspan></text>
+<text y="485"><tspan x="18.0" fill="#c9d1d9">  - [INVALID_IP] inventory.json, machine #6 (srv-bad-ip) : adresse IPv4 invalide : 192.0.2.300</tspan></text>
+<text y="504"><tspan x="18.0" fill="#c9d1d9">  - [INVALID_SERVICE] inventory.json, machine #7 (srv-bad-port) : service #1 rejeté : port invalide : 70000 (attendu entre 1 et 65535)</tspan></text>
+<text y="523"><tspan x="18.0" fill="#c9d1d9">  - [NO_VALID_SERVICE] inventory.json, machine #7 (srv-bad-port) : aucun service valide : machine rejetée</tspan></text>
+<text y="542"><tspan x="18.0" fill="#c9d1d9">  - [MISSING_FIELD] inventory.json, machine #8 (srv-no-name) : champ(s) manquant(s) ou vide(s) : name</tspan></text>
+<text y="561"><tspan x="18.0" fill="#c9d1d9">  - [INVALID_SCENARIO] scenarios.json, résultat #10 : statut inconnu : MAYBE (UP, DOWN ou ERROR)</tspan></text>
+<text y="580"><tspan x="18.0" fill="#c9d1d9">  - [UNKNOWN_TARGET] scénario, srv-inconnu-99:22 : machine ou port absent de l&#x27;inventaire : résultat ignoré</tspan></text>
+<text y="599"><tspan x="18.0" fill="#c9d1d9">  - [UNRECOGNIZED_LINE] ssh.log, ligne 8 : ligne non reconnue : Nov 30 08:05:00 srv-web-01 CRON[1300]: pam_unix(cron:session): session opened fo</tspan></text>
+<text y="618"><tspan x="18.0" fill="#c9d1d9">  - [UNRECOGNIZED_LINE] ssh.log, ligne 19 : ligne non reconnue : cette ligne ne ressemble pas du tout a un journal SSH</tspan></text>
+<text y="637"><tspan x="18.0" fill="#c9d1d9">  - [UNRECOGNIZED_LINE] ssh.log, ligne 20 : ligne non reconnue : Nov 30 08:45:00 srv-web-01 sshd[1210]: Failed password for</tspan></text>
+<text y="656"><tspan x="18.0" fill="#c9d1d9">  - [UNRECOGNIZED_LINE] ssh.log, ligne 35 : ligne non reconnue : Nov 31 99:99:99 srv-test-01 sshd[4011]: Failed password for root from 203.0.113.</tspan></text>
+<text y="675"><tspan x="18.0" fill="#c9d1d9">  - [UNRECOGNIZED_LINE] ssh.log, ligne 40 : ligne non reconnue : Nov 30 10:07:00 srv-web-01 sshd[1210]: message repeated 2 times: [ Failed passwo</tspan></text>
+<text y="694"></text>
+<text y="713"><tspan x="18.0" fill="#3fb950">[OK]</tspan><tspan x="52.4" fill="#c9d1d9"> 3 rapports exportés dans .\out :</tspan></text>
+<text y="732"><tspan x="18.0" fill="#c9d1d9">  - supervision.csv</tspan></text>
+<text y="751"><tspan x="18.0" fill="#c9d1d9">  - alertes-incidents.json</tspan></text>
+<text y="770"><tspan x="18.0" fill="#c9d1d9">  - resume.txt</tspan></text>
+</g>
+</svg>

@@ -138,7 +138,7 @@ class SupervisionResult:
 
     machine_id: str
     port: int
-    timestamp: datetime
+    timestamp: datetime | None  # None : aucun résultat dans le scénario
     status: ServiceStatus
     service_name: str | None = None
     detail: str = ""

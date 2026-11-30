@@ -77,7 +77,7 @@ pc-admin-01,poste-admin,192.0.2.40,test,,,
 ```
 
 Encodage UTF-8, séparateur virgule, en-tête obligatoire.
-Lignes d'une même machine avec des nom / IP / environnement différents : machine rejetée (`INCONSISTENT_ROWS`).
+Lignes avec le même `machine_id` mais un autre nom / IP / environnement : autre machine, traitée comme un doublon d'identifiant (la première occurrence valide est gardée), comme en JSON.
 
 Les règles de validation (rejet d'une machine ou d'un seul service, doublons) sont **identiques en JSON et en CSV** :
 voir [`contracts.md`](contracts.md) §2 et les décisions INT-06 à INT-08.
