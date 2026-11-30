@@ -1,9 +1,9 @@
 # Journal des modifications
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
-Version actuelle : **1.0.0** (livraison du TP, soutenance du 7 décembre 2026).
+Version actuelle : **1.1.0** (Web Edition : interface web facultative ; la CLI reste l'interface obligatoire).
 
-## [Non publié] — 1.1.0.dev0 (Web Edition)
+## [1.1.0] — 2026-11-30 (Web Edition)
 
 ### Ajouté
 - Interface web facultative (`web/`, Flask + Jinja2, servie par waitress) : tableau de bord, inventaire,
@@ -16,7 +16,16 @@ Version actuelle : **1.0.0** (livraison du TP, soutenance du 7 décembre 2026).
 - Données web isolées dans `out/web/` (`config.web.json`) ; réglages R1 / R2 web dans
   `out/web/parametres.json`, validés par le même contrôle que `config.json`.
 - `requirements.txt`, `wsgi.py`, `docs/deploiement-web.md`, captures réelles `docs/captures/web/`.
-- 13 tests web (187 au total) ; la CI exécute les tests sans puis avec les dépendances web.
+- 15 tests web (189 au total) ; la CI exécute les tests sans puis avec les dépendances web.
+
+### Qualification avant publication
+- Dépendances vérifiées dans la base OSV : Flask 3.1.0 présentait CVE-2025-47278 et CVE-2026-27205 →
+  **Flask 3.1.3** (correctifs, même branche 3.1) ; aucune vulnérabilité connue sur les 8 paquets installés.
+- Pages d'erreur Sentinel en français pour toutes les erreurs HTTP (400, 403, 404, 405…) et page 500
+  générique sans détail technique.
+- Menu mobile : un appui en dehors du menu le referme (le menu ouvert recouvrait son bouton) ; contour de
+  focus visible sur le bouton de menu.
+- Contrastes vérifiés : tous les couples texte / fond respectent WCAG AA (≥ 4,5:1).
 
 ### Inchangé
 - Ligne de commande et moteur : aucune modification fonctionnelle ; sans Flask, les 174 tests de la v1.0.0

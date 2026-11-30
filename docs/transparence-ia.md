@@ -134,7 +134,7 @@ l'essai (`incidents --show 1` refusait le numéro court) a été corrigé avant 
 ## 8. Interface web v1.1 (30/11/2026)
 
 - **Claude** : conception et développement de l'interface web (Flask, gabarits, CSS, graphiques SVG),
-  13 tests web, documentation de déploiement, captures réelles (Chrome sans interface, émulation d'un
+  15 tests web, documentation de déploiement, captures réelles (Chrome sans interface, émulation d'un
   smartphone de 390 px). Un défaut trouvé à l'essai (jeton CSRF invisible dans les macros Jinja) a été
   corrigé avant le premier commit.
 - Pas de vérification humaine consignée ; le déploiement sur le serveur est confié à un autre outil

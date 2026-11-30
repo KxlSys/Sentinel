@@ -16,10 +16,10 @@ Les deux tests qui vérifiaient l'affichage « NON IMPLÉMENTÉ » étaient igno
 existent : ils ont été remplacés par **un** test qui retire temporairement un traitement pour vérifier ce
 mécanisme (code de sortie 3) — `CommandModeTest.test_command_without_handler_reports_not_implemented_with_exit_3`.
 
-**Branche `feature/web-interface` (v1.1.0.dev0)** : 187 tests — 174 de la v1.0.0 + 13 tests de l'interface web
-(`tests/test_web.py` : pages et chiffres réels, filtre, actions, CSRF, transitions, identifiants inconnus,
-rapports, réglages valides et invalides, fichier de réglages corrompu, en-têtes de sécurité, isolation des
-données web). Avec Flask : 187 réussis. Sans Flask : 174 réussis, 13 ignorés (interface facultative).
+**Version 1.1.0** : 189 tests — 174 de la v1.0.0 + 15 tests de l'interface web (`tests/test_web.py` :
+pages et chiffres réels, filtre, actions, CSRF, transitions, identifiants inconnus, rapports, réglages
+valides et invalides, fichier de réglages corrompu, pages d'erreur 400 / 403 / 404 / 405 / 500, en-têtes
+de sécurité, isolation des données web). Avec Flask : 189 réussis. Sans Flask : 174 réussis, 15 ignorés.
 
 | Fichier | Nb | Ce qui est testé |
 |---|---|---|
