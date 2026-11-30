@@ -1,5 +1,11 @@
 # Développement parallèle — règles d'intégration
 
+> **Mise à jour du 30/11/2026.** L'application a finalement été implémentée d'un seul tenant sur la branche
+> `feature/core` (simplification décidée par l'équipe). Les « zones » de `main.py` n'existent plus : les
+> traitements sont dans `src/commandes.py`. Ces fiches servent désormais de **guide de relecture** :
+> chaque membre s'approprie le module de son lot, ses tests et ses cas du Crash Test, pour pouvoir les
+> expliquer à la soutenance.
+
 > **Ne pas démarrer** avant la fusion autorisée de la PR #1 (fondations) dans `main`.
 > Les quatre lots partent ensuite **du même commit de `main`**.
 

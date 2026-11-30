@@ -16,6 +16,7 @@ Dépendances autorisées : models (bibliothèque standard : os).
 from __future__ import annotations
 
 import os
+import re
 from collections.abc import Mapping, Sequence
 from typing import TextIO
 
@@ -30,6 +31,7 @@ _ANSI = {
     "dim": "\033[2m",
 }
 _RESET = "\033[0m"
+_ANSI_CODE = re.compile(r"\033\[[0-9;]*m")
 
 #: Couleur associée à chaque statut de service.
 STATUS_COLORS: dict[ServiceStatus, str] = {
@@ -72,6 +74,16 @@ def banner(title: str, version: str, width: int = 40, color: bool = False) -> st
     return "\n".join(style(item, "cyan", color) for item in lines)
 
 
+def heading(title: str, color: bool = False) -> str:
+    """Titre de section « === Titre === » (ASCII : lisible sur toutes les consoles), en cyan si actif."""
+    return "\n" + style(f"=== {title} ===", "cyan", color)
+
+
+def visible_length(text: str) -> int:
+    """Longueur affichée d'un texte, sans compter les codes couleur ANSI."""
+    return len(_ANSI_CODE.sub("", text))
+
+
 def format_status(status: ServiceStatus, color: bool = False) -> str:
     """Statut UP / DOWN / ERROR, coloré si demandé (le texte reste toujours lisible sans couleur)."""
     return style(status.value, STATUS_COLORS[status], color)
@@ -91,10 +103,12 @@ def format_table(headers: Sequence[str], rows: Sequence[Sequence[object]], empty
             raise ValueError(f"ligne {index + 1} : {len(row)} colonnes au lieu de {len(headers)}")
     widths = [len(header) for header in headers]
     for row in cells:
-        widths = [max(width, len(value)) for width, value in zip(widths, row)]
+        widths = [max(width, visible_length(value)) for width, value in zip(widths, row)]
 
     def render(values: Sequence[str]) -> str:
-        return "  ".join(value.ljust(width) for value, width in zip(values, widths)).rstrip()
+        # On complète avec des espaces selon la longueur VISIBLE (les codes couleur ne comptent pas).
+        padded = [value + " " * (width - visible_length(value)) for value, width in zip(values, widths)]
+        return "  ".join(padded).rstrip()
 
     lines = [render(headers), render(["-" * width for width in widths])]
     if not cells:

@@ -1,0 +1,8 @@
+machine_id,service,port,statut,horodatage,detail
+srv-web-01,ssh,22,UP,2026-11-30T09:00:00+00:00,
+srv-web-01,http,80,UP,2026-11-30T09:00:00+00:00,
+srv-web-01,https,443,DOWN,2026-11-30T09:00:00+00:00,connexion refusée (simulée)
+srv-db-01,ssh,22,UP,2026-11-30T09:00:01+00:00,
+srv-db-01,postgresql,5432,ERROR,2026-11-30T09:00:01+00:00,délai dépassé (simulé)
+srv-test-01,ssh,22,UP,2026-11-30T09:00:02+00:00,
+srv-test-01,http-alt,8080,DOWN,2026-11-30T09:00:02+00:00,résultat plus récent pour le même service

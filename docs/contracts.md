@@ -12,7 +12,11 @@ Les décisions référencées `INT-xx` sont décrites dans [`decisions.md`](deci
 3. Une **erreur bloquante** lève une exception de `src/exceptions.py`. Une **donnée invalide isolée** produit une `Anomaly` (avec un `code` stable) et le traitement continue.
 4. Aucun module de `src/` n'appelle `print()` ni `input()` (vérifié par test). L'affichage est le rôle de `main.py`, la mise en forme celui de `affichage.py`.
 
-> **État réel (P0-GATE)** : seuls `config.py`, `models.py`, `exceptions.py` et `affichage.py` sont implémentés.
+> **État réel (30/11/2026, `feature/core`)** : tous les modules sont implémentés et testés. Les signatures
+> ci-dessous ont été ajustées pendant l'implémentation (`load_scenarios`, `build_text_summary`) ; les tests de
+> contrat ont été mis à jour en même temps. Les traitements de l'interface sont dans `src/commandes.py`.
+>
+> *(Historique)* Avant l'implémentation, seuls `config.py`, `models.py`, `exceptions.py` et `affichage.py` l'étaient.
 > Les fonctions des autres modules lèvent `NotImplementedError`. Les mécanismes décrits en §8
 > (déduplication, identifiants stables, écriture atomique…) sont des **stratégies prévues**,
 > pas des fonctionnalités opérationnelles.
@@ -65,7 +69,7 @@ Chaque anomalie conserve sa provenance : `source` (fichier), `location` (« mach
 
 | Fonction | Entrées | Sortie | Erreurs |
 |---|---|---|---|
-| `load_scenarios(path)` | chemin JSON | `list[SupervisionResult]` | `ScenarioError` : introuvable, JSON invalide, racine incorrecte |
+| `load_scenarios(path, default_tz=UTC)` | chemin JSON, fuseau des dates sans fuseau | `(list[SupervisionResult], list[Anomaly])` : résultats valides + entrées invalides (`INVALID_SCENARIO`) | `ScenarioError` : introuvable, JSON invalide, racine incorrecte |
 | `run_simulation(machines, scenarios)` | machines, résultats de scénario | `SupervisionReport` (résultats, bilan par machine, bilan global, anomalies) | — |
 
 Règles : entrée de scénario invalide (statut inconnu, port non entier, date illisible) → ignorée + `INVALID_SCENARIO` ;
@@ -114,7 +118,7 @@ Un identifiant inexistant ne crée **jamais** d'incident implicitement (CDC §6)
 |---|---|---|---|
 | `export_supervision_csv(report, path)` | `SupervisionReport` | chemin écrit | `ReportError` |
 | `export_alerts_incidents_json(alerts, incidents, path)` | | chemin écrit | `ReportError` |
-| `build_text_summary(supervision, log_result, alerts, incidents, anomalies)` | éléments éventuellement `None`/vides | `str` | — |
+| `build_text_summary(supervision, log_result, alerts, incidents, anomalies, anomaly_limit=None)` | éléments éventuellement `None`/vides ; `anomaly_limit` limite le détail (console) | `str` | — |
 | `export_text_summary(summary, path)` | | chemin écrit | `ReportError` |
 
 ## 7. Présentation et interface
@@ -148,11 +152,10 @@ python main.py --help | --version
 | 130 | interruption clavier |
 
 - Le menu et les commandes partagent le même catalogue `FEATURES` et la même fonction `run_feature`.
-- Chaque lot **enregistre** son traitement dans `HANDLERS[<commande>]`, **dans sa zone** de `main.py`
-  (« ZONE LOT A » à « ZONE LOT D ») : signature `handler(config: AppConfig, options: RunOptions, out: TextIO) -> int`.
-  Les imports nécessaires au lot sont placés en tête de sa zone. Tant qu'aucun traitement n'est enregistré,
-  la commande répond « NON IMPLÉMENTÉ » et renvoie 3. À la livraison, **toutes** les commandes doivent être
-  opérationnelles (plus aucun code 3).
+- Les cinq traitements sont dans `src/commandes.py` (`run_inventory`, `run_supervision`, `run_analyze`,
+  `run_incidents`, `run_report`), enregistrés dans `main.HANDLERS` : signature
+  `handler(config: AppConfig, options: RunOptions, out: TextIO) -> int`. Une commande sans traitement
+  répondrait « NON IMPLÉMENTÉ » (code 3) ; ce n'est plus le cas d'aucune commande.
 - Dans le menu, une `SentinelError` est affichée et le menu continue ; en mode commande, elle produit le code 1.
   Une exception inattendue est affichée sans trace Python (menu : le menu continue ; commande : code 1).
 

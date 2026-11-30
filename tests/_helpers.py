@@ -28,3 +28,23 @@ def assert_contract(test: unittest.TestCase, module: ModuleType, expected: dict[
             test.assertTrue(callable(func), f"{module.__name__}.{name} est absente ou non appelable")
             actual = list(inspect.signature(func).parameters)
             test.assertEqual(actual, params, f"signature de {module.__name__}.{name} différente du contrat")
+
+
+def make_project(folder: Path) -> Path:
+    """Copie config.json et data/ dans ``folder`` (dossier temporaire) et renvoie le chemin de la config.
+
+    Les tests qui écrivent (alertes, incidents, rapports) travaillent ainsi dans ce
+    dossier, jamais dans le out/ du dépôt.
+    """
+    import shutil
+
+    shutil.copy(ROOT / "config.json", folder / "config.json")
+    shutil.copytree(ROOT / "data", folder / "data")
+    return folder / "config.json"
+
+
+def write_lines(folder: Path, name: str, lines: list[str]) -> Path:
+    """Crée un fichier texte (UTF-8) avec les lignes données ; renvoie son chemin."""
+    path = folder / name
+    path.write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
+    return path

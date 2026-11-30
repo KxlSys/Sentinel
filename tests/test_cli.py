@@ -19,7 +19,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
-from tests._helpers import ROOT
+from tests._helpers import ROOT, make_project
 import main as cli
 from src import __version__
 from src.exceptions import InventoryError
@@ -245,6 +245,80 @@ class RealProcessTest(unittest.TestCase):
         self.assertIn("2. Exécuter la supervision simulée", text)
         self.assertIn("4. Consulter et gérer les incidents", text)
         self.assertNotIn("\033[", text)  # jamais de couleurs ANSI dans une sortie redirigée
+
+
+class EndToEndTest(unittest.TestCase):
+    """Parcours complets via main.py, dans une copie temporaire du projet (jamais dans out/ du dépôt)."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.folder = Path(self._tmp.name)
+        self.config = str(make_project(self.folder))
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def cmd(self, *args, answers=()):
+        return run_main(["--no-color", "--config", self.config, *args], *answers)
+
+    def test_inventory_command(self):
+        code, out, _ = self.cmd("inventory", "--environment", "test")
+        self.assertEqual(code, cli.EXIT_OK)
+        self.assertIn("srv-test-01", out)
+        self.assertNotIn("srv-web-01  ", out)
+        self.assertIn("Anomalies : 6 au total", out)
+
+    def test_repeated_analysis_creates_no_duplicate(self):
+        _, first, _ = self.cmd("analyze")
+        _, second, _ = self.cmd("analyze")
+        self.assertIn("nouvelles alertes enregistrées : 4", first)
+        self.assertIn("nouvelles alertes enregistrées : 0 — total enregistré : 4", second)
+
+    def test_incident_workflow_survives_restart(self):
+        self.cmd("analyze")
+        self.assertEqual(self.cmd("incidents", "--convert", "1")[0], cli.EXIT_OK)
+        self.assertEqual(self.cmd("incidents", "--status", "1", "RESOLVED")[0], cli.EXIT_ERROR)  # saut interdit
+        self.assertEqual(self.cmd("incidents", "--status", "1", "IN_PROGRESS", "--comment", "en cours")[0], cli.EXIT_OK)
+        code, out, _ = self.cmd("incidents", "--show", "INC-0001")  # nouvelle exécution = redémarrage
+        self.assertEqual(code, cli.EXIT_OK)
+        self.assertIn("OPEN -> IN_PROGRESS", out)
+        self.assertIn("en cours", out)
+
+    def test_unknown_incident_gives_exit_1(self):
+        code, _, err = self.cmd("incidents", "--show", "INC-0042")
+        self.assertEqual(code, cli.EXIT_ERROR)
+        self.assertIn("incident inconnu", err)
+
+    def test_report_creates_three_files(self):
+        self.cmd("analyze")
+        code, out, _ = self.cmd("report")
+        self.assertEqual(code, cli.EXIT_OK)
+        for name in ("supervision.csv", "alertes-incidents.json", "resume.txt"):
+            self.assertTrue((self.folder / "out" / name).is_file(), name)
+        self.assertIn("198.51.100.23 : R1, R2", out)
+
+    def test_missing_inventory_gives_exit_1(self):
+        (self.folder / "data" / "inventory.json").unlink()
+        code, _, err = self.cmd("inventory")
+        self.assertEqual(code, cli.EXIT_ERROR)
+        self.assertIn("introuvable", err)
+
+    def test_empty_log_gives_no_alert(self):
+        (self.folder / "data" / "ssh.log").write_text("", encoding="utf-8")
+        code, out, _ = self.cmd("analyze")
+        self.assertEqual(code, cli.EXIT_OK)
+        self.assertIn("Alertes détectées dans cette analyse : 0", out)
+
+    def test_interactive_incident_menu_handles_bad_input(self):
+        self.cmd("analyze")
+        answers = ["4", "2", "99", "2", "1", "3", "abc", "4", "1", "RESOLVED", "", "7", "0", "0"]
+        code, out, _ = self.cmd(answers=answers)
+        self.assertEqual(code, cli.EXIT_OK)
+        self.assertIn("Erreur : alerte inconnue : 99", out)
+        self.assertIn("Incident INC-0001 créé", out)
+        self.assertIn("Erreur : incident inconnu : abc", out)
+        self.assertIn("transition OPEN -> RESOLVED interdite", out)
+        self.assertIn('Choix invalide : "7"', out)
 
 
 class OutputEncodingTest(unittest.TestCase):

@@ -1,45 +1,32 @@
 # Sentinel Crash Test
 
-Fiche de recette du support S3 §5. Statuts possibles : **OK** / **KO** / **Non testé**.
+Fiche de recette du support S3 §5. Statuts : **OK** / **KO** / **Non testé**.
+Un statut n'est renseigné qu'après une **exécution réelle** du programme.
 
-Règles :
-- Un statut OK ou KO n'est renseigné qu'après une **exécution réelle** couvrant **exactement** le cas.
-- Une vérification structurelle (signature, données préparées) ne valide **pas** un cas métier.
-- Pour chaque KO : conserver l'entrée, le résultat obtenu et les étapes de reproduction, puis ouvrir
-  une fiche dans [`journal-anomalies.md`](journal-anomalies.md).
+**Passage du 30/11/2026** — branche `feature/core`, Windows 11, Python 3.13.14, données de démonstration
+copiées dans un dossier temporaire, commandes `python main.py --config <copie>/config.json …`.
+Exécuté par Claude (assistant IA) ; **à rejouer par l'équipe** (en particulier sur des données inédites).
 
-Dernière mise à jour : 30/11/2026 (P0-FINAL). Les fonctionnalités métier ne sont pas encore implémentées :
-**aucun cas du Crash Test ne peut être validé à ce stade.**
+| # | Test | Attendu | Obtenu | Statut | Test automatisé |
+|---|---|---|---|---|---|
+| 1 | Logs vides | Aucune alerte | `analyze` sur un `ssh.log` de 0 octet : « Lignes lues : 0 … Alertes détectées dans cette analyse : 0 », code 0 | **OK** | `test_t14_empty_file`, `test_empty_log_gives_no_alert` |
+| 2 | Fichier absent | Erreur gérée | `inventory` sans `inventory.json` : « Erreur : fichier d'inventaire introuvable : … », code 1 | **OK** | `test_t07_missing_file`, `test_missing_inventory_gives_exit_1` |
+| 3 | Ligne incorrecte | Ignorée ou signalée | `analyze` : 41 lignes, 34 événements, **5 non reconnues listées** avec leur numéro de ligne | **OK** | `test_t13_malformed_lines_are_counted` |
+| 4 | JSON invalide | Erreur gérée | `supervision` avec `scenarios.json` tronqué : « Erreur : JSON invalide … (ligne 2, colonne 1) », code 1 | **OK** | `test_t08_invalid_json`, `test_missing_file_and_invalid_json` |
+| 5 | ID inexistant | Message approprié | `incidents --show INC-9999` : « Erreur : incident inconnu : INC-9999 », code 1, aucun incident créé | **OK** | `test_t26_unknown_incident_creates_nothing` |
+| 6 | Seuil exact et seuil − 1 | Alerte / aucune alerte | `198.51.100.99` (5 échecs en 10 min pile) : alerte R1 ; `203.0.113.77` (4 échecs par fenêtre) : aucune alerte | **OK** | `test_t16a_…`, `test_t17_…`, `test_t18a_…`, `test_t18b_…` |
+| 7 | Analyse répétée | Pas de doublon injustifié | 2e `analyze` : « nouvelles alertes enregistrées : 0 — total enregistré : 4 » ; reconvertir la même alerte : refusé | **OK** | `test_repeated_analysis_creates_no_duplicate`, `test_t28_…` |
+| 8 | Redémarrage | Données sauvegardées retrouvées | incident créé et passé IN_PROGRESS, puis nouvelle exécution : `INC-0001 IN_PROGRESS` relu avec son historique | **OK** | `test_t27_…`, `test_incident_workflow_survives_restart` |
+| 9 | Rapport | Résultats cohérents | `report` : « 3 sur 7 services » (= 2 DOWN + 1 ERROR de la supervision), CSV de 7 lignes + en-tête, 13 anomalies = 6 + 2 + 5 | **OK** | `test_t29_…`, `test_t30_…`, `test_report_creates_three_files` |
+| 10 | Saisie incorrecte | Pas de plantage | menu : `abc`, `9`, vide, `xyz` → « Choix invalide » ; incident `INC-12` → « Erreur : incident inconnu » ; le menu continue, code 0 | **OK** | `test_invalid_choice_…`, `test_interactive_incident_menu_handles_bad_input` |
 
-## Fiche officielle
+**Bilan : 10 OK / 0 KO / 0 non testé.**
 
-| # | Test | Attendu | Obtenu | Statut | Données / commande prévues | Test automatisé prévu |
-|---|---|---|---|---|---|---|
-| 1 | Logs vides | Aucune alerte | À compléter | Non testé | fichier de 0 octet dans `logs.paths` ; `python main.py analyze` | T14 |
-| 2 | Fichier absent | Erreur gérée | À compléter | Non testé | `inventory.path` vers un fichier inexistant ; `python main.py inventory` → message + code 1 | T07 |
-| 3 | Ligne incorrecte | Ignorée ou signalée | À compléter | Non testé | 5 lignes malformées de `data/ssh.log` → comptées comme non reconnues | T13 |
-| 4 | JSON invalide | Erreur gérée | À compléter | Non testé | inventaire / scénario / incidents tronqués | T08 |
-| 5 | ID inexistant | Message approprié | À compléter | Non testé | `INC-9999` dans le menu 4 | T26 |
-| 6 | Seuil exact et seuil − 1 | Alerte / aucune alerte | À compléter | Non testé | `198.51.100.99` (5 échecs, fenêtre exacte) / `203.0.113.77` (4 par fenêtre) | T16a, T17, T18a |
-| 7 | Analyse répétée | Pas de doublon injustifié | À compléter | Non testé | deux analyses successives de `data/ssh.log` | T22, T28 |
-| 8 | Redémarrage | Données sauvegardées retrouvées | À compléter | Non testé | créer un incident, quitter, relancer | T27 |
-| 9 | Rapport | Résultats cohérents | À compléter | Non testé | `python main.py report` puis comparaison avec la console | T29, T30 |
-| 10 | Saisie incorrecte | Pas de plantage | À compléter | Non testé | voir note ci-dessous | — |
-
-## Éléments déjà vérifiés hors périmètre métier (ne valident pas la fiche)
-
-Ces vérifications portent sur la **configuration** et le **menu**, pas sur les fonctionnalités du Crash Test.
-Elles sont indiquées pour information.
-
-| Vérification réelle | Rapport avec la fiche | Test |
-|---|---|---|
-| `config.json` absent → message clair, code de sortie 1 | proche du cas 2, mais pour la configuration seulement | `test_missing_config_gives_clear_error_and_exit_1` |
-| `config.json` invalide → message avec ligne et colonne, code 1 | proche du cas 4, configuration seulement | `test_invalid_json_config_gives_exit_1` |
-| Choix de menu invalides (`9`, `abc`, vide) → message, le menu continue | **partie** du cas 10 (la saisie d'identifiants d'incident n'existe pas encore) | `test_invalid_choice_is_reported_and_menu_continues` |
-| Fin d'entrée et Ctrl+C → sortie propre | partie du cas 10 | `test_end_of_input_exits_cleanly`, `test_keyboard_interrupt_exits_with_130` |
+À refaire avant la soutenance : la même fiche avec un **jeu de données inédit** (exigence S3 §6 et CDC §11).
 
 ## Historique des passages
 
-| Date | Commit | Données | Cas OK | Cas KO | Non testés | Par |
+| Date | Commit | Données | OK | KO | Non testés | Par |
 |---|---|---|---|---|---|---|
-| 30/11/2026 | P0-FINAL | — | 0 | 0 | 10 | (aucun passage : fonctionnalités non implémentées) |
+| 30/11/2026 | P0 (`598df77`) | — | 0 | 0 | 10 | (fonctionnalités non implémentées) |
+| 30/11/2026 | `feature/core` | démonstration | 10 | 0 | 0 | Claude (assistant IA) |

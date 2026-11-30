@@ -85,6 +85,15 @@ développement parallèle (`docs/missions/`). Travail **généré par Claude (as
 
 **À faire par l'équipe :** lire sa fiche de mission ; après fusion autorisée de la PR #1, créer sa branche.
 
+### 2026-11-30 — Implémentation (branche `feature/core`)
+
+**Réalisé :** application complète (F1 à F6), 166 tests, Crash Test 10/10, rapports exemples, documentation
+technique. Travail **généré par Claude (assistant IA)**. **Aucune relecture humaine** à ce jour.
+
+**À faire par l'équipe :** chaque membre relit et sait expliquer son module (A : `inventory.py`,
+B : `supervision.py`, C : `logs.py`, D : `incidents.py` / `rapports.py`), rejoue le Crash Test, prépare un jeu
+de données inédit (T31) et complète ce journal avec ses contributions réelles.
+
 ## 4. Bilan final (à rédiger le 6/12)
 
 Modèle détaillé : [`preparation-soutenance.md`](preparation-soutenance.md) §4 (membres, contributions réelles,

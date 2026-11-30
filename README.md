@@ -1,29 +1,19 @@
 # ASSR Sentinel
 
-Plateforme Python **locale, en ligne de commande**, de supervision simulée de services,
-d'analyse de journaux SSH et de gestion des incidents de sécurité.
+Application Python en ligne de commande qui :
+- charge et valide un **inventaire** de machines (JSON ou CSV) ;
+- exécute une **supervision simulée** des services (statuts UP / DOWN / ERROR lus dans un fichier, sans réseau) ;
+- **analyse des journaux SSH** et détecte deux règles : **R1** (N échecs d'une IP en M minutes) et
+  **R2** (connexion réussie après N échecs, même compte et même IP) ;
+- gère des **alertes** et des **incidents** (OPEN → IN_PROGRESS → RESOLVED) sauvegardés en JSON ;
+- exporte des **rapports** CSV, JSON et TXT.
 
-Projet de synthèse — Licence professionnelle ASSR — équipe de quatre étudiants.
-Remise et soutenance : **7 décembre 2026**. Version actuelle : **1.0.0.dev0** (développement).
-
-> ⚠️ **État actuel : fondations qualifiées (P0-GATE).** Le menu, les commandes et la configuration fonctionnent,
-> mais **aucune fonctionnalité métier (F1 à F5) n'est encore implémentée**. Chaque option l'indique
-> explicitement (« NON IMPLÉMENTÉ », code de sortie 3) et n'affiche aucun faux résultat.
-
-## Objectifs
-
-- Charger et valider un inventaire de machines (JSON ou CSV) et signaler les anomalies.
-- Superviser des services TCP **en mode simulé** (scénarios JSON, sans réseau).
-- Analyser des journaux SSH, compter les échecs et détecter deux règles configurables :
-  **R1** (N échecs par IP en M minutes) et **R2** (succès après au moins N échecs, même compte et même IP, en M minutes).
-- Créer des alertes, les convertir en incidents, suivre leur cycle OPEN → IN_PROGRESS → RESOLVED.
-- Sauvegarder les incidents en JSON et exporter des rapports CSV, JSON et TXT.
+Projet de Licence professionnelle ASSR — remise et soutenance le 7 décembre 2026. Version 1.0.0.dev0.
 
 ## Prérequis
 
-- **Python 3.11 ou supérieur** (Windows, Linux ou macOS). Vérifier : `python --version` (ou `python3 --version`).
-- Aucune dépendance externe, aucun accès Internet nécessaire.
-- Facultatif : VS Code avec les extensions *Python* et *Python Debugger* (configurations fournies dans `.vscode/`).
+- **Python 3.11 ou plus** (Windows, Linux, macOS) : `python --version` (ou `python3`).
+- Aucune bibliothèque externe, aucun accès Internet.
 
 ## Installation
 
@@ -33,35 +23,20 @@ cd assr-sentinel
 python main.py --version
 ```
 
-Aucune installation de paquet n'est nécessaire.
+## Utilisation
 
-## Commandes
+### Menu
 
-| Commande | Effet |
-|---|---|
-| `python main.py` | menu interactif avec `config.json` (situé à côté de `main.py`) |
-| `python main.py --config chemin/config.json` | menu avec une autre configuration |
-| `python main.py inventory [--environment production\|test]` | inventaire (non interactif) |
-| `python main.py supervision` | supervision simulée |
-| `python main.py analyze` | analyse des journaux SSH |
-| `python main.py incidents` | incidents |
-| `python main.py report` | export des rapports |
-| `python main.py --no-color` | désactive les couleurs |
-| `python main.py --version` / `--help` | version / aide |
-
-`--config` se place **avant** la commande : `python main.py --config config.json inventory`.
-
-| Code de sortie | Signification |
-|---|---|
-| 0 | succès |
-| 1 | erreur bloquante (configuration, fichier…) |
-| 2 | arguments invalides |
-| 3 | fonctionnalité non implémentée (aucun traitement) |
-| 130 | interruption (Ctrl+C) |
-
-Menu interactif :
+```bash
+python main.py
+```
 
 ```text
+========================================
+             ASSR SENTINEL
+              v1.0.0.dev0
+========================================
+
 1. Charger et valider l'inventaire
 2. Exécuter la supervision simulée
 3. Analyser les journaux SSH
@@ -70,53 +45,47 @@ Menu interactif :
 0. Quitter
 ```
 
-Les couleurs (accents cyan, statuts UP / DOWN / ERROR) ne sont utilisées que dans un terminal compatible ;
-jamais si la sortie est redirigée ou si la variable `NO_COLOR` est définie. La sortie est toujours en UTF-8.
+Le menu 4 propose : lister les incidents et les alertes sans incident, convertir une alerte en incident
+(par son numéro ou son identifiant), ouvrir un incident (détail et historique), changer son statut.
+
+### Commandes (même fonctionnement, sans menu)
+
+| Commande | Effet |
+|---|---|
+| `python main.py inventory [--environment production\|test]` | inventaire, filtre, anomalies |
+| `python main.py supervision` | supervision simulée, bilans par machine et global |
+| `python main.py analyze` | analyse des journaux, top 3 des IP, alertes R1 / R2 (enregistrées sans doublon) |
+| `python main.py incidents` | liste des incidents et des alertes sans incident |
+| `python main.py incidents --convert 1` | convertit l'alerte n°1 (ou `--convert R1-…`) en incident |
+| `python main.py incidents --show 1` | détail et historique de `INC-0001` |
+| `python main.py incidents --status 1 IN_PROGRESS --comment "texte"` | change le statut |
+| `python main.py report` | écrit `out/supervision.csv`, `out/alertes-incidents.json`, `out/resume.txt` |
+| `python main.py --config autre.json analyze` | utilise une autre configuration (`--config` **avant** la commande) |
+| `python main.py --no-color …` | sans couleurs |
+
+Codes de sortie : `0` réussite · `1` erreur (fichier absent, JSON invalide, incident inconnu, transition interdite)
+· `2` arguments invalides · `130` Ctrl+C.
 
 ## Configuration
 
-Fichier `config.json` (détail de chaque clé : [`docs/formats-donnees.md`](docs/formats-donnees.md)).
-Les seuils R1/R2 (N, M), les gravités et tous les chemins s'y trouvent ; **aucun seuil n'est codé en dur**.
-Les chemins relatifs sont résolus depuis le dossier du fichier de configuration.
+Tout se règle dans `config.json`, **sans modifier le code** : chemins des fichiers, seuils de R1 et R2
+(`failure_threshold` = N, `window_minutes` = M), gravité des alertes, fuseau et année des journaux,
+nombre d'anomalies affichées. Les chemins relatifs partent du dossier de `config.json`.
+Détail : [`docs/formats-donnees.md`](docs/formats-donnees.md).
 
-## Architecture
+## Démonstration rapide
 
-```text
-main.py            point d'entrée : menu et commandes
-config.json        configuration
-src/
-  config.py        chargement et validation de la configuration
-  models.py        structures de données communes
-  exceptions.py    exceptions métier
-  affichage.py     mise en forme console (bannière, tableaux, couleurs)
-  inventory.py     F1 inventaire
-  supervision.py   F2 supervision simulée
-  logs.py          F3 journaux SSH, R1/R2
-  incidents.py     F4/F5 alertes, incidents, persistance
-  rapports.py      F5 exports
-data/              jeux de données fictifs
-tests/             tests automatisés (unittest)
-docs/              documentation (exemples/ : rapports générés, à venir)
-out/               fichiers générés (non versionnés)
+```bash
+python main.py inventory        # 3 machines valides, 6 anomalies (doublon, IP invalide, port 70000...)
+python main.py supervision      # 7 services : 4 UP, 2 DOWN, 1 ERROR
+python main.py analyze          # 4 alertes : R1 sur 3 IP, R2 sur « deploy »
+python main.py analyze          # relancé : 0 nouvelle alerte (pas de doublon)
+python main.py incidents --convert 1
+python main.py report
 ```
 
-Détails : [`docs/architecture.md`](docs/architecture.md) · contrats : [`docs/contracts.md`](docs/contracts.md) ·
-décisions : [`docs/decisions.md`](docs/decisions.md).
-
-## État réel des fonctionnalités
-
-| Fonctionnalité | État |
-|---|---|
-| Menu interactif et commandes, codes de sortie, erreurs de saisie, Ctrl+C | ✅ fait (routage) |
-| Chargement et validation de `config.json` | ✅ fait et testé |
-| Affichage (bannière, tableaux, couleurs facultatives, UTF-8, récapitulatif des anomalies limité) | ✅ fait et testé |
-| F1 Inventaire | ⏳ contrat et règles définis, non implémenté (Phase 1) |
-| F2 Supervision simulée | ⏳ contrat défini, non implémenté (Phase 2) |
-| F3 Analyse SSH, R1/R2 | ⏳ contrat et stratégie définis, non implémenté (Phases 2-3) |
-| F4 Alertes et incidents | ⏳ contrat défini, non implémenté (Phase 3) |
-| F5 Persistance et rapports | ⏳ contrat défini, non implémenté (Phase 3) |
-
-Suivi complet : [`docs/exigences.md`](docs/exigences.md).
+Exemples de rapports générés : [`docs/exemples/`](docs/exemples/).
+Pour repartir de zéro : supprimer `out/alerts.json` et `out/incidents.json`.
 
 ## Tests
 
@@ -124,46 +93,35 @@ Suivi complet : [`docs/exigences.md`](docs/exigences.md).
 python -m unittest discover -s tests -v
 ```
 
-À lancer **depuis la racine du dépôt**. État au 30/11/2026 : **86 tests, tous réussis** — configuration,
-interface, présentation, structure, contrats, intégration et non-régression.
-**Aucun ne valide encore les fonctionnalités métier F1 à F5.**
-Plan complet : [`docs/plan-de-tests.md`](docs/plan-de-tests.md) · Crash Test : [`docs/sentinel-crash-test.md`](docs/sentinel-crash-test.md).
+À lancer depuis la racine du dépôt : 166 tests (164 réussis, 2 ignorés car devenus sans objet).
+Plan de tests : [`docs/plan-de-tests.md`](docs/plan-de-tests.md) · Sentinel Crash Test (10/10 OK) :
+[`docs/sentinel-crash-test.md`](docs/sentinel-crash-test.md).
 
-## Scénarios de démonstration
+## Organisation du code
 
-Les données de `data/` contiennent volontairement des cas limites (identifiant dupliqué, IP invalide,
-port 70000, champ manquant, machine sans service, lignes SSH désordonnées ou malformées, R1/R2 positifs
-et contre-exemples, fenêtre exacte, seuil − 1). Liste et résultats attendus : [`docs/formats-donnees.md`](docs/formats-donnees.md).
+```text
+main.py              menu, commandes, codes de sortie
+src/commandes.py     les 5 traitements (chargement + affichage)
+src/inventory.py     F1 inventaire          src/incidents.py   F4/F5 alertes, incidents, sauvegarde
+src/supervision.py   F2 supervision         src/rapports.py    F5 rapports
+src/logs.py          F3 journaux, R1, R2    src/config.py      configuration
+src/models.py        structures de données  src/affichage.py   tableaux, couleurs
+data/                données fictives       tests/             tests unittest
+docs/                documentation          out/               fichiers générés (non versionnés)
+```
 
-## Limitations connues
+Documentation technique (architecture, formats, règles de détection, choix) :
+[`docs/documentation-technique.md`](docs/documentation-technique.md).
 
-- Fonctionnalités métier non implémentées (voir tableau ci-dessus).
-- Fuseaux horaires : `"UTC"` ou décalage fixe `"+HH:MM"` uniquement (les noms comme `Europe/Paris` nécessiteraient le paquet externe `tzdata` sous Windows).
-- Journaux syslog sans année : l'année vient de `logs.default_year` ; un journal à cheval sur deux années n'est pas géré.
-- Déduplication des événements : non parfaite par nature (pas d'identifiant dans les journaux SSH) ; limites dans `docs/contracts.md` §8.4.
-- Persistance : une seule instance du programme doit écrire à la fois.
-- Supervision TCP réelle : non prévue dans le socle (extension facultative, cibles autorisées uniquement).
-- Testé localement sous Windows 11 / Python 3.13 ; Linux et Python 3.11 / 3.12 sont vérifiés par la CI.
+## Limites connues
 
-## Documentation
+- Supervision uniquement simulée (contrôle TCP réel non réalisé : extension facultative).
+- Journaux syslog sans année : année fixée par `logs.default_year`.
+- Fuseaux : `UTC` ou décalage fixe (`+01:00`) seulement.
+- Déduplication imparfaite par nature (les journaux SSH n'ont pas d'identifiant unique).
+- Une seule instance du programme doit écrire à la fois.
 
-| Document | Contenu |
-|---|---|
-| [`docs/architecture.md`](docs/architecture.md) | modules, dépendances, choix |
-| [`docs/contracts.md`](docs/contracts.md) | fonctions publiques, stratégies techniques |
-| [`docs/decisions.md`](docs/decisions.md) | registre des décisions (CDC / S3 / INT) |
-| [`docs/formats-donnees.md`](docs/formats-donnees.md) | formats d'entrée et jeux de démonstration |
-| [`docs/exigences.md`](docs/exigences.md) | matrice de traçabilité |
-| [`docs/plan-de-tests.md`](docs/plan-de-tests.md) | tests existants et plan de recette |
-| [`docs/sentinel-crash-test.md`](docs/sentinel-crash-test.md) | fiche de recette S3 |
-| [`docs/journal-anomalies.md`](docs/journal-anomalies.md) | anomalies, corrections, non-régression |
-| [`docs/guide-debug-python.md`](docs/guide-debug-python.md) | débogage avec VS Code |
-| [`docs/guide-demo-assr.md`](docs/guide-demo-assr.md) | exercices autonomes (hors dépôt) |
-| [`docs/preparation-soutenance.md`](docs/preparation-soutenance.md) | questions, démonstrations, bilan |
-| [`docs/missions/`](docs/missions/README.md) | fiches de mission des lots A à D, règles d'intégration |
-| [`docs/planning.md`](docs/planning.md) · [`docs/journal-equipe.md`](docs/journal-equipe.md) | organisation |
-| [`docs/transparence-ia.md`](docs/transparence-ia.md) | utilisation déclarée de l'IA |
+## Équipe et IA
 
-## Contribuer
-
-Voir [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Journal d'équipe : [`docs/journal-equipe.md`](docs/journal-equipe.md) · utilisation de l'IA :
+[`docs/transparence-ia.md`](docs/transparence-ia.md) · règles Git : [`CONTRIBUTING.md`](CONTRIBUTING.md).
