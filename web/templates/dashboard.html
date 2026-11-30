@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_macros.html" import stat, badge, bar_chart, donut_chart, icon %}
+{% block title %}Tableau de bord{% endblock %}
+{% block heading %}Tableau de bord{% endblock %}
+{% block subtitle %}Vue d'ensemble calculée à partir des fichiers de données — aucune valeur saisie à la main{% endblock %}
+{% block content %}
+<section class="grid stats">
+  {{ stat(inv.machines|length, "machines valides", "cyan", "server", inv.anomalies|length ~ " anomalie(s) d'inventaire") }}
+  {{ stat(report.overall.total, "services supervisés", "green", "activity",
+          ("disponibilité %.0f %%"|format((report.overall.availability_rate or 0) * 100)) if report.overall.total else "aucun service") }}
+  {{ stat(log.events|length, "événements SSH", "cyan", "terminal", log.unrecognized|length ~ " ligne(s) non reconnue(s)") }}
+  {{ stat(alerts|length, "alertes enregistrées", "orange", "bell", "R1 et R2") }}
+  {{ stat(incident_counts.OPEN + incident_counts.IN_PROGRESS, "incidents non résolus", "red", "shield",
+          incident_counts.RESOLVED ~ " résolu(s)") }}
+</section>
+
+<section class="grid two">
+  <article class="card">
+    <h2>{{ icon("activity") }}Disponibilité des services</h2>
+    {{ donut_chart(donut, "services") }}
+  </article>
+  <article class="card">
+    <h2>{{ icon("terminal") }}Top 3 des IP en échec</h2>
+    {{ bar_chart(top, "Aucun échec SSH") }}
+    <p class="muted small">Calculé sur {{ log.total_lines }} lignes de journaux.</p>
+  </article>
+</section>
+
+<section class="grid two">
+  <article class="card">
+    <h2>{{ icon("alert") }}Services indisponibles</h2>
+    {% if down %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>Machine</th><th>Service</th><th>Port</th><th>Statut</th></tr></thead>
+      <tbody>{% for r in down %}<tr><td>{{ r.machine_id }}</td><td>{{ r.service_name }}</td><td>{{ r.port }}</td><td>{{ badge(r.status.value, r.status.value) }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="empty">Tous les services sont UP.</p>{% endif %}
+  </article>
+  <article class="card">
+    <h2>{{ icon("shield") }}Incidents non résolus</h2>
+    {% if open_incidents %}
+    <ul class="list">
+      {% for i in open_incidents %}
+      <li><a href="{{ url_for('incident', incident_id=i.incident_id) }}">{{ i.incident_id }}</a>
+          {{ badge(i.status.value, i.status.value) }} {{ badge(i.severity.value, i.severity.value) }}
+          <span class="muted ellipsis">{{ i.description }}</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="empty">Aucun incident ouvert. Convertissez une alerte depuis la page Alertes.</p>{% endif %}
+  </article>
+</section>
+<p class="muted small">{{ anomaly_total }} anomalie(s) au total (inventaire, scénario, journaux) — détail dans les pages correspondantes.</p>
+{% endblock %}

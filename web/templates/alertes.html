@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_macros.html" import stat, badge, bar_chart, icon, csrf %}
+{% block title %}Alertes{% endblock %}
+{% block heading %}Alertes{% endblock %}
+{% block subtitle %}Alertes R1 / R2 enregistrées — une alerte peut devenir un incident (F4){% endblock %}
+{% block content %}
+<section class="grid two">
+  <article class="card">
+    <h2>{{ icon("bell") }}Répartition par gravité</h2>
+    {{ bar_chart(severities, "Aucune alerte enregistrée") }}
+  </article>
+  <article class="card">
+    <h2>{{ icon("shield") }}Conversion en incidents</h2>
+    <p class="big">{{ converted|length }} / {{ alerts|length }}</p>
+    <p class="muted">alerte(s) déjà convertie(s) en incident — au plus un incident par alerte.</p>
+  </article>
+</section>
+
+<article class="card">
+  <h2>{{ icon("bell") }}Alertes enregistrées ({{ alerts|length }})</h2>
+  {% if alerts %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Alerte</th><th>Règle</th><th>Gravité</th><th>IP</th><th>Compte</th><th>Date</th><th>Action</th></tr></thead>
+    <tbody>
+    {% for a in alerts %}
+      <tr><td class="mono small">{{ a.alert_id }}</td><td>{{ badge(a.rule, 'info') }}</td><td>{{ badge(a.severity.value, a.severity.value) }}</td>
+          <td class="mono">{{ a.ip }}</td><td>{{ a.user or "—" }}</td><td class="mono">{{ a.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>{% if a.alert_id in converted %}
+                <a class="link" href="{{ url_for('incident', incident_id=converted[a.alert_id]) }}">{{ converted[a.alert_id] }}</a>
+              {% else %}
+                <form method="post" action="{{ url_for('convertir', alert_id=a.alert_id) }}">{{ csrf() }}
+                  <button class="btn btn-small" type="submit">Créer l'incident</button></form>
+              {% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}
+  <p class="empty">Aucune alerte enregistrée. Ouvrez <a class="link" href="{{ url_for('analyse') }}">Analyse SSH</a> puis « Enregistrer les alertes ».</p>
+  {% endif %}
+</article>
+{% endblock %}

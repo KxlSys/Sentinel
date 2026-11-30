@@ -6,11 +6,12 @@
 
 [project]
 name = "assr-sentinel"
-version = "1.0.0"
+version = "1.1.0.dev0"
 description = "Supervision simulée, analyse de journaux SSH et gestion des incidents (projet LP ASSR)"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = []  # la ligne de commande n'utilise que la bibliothèque standard
+
 classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -18,3 +19,7 @@ classifiers = [
     "Environment :: Console",
     "Natural Language :: French",
 ]
+
+[project.optional-dependencies]
+# Interface web facultative (v1.1) — versions figées dans requirements.txt
+web = ["Flask>=3.1,<4", "waitress>=3.0,<4"]

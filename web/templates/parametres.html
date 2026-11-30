@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, csrf %}
+{% block title %}Paramètres R1 / R2{% endblock %}
+{% block heading %}Paramètres R1 / R2{% endblock %}
+{% block subtitle %}Seuils de détection de l'interface web — validés par le même contrôle que config.json{% endblock %}
+{% block content %}
+<form class="form" method="post" action="{{ url_for('enregistrer_parametres') }}">{{ csrf() }}
+  <section class="grid two">
+    {% for key, title, help in [("r1", "R1 — force brute", "Au moins N échecs d'une même IP en M minutes (bornes incluses)."),
+                                ("r2", "R2 — connexion suspecte", "Succès après au moins N échecs, même compte et même IP, dans les M minutes.")] %}
+    {% set rule = rules[key] %}
+    <fieldset class="card">
+      <legend>{{ icon("sliders") }}{{ title }}</legend>
+      <p class="muted small">{{ help }}</p>
+      <label class="switch"><input type="checkbox" name="{{ key }}_enabled" {% if rule.enabled %}checked{% endif %}> Règle activée</label>
+      <label>Seuil N (échecs)
+        <input type="number" name="{{ key }}_threshold" min="1" max="10000" step="1" required value="{{ rule.failure_threshold }}"></label>
+      <label>Fenêtre M (minutes)
+        <input type="number" name="{{ key }}_window" min="1" max="1440" step="1" required value="{{ rule.window_minutes }}"></label>
+      <label>Gravité de l'alerte
+        <select name="{{ key }}_severity">
+          {% for s in severities %}<option value="{{ s }}"{% if s == rule.severity.value %} selected{% endif %}>{{ s }}</option>{% endfor %}
+        </select></label>
+    </fieldset>
+    {% endfor %}
+  </section>
+  <button class="btn btn-primary" type="submit">{{ icon("check") }}Enregistrer les réglages</button>
+  <p class="muted small">Les réglages sont enregistrés dans les données web (out/web/parametres.json) ; config.json et la ligne de commande ne sont pas modifiés.</p>
+</form>
+{% endblock %}

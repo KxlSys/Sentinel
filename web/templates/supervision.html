@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_macros.html" import stat, badge, donut_chart, anomalies_table, icon %}
+{% block title %}Supervision{% endblock %}
+{% block heading %}Supervision simulée{% endblock %}
+{% block subtitle %}Statuts lus dans le fichier de scénarios — aucun accès réseau (F2){% endblock %}
+{% block content %}
+<section class="grid stats">
+  {{ stat(report.overall.up, "services UP", "green", "check") }}
+  {{ stat(report.overall.down, "services DOWN", "red", "alert") }}
+  {{ stat(report.overall.error, "services ERROR", "orange", "alert") }}
+  {{ stat(("%.0f %%"|format(report.overall.availability_rate * 100)) if report.overall.availability_rate is not none else "n/a",
+          "disponibilité globale", "cyan", "activity", report.overall.total ~ " service(s) contrôlé(s)") }}
+</section>
+
+<section class="grid two">
+  <article class="card">
+    <h2>{{ icon("activity") }}Bilan global</h2>
+    {{ donut_chart(donut, "services") }}
+  </article>
+  <article class="card">
+    <h2>{{ icon("server") }}Bilan par machine</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Machine</th><th>UP</th><th>DOWN</th><th>ERROR</th><th>Disponibilité</th></tr></thead>
+      <tbody>
+      {% for machine_id, counts, d in per_machine %}
+        <tr><td class="mono">{{ machine_id }}</td><td>{{ counts.up }}</td><td>{{ counts.down }}</td><td>{{ counts.error }}</td>
+            <td>{{ ("%.0f %%"|format(counts.availability_rate * 100)) if counts.availability_rate is not none else "n/a" }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  </article>
+</section>
+
+<article class="card">
+  <h2>{{ icon("activity") }}Services contrôlés</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Machine</th><th>Service</th><th>Port</th><th>Statut</th><th>Date</th><th>Détail</th></tr></thead>
+    <tbody>
+    {% for r in report.results %}
+      <tr><td class="mono">{{ r.machine_id }}</td><td>{{ r.service_name }}</td><td class="mono">{{ r.port }}</td>
+          <td>{{ badge(r.status.value, r.status.value) }}</td>
+          <td class="mono">{{ r.timestamp.strftime('%Y-%m-%d %H:%M:%S') if r.timestamp else '—' }}</td><td class="muted">{{ r.detail }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</article>
+
+<article class="card">
+  <h2>{{ icon("alert") }}Anomalies du scénario ({{ anomalies|length }})</h2>
+  {{ anomalies_table(anomalies) }}
+</article>
+{% endblock %}
