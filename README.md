@@ -1,14 +1,32 @@
 # ASSR Sentinel
 
-Application Python en ligne de commande qui :
-- charge et valide un **inventaire** de machines (JSON ou CSV) ;
-- exécute une **supervision simulée** des services (statuts UP / DOWN / ERROR lus dans un fichier, sans réseau) ;
-- **analyse des journaux SSH** et détecte deux règles : **R1** (N échecs d'une IP en M minutes) et
-  **R2** (connexion réussie après N échecs, même compte et même IP) ;
-- gère des **alertes** et des **incidents** (OPEN → IN_PROGRESS → RESOLVED) sauvegardés en JSON ;
-- exporte des **rapports** CSV, JSON et TXT.
+[![CI](https://github.com/KxlSys/Sentinel/actions/workflows/ci.yml/badge.svg)](https://github.com/KxlSys/Sentinel/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-39c5cf)
+![Version](https://img.shields.io/badge/version-1.0.0-39c5cf)
+![Dépendances](https://img.shields.io/badge/d%C3%A9pendances-aucune-3fb950)
 
-Projet de Licence professionnelle ASSR — remise et soutenance le 7 décembre 2026. Version 1.0.0.dev0.
+**Outil de cybersécurité en ligne de commande** : supervision simulée d'un parc de serveurs, détection
+d'attaques SSH et suivi des incidents — en Python, bibliothèque standard uniquement, hors ligne.
+
+Projet de synthèse de Licence professionnelle ASSR — remise et soutenance le 7 décembre 2026.
+
+![Accueil d'ASSR Sentinel](docs/captures/01-accueil.svg)
+
+## Fonctionnalités
+
+| | Fonctionnalité | En bref |
+|---|---|---|
+| F1 | **Inventaire** | machines et services depuis un JSON ou un CSV ; doublons, IP invalides, ports hors limites et champs manquants rejetés et listés |
+| F2 | **Supervision simulée** | statuts UP / DOWN / ERROR lus dans un scénario (aucun réseau) ; bilan par machine et global |
+| F3 | **Analyse SSH** | journaux syslog et ISO 8601 ; échecs par IP et par compte ; top 3 des IP ; lignes non reconnues comptées |
+| F3 | **Détection** | **R1** : N échecs d'une IP en M minutes · **R2** : connexion réussie après N échecs (même compte, même IP) |
+| F4 | **Incidents** | une alerte → un incident ; OPEN → IN_PROGRESS → RESOLVED ; historique daté |
+| F5 | **Sauvegarde et rapports** | JSON atomique conservé entre deux lancements ; rapports CSV, JSON et TXT |
+| F6 | **Interface** | menu interactif et commandes ; messages d'erreur clairs ; codes de sortie |
+
+**Identité visuelle** : terminal sombre, accents cyan, tableaux alignés, statuts UP en vert, DOWN en rouge,
+ERROR en orange, gravités du vert (LOW) au rouge vif (CRITICAL). Les couleurs ne s'affichent que dans un
+terminal compatible : en sortie redirigée, avec `--no-color` ou la variable `NO_COLOR`, le texte reste propre.
 
 ## Prérequis
 
@@ -32,10 +50,16 @@ python main.py
 ```
 
 ```text
-========================================
-             ASSR SENTINEL
-              v1.0.0.dev0
-========================================
+==============================================================
+     ####  #####  #   #  #####  ###  #   #  #####  #
+    #      #      ##  #    #     #   ##  #  #      #
+     ###   ####   # # #    #     #   # # #  ####   #
+        #  #      #  ##    #     #   #  ##  #      #
+    ####   #####  #   #    #    ###  #   #  #####  #####
+
+    ASSR SENTINEL | supervision · journaux SSH · incidents
+    v1.0.0 | MODE SIMULATION (aucun accès réseau, données fictives)
+==============================================================
 
 1. Charger et valider l'inventaire
 2. Exécuter la supervision simulée
@@ -89,13 +113,18 @@ Pour repartir de zéro : supprimer `out/alerts.json` et `out/incidents.json`.
 
 ### Captures (sortie réelle du programme)
 
-| Accueil | Supervision |
-|---|---|
-| ![Accueil](docs/captures/01-accueil.svg) | ![Supervision](docs/captures/03-supervision.svg) |
+**Supervision simulée**
 
-Toutes les captures : [`docs/captures/`](docs/captures/) — inventaire, supervision, analyse SSH, incidents,
-rapports. Ce sont des rendus SVG de la sortie réelle (couleurs comprises) obtenue avec les données de
-démonstration ; aucun chiffre n'a été retouché.
+![Supervision](docs/captures/03-supervision.svg)
+
+**Analyse SSH et détection R1 / R2**
+
+![Analyse SSH](docs/captures/04-analyse-ssh.svg)
+
+Toutes les captures : [`docs/captures/`](docs/captures/) (accueil, inventaire, supervision, analyse SSH,
+incidents, détail d'un incident, rapports). Ce sont des **rendus SVG de la sortie réelle du terminal**
+(couleurs comprises), produits en exécutant la version 1.0.0 sur les données de démonstration — pas des
+captures d'écran en pixels ni des maquettes ; aucun chiffre n'a été retouché.
 
 ### Données inédites
 
@@ -114,7 +143,7 @@ Résultats attendus et obtenus : [`donnees_inedites/README.md`](donnees_inedites
 python -m unittest discover -s tests -v
 ```
 
-À lancer depuis la racine du dépôt : 175 tests (173 réussis, 2 ignorés car devenus sans objet).
+À lancer depuis la racine du dépôt : **174 tests, tous réussis** (dont 83 tests des fonctionnalités métier) ; CI sur Ubuntu et Windows, Python 3.11 à 3.13.
 Plan de tests : [`docs/plan-de-tests.md`](docs/plan-de-tests.md) · Sentinel Crash Test (10/10 OK) :
 [`docs/sentinel-crash-test.md`](docs/sentinel-crash-test.md).
 

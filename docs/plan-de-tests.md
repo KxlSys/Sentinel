@@ -9,9 +9,12 @@ python -m unittest discover -s tests -v      # depuis la racine du dépôt
 
 ## 1. Résultat
 
-Exécution du 30/11/2026 (Windows 11, Python 3.13.14) : **175 tests, 173 réussis, 2 ignorés, 0 échec.**
-Les 2 tests ignorés vérifient l'affichage « NON IMPLÉMENTÉ » : ils sont ignorés (et non comptés comme réussis)
-parce que toutes les fonctionnalités sont désormais implémentées.
+Version 1.0.0 (30/11/2026, Windows 11, Python 3.13.14, et CI Ubuntu / Windows × Python 3.11 à 3.13) :
+**174 tests, 174 réussis, 0 ignoré, 0 échec.**
+
+Les deux tests qui vérifiaient l'affichage « NON IMPLÉMENTÉ » étaient ignorés depuis que toutes les commandes
+existent : ils ont été remplacés par **un** test qui retire temporairement un traitement pour vérifier ce
+mécanisme (code de sortie 3) — `CommandModeTest.test_command_without_handler_reports_not_implemented_with_exit_3`.
 
 | Fichier | Nb | Ce qui est testé |
 |---|---|---|
@@ -20,7 +23,7 @@ parce que toutes les fonctionnalités sont désormais implémentées.
 | `test_logs.py` | 26 | F3 : formats reconnus, lignes malformées, fichier vide, R1 (seuil exact, seuil − 1, fenêtre exacte, dépassement d'une seconde, désordre, changement de seuil), R2 (positif, contre-exemple, autre compte, autre IP, deux succès), déduplication (relecture, fichiers redondants, lignes identiques, fichier renommé) |
 | `test_incidents.py` | 16 | F4 / F5 : création, pas de doublon, transitions valides et interdites, incident inconnu, numérotation, persistance après redémarrage, fichier corrompu non écrasé, écriture atomique, fusion des alertes (réanalyse, comptes différents, événements antérieurs, changement de seuil) |
 | `test_rapports.py` | 6 | F5 : CSV, JSON, résumé TXT, résumé sans données, limite d'affichage |
-| `test_cli.py` | 34 | F6 : menu, saisies invalides, Ctrl+C, fin d'entrée, codes de sortie, configuration absente / invalide, **8 parcours complets** (analyse répétée, incidents après redémarrage, rapport, fichier absent, log vide, sous-menu incidents avec saisies invalides), **jeu de données inédit** (T31), non-régression UTF-8 |
+| `test_cli.py` | 33 | F6 : menu, saisies invalides, Ctrl+C, fin d'entrée, codes de sortie, configuration absente / invalide, **8 parcours complets** (analyse répétée, incidents après redémarrage, rapport, fichier absent, log vide, sous-menu incidents avec saisies invalides), **jeu de données inédit** (T31), non-régression UTF-8 |
 | `test_config.py` | 28 | configuration : types, bornes, booléens refusés, chemins, fuseaux, BOM |
 | `test_affichage.py` | 20 | tableaux (alignés même colorés), bannière, couleurs des statuts et gravités, messages, récapitulatif des anomalies |
 | `test_architecture.py` | 10 | dépendances entre modules, pas de `print` / `input` dans les modules métier, imports sans effet de bord, données fictives |
@@ -63,6 +66,7 @@ Fiche officielle S3 : [`sentinel-crash-test.md`](sentinel-crash-test.md) — 10 
 |---|---|---|---|---|
 | 30/11/2026 | fondations `598df77` | Windows 11 / 3.13.14 et CI | 86/86 | Claude (IA) |
 | 30/11/2026 | `feature/core` (`640231a`) | Windows 11 / 3.13.14 et CI 12/12 | 164 OK, 2 ignorés | Claude (IA) |
-| 30/11/2026 | `feature/core` (finalisation) | Windows 11 / 3.13.14 | 173 OK, 2 ignorés | Claude (IA) |
+| 30/11/2026 | `feature/core` (`4ce0ed4`) | Windows 11 / 3.13.14 et CI 12/12 | 173 OK, 2 ignorés | Claude (IA) |
+| 30/11/2026 | **v1.0.0** | Windows 11 / 3.13.14 et CI | 174 OK | Claude (IA) |
 
 Aucune exécution par un membre de l'équipe n'est encore consignée.

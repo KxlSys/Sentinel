@@ -1,10 +1,28 @@
 # Journal des modifications
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
-Version actuelle : **1.0.0.dev0** (développement). La version **1.0.0** sera attribuée à la
-version effectivement qualifiée pour la livraison du 7 décembre 2026.
+Version actuelle : **1.0.0** (livraison du TP, soutenance du 7 décembre 2026).
 
-## [Non publié] — 1.0.0.dev0
+## [1.0.0] — 2026-11-30
+
+Première version livrée : les six fonctionnalités obligatoires du cahier des charges (F1 à F6).
+
+### Qualification
+- 174 tests automatisés, tous réussis (Windows 11 / Python 3.13 en local ; CI Ubuntu et Windows, Python 3.11 à 3.13).
+- Sentinel Crash Test 10 / 10 ; recette sur données inédites (`donnees_inedites/`) sans modification du code.
+- Fondations (PR #1) et fonctionnalités (PR #2) fusionnées dans `main` par merge commit.
+
+### Modifié
+- Version `1.0.0.dev0` → `1.0.0`.
+- Les deux tests « NON IMPLÉMENTÉ », ignorés depuis que toutes les commandes existent, sont remplacés par un test
+  qui vérifie ce mécanisme (code de sortie 3) en retirant temporairement un traitement.
+- README présenté pour GitHub (badges, fonctionnalités, captures) ; captures régénérées avec la version 1.0.0.
+
+### Ajouté
+- `docs/guide-etudiant.md` : lancer, expliquer son module, montrer un test, modifier un seuil.
+- Support de soutenance `docs/soutenance/ASSR-Sentinel-Soutenance.pptx` (6 diapositives, notes de présentation).
+
+## Historique de développement (1.0.0.dev0)
 
 ### Finalisation, 2026-11-30
 

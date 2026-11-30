@@ -6,7 +6,7 @@
 
 [project]
 name = "assr-sentinel"
-version = "1.0.0.dev0"
+version = "1.0.0"
 description = "Supervision simulée, analyse de journaux SSH et gestion des incidents (projet LP ASSR)"
 readme = "README.md"
 requires-python = ">=3.11"

@@ -123,7 +123,15 @@ l'essai (`incidents --show 1` refusait le numéro court) a été corrigé avant 
 - **ChatGPT** : maquettes visuelles de référence et audit des rapports.
 - **Vérifications humaines : aucune consignée à ce jour.**
 
-## 7. Phases suivantes
+## 7. Livraison v1.0.0 (30/11/2026)
+
+- **Claude** : fusion des PR #1 et #2 (merge commits, après vérification des SHA, du diff et de la CI), version 1.0.0,
+  support PowerPoint de soutenance (`docs/soutenance/ASSR-Sentinel-Soutenance.pptx`, généré par script puis
+  vérifié visuellement dans PowerPoint), guide de l'étudiant, captures régénérées.
+- Les deux tests ignorés ont été remplacés par un test réel (mécanisme « non implémenté »), sans gonfler le total.
+- **Vérifications humaines : aucune consignée à ce jour** ; les noms des membres restent à compléter par eux-mêmes.
+
+## 8. Phases suivantes
 
 Pour chaque phase, ajouter : outil, objet de l'aide, extrait de prompt, ce qui a été conservé/modifié,
 vérifications **réellement** faites et par qui. Ne jamais déclarer une vérification humaine qui n'a pas eu lieu.

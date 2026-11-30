@@ -1,27 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="655" height="446" viewBox="0 0 655 446">
+<svg xmlns="http://www.w3.org/2000/svg" width="612" height="446" viewBox="0 0 612 446">
 <rect width="100%" height="100%" rx="8" fill="#0d1117"/>
 <circle cx="18" cy="16" r="6" fill="#ff5f56"/><circle cx="38" cy="16" r="6" fill="#ffbd2e"/><circle cx="58" cy="16" r="6" fill="#27c93f"/>
-<text x="327.5" y="20" fill="#8b949e" font-family="Consolas,Menlo,monospace" font-size="12" text-anchor="middle">python main.py</text>
+<text x="306.0" y="20" fill="#8b949e" font-family="Consolas,Menlo,monospace" font-size="12" text-anchor="middle">python main.py</text>
 <g font-family="Consolas,'DejaVu Sans Mono',Menlo,monospace" font-size="14" xml:space="preserve">
-<text y="48"></text>
-<text y="67"><tspan x="18.0" fill="#39c5cf" font-weight="bold">==============================================================</tspan></text>
-<text y="86"><tspan x="18.0" fill="#39c5cf" font-weight="bold">     ####  #####  #   #  #####  ###  #   #  #####  #</tspan></text>
-<text y="105"><tspan x="18.0" fill="#39c5cf" font-weight="bold">    #      #      ##  #    #     #   ##  #  #      #</tspan></text>
-<text y="124"><tspan x="18.0" fill="#39c5cf" font-weight="bold">     ###   ####   # # #    #     #   # # #  ####   #</tspan></text>
-<text y="143"><tspan x="18.0" fill="#39c5cf" font-weight="bold">        #  #      #  ##    #     #   #  ##  #      #</tspan></text>
-<text y="162"><tspan x="18.0" fill="#39c5cf" font-weight="bold">    ####   #####  #   #    #    ###  #   #  #####  #####</tspan></text>
-<text y="181"></text>
-<text y="200"><tspan x="18.0" fill="#c9d1d9">    </tspan><tspan x="52.4" fill="#c9d1d9" font-weight="bold">ASSR SENTINEL</tspan><tspan x="164.2" fill="#c9d1d9"> | supervision · journaux SSH · incidents</tspan></text>
-<text y="219"><tspan x="18.0" fill="#c9d1d9">    </tspan><tspan x="52.4" fill="#8b949e">v1.0.0.dev0</tspan><tspan x="147.0" fill="#c9d1d9"> | </tspan><tspan x="172.8" fill="#3fb950">MODE SIMULATION</tspan><tspan x="301.8" fill="#c9d1d9"> (aucun accès réseau, données fictives)</tspan></text>
-<text y="238"><tspan x="18.0" fill="#39c5cf" font-weight="bold">==============================================================</tspan></text>
-<text y="257"></text>
-<text y="276"><tspan x="18.0" fill="#c9d1d9">1. Charger et valider l&#x27;inventaire</tspan></text>
-<text y="295"><tspan x="18.0" fill="#c9d1d9">2. Exécuter la supervision simulée</tspan></text>
-<text y="314"><tspan x="18.0" fill="#c9d1d9">3. Analyser les journaux SSH</tspan></text>
-<text y="333"><tspan x="18.0" fill="#c9d1d9">4. Consulter et gérer les incidents</tspan></text>
-<text y="352"><tspan x="18.0" fill="#c9d1d9">5. Exporter les rapports</tspan></text>
-<text y="371"><tspan x="18.0" fill="#c9d1d9">0. Quitter</tspan></text>
-<text y="390"></text>
-<text y="409"><tspan x="18.0" fill="#c9d1d9">Votre choix : Au revoir.</tspan></text>
+<text x="18" y="48"></text>
+<text x="18" y="67"><tspan fill="#39c5cf" font-weight="bold">==============================================================</tspan></text>
+<text x="18" y="86"><tspan fill="#39c5cf" font-weight="bold">     ####  #####  #   #  #####  ###  #   #  #####  #</tspan></text>
+<text x="18" y="105"><tspan fill="#39c5cf" font-weight="bold">    #      #      ##  #    #     #   ##  #  #      #</tspan></text>
+<text x="18" y="124"><tspan fill="#39c5cf" font-weight="bold">     ###   ####   # # #    #     #   # # #  ####   #</tspan></text>
+<text x="18" y="143"><tspan fill="#39c5cf" font-weight="bold">        #  #      #  ##    #     #   #  ##  #      #</tspan></text>
+<text x="18" y="162"><tspan fill="#39c5cf" font-weight="bold">    ####   #####  #   #    #    ###  #   #  #####  #####</tspan></text>
+<text x="18" y="181"></text>
+<text x="18" y="200"><tspan fill="#c9d1d9">    </tspan><tspan fill="#c9d1d9" font-weight="bold">ASSR SENTINEL</tspan><tspan fill="#c9d1d9"> | supervision · journaux SSH · incidents</tspan></text>
+<text x="18" y="219"><tspan fill="#c9d1d9">    </tspan><tspan fill="#8b949e">v1.0.0</tspan><tspan fill="#c9d1d9"> | </tspan><tspan fill="#3fb950">MODE SIMULATION</tspan><tspan fill="#c9d1d9"> (aucun accès réseau, données fictives)</tspan></text>
+<text x="18" y="238"><tspan fill="#39c5cf" font-weight="bold">==============================================================</tspan></text>
+<text x="18" y="257"></text>
+<text x="18" y="276"><tspan fill="#c9d1d9">1. Charger et valider l&#x27;inventaire</tspan></text>
+<text x="18" y="295"><tspan fill="#c9d1d9">2. Exécuter la supervision simulée</tspan></text>
+<text x="18" y="314"><tspan fill="#c9d1d9">3. Analyser les journaux SSH</tspan></text>
+<text x="18" y="333"><tspan fill="#c9d1d9">4. Consulter et gérer les incidents</tspan></text>
+<text x="18" y="352"><tspan fill="#c9d1d9">5. Exporter les rapports</tspan></text>
+<text x="18" y="371"><tspan fill="#c9d1d9">0. Quitter</tspan></text>
+<text x="18" y="390"></text>
+<text x="18" y="409"><tspan fill="#c9d1d9">Votre choix : Au revoir.</tspan></text>
 </g>
 </svg>

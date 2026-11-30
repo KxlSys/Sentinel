@@ -1,5 +1,8 @@
 # Soutenance ASSR Sentinel — 6 diapositives
 
+Support PowerPoint : [`soutenance/ASSR-Sentinel-Soutenance.pptx`](soutenance/ASSR-Sentinel-Soutenance.pptx)
+(6 diapositives, notes de présentation incluses ; remplacer « Prénom NOM » par les noms réels).
+
 Durée (CDC §14) : 20 min — 4 min architecture, 8 min démonstration, 6 min questions et modification en direct,
 2 min bilan. **Chaque membre parle.** Tous les chiffres ci-dessous viennent de l'exécution réelle du programme
 (données `data/` et `donnees_inedites/`, 30/11/2026). Images : [`captures/`](captures/).
@@ -58,7 +61,7 @@ tout se règle dans `config.json` ; une donnée invalide devient une **anomalie*
 - Une alerte → au plus **un** incident ; transitions interdites refusées ; historique daté ; sauvegarde JSON
   atomique, retrouvée après redémarrage.
 - Rapports : `supervision.csv`, `alertes-incidents.json`, `resume.txt` (exemples dans `docs/exemples/`).
-- **175 tests automatisés** (173 réussis, 2 ignorés car sans objet), dont **80 tests métier**.
+- **174 tests automatisés, tous réussis**, dont **83 tests métier** ; CI : Ubuntu et Windows, Python 3.11 à 3.13.
 - **Sentinel Crash Test : 10 / 10 OK**, rejoué sur un **jeu de données inédit** (autres machines, seuil R2 = 3).
 
 *Images : `captures/06-incident-detail.svg`, `captures/07-rapports.svg`*
