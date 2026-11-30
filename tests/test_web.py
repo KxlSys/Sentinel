@@ -139,6 +139,49 @@ class ActionsTest(WebTestCase):
         self.get("/rapports/config.web.json", code=404)
 
 
+class ErrorPagesTest(WebTestCase):
+    """400, 403, 404, 405 et 500 : page Sentinel en français, sans détail technique."""
+
+    def setUp(self):
+        super().setUp()
+        from flask import abort
+        from web import create_app
+
+        self.prod = create_app(self.folder / "config.web.json", secret_key="cle-de-test")
+        self.prod.config["PROPAGATE_EXCEPTIONS"] = False  # comportement de production
+
+        @self.prod.get("/essai-403")
+        def forbidden():
+            abort(403)
+
+        @self.prod.get("/essai-500")
+        def crash():
+            raise RuntimeError("détail interne à ne jamais afficher")
+
+        self.prod.logger.disabled = True  # la trace attendue n'encombre pas la sortie des tests
+        self.prod_client = self.prod.test_client()
+
+    def test_error_codes_render_the_sentinel_error_page(self):
+        cases = [("/essai-403", 403, "Accès refusé"), ("/page-inconnue", 404, "Page introuvable"),
+                 ("/analyse/lancer", 405, "Méthode non autorisée"), ("/inventaire?environnement=x", 400, "Environnement inconnu")]
+        for url, code, text in cases:
+            with self.subTest(url=url):
+                response = self.prod_client.get(url)
+                body = html.unescape(response.get_data(as_text=True))
+                self.assertEqual(response.status_code, code)
+                self.assertIn(f"Erreur {code}", body)
+                self.assertIn(text, body)
+                self.assertIn("Content-Security-Policy", response.headers)
+
+    def test_unexpected_error_gives_generic_500_without_details(self):
+        response = self.prod_client.get("/essai-500")
+        body = html.unescape(response.get_data(as_text=True))
+        self.assertEqual(response.status_code, 500)
+        self.assertIn("Erreur interne inattendue", body)
+        self.assertNotIn("détail interne", body)
+        self.assertNotIn("Traceback", body)
+
+
 class SettingsTest(WebTestCase):
     FORM = {"r1_enabled": "on", "r1_threshold": "7", "r1_window": "10", "r1_severity": "HIGH",
             "r2_enabled": "on", "r2_threshold": "5", "r2_window": "10", "r2_severity": "CRITICAL"}

@@ -16,6 +16,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from flask import Flask, abort, flash, redirect, render_template, request, send_from_directory, session, url_for
+from werkzeug.exceptions import HTTPException
 
 from src import __version__
 from src import incidents as inc
@@ -32,6 +33,14 @@ REPORT_FILES = ("supervision.csv", "alertes-incidents.json", "resume.txt")
 ALERT_ID = re.compile(r"^R[12]-[0-9a-f]{16}$")
 INCIDENT_ID = re.compile(r"^INC-\d{4}$")
 MAX_COMMENT = 200
+#: Messages en français pour les erreurs HTTP levées sans message précis.
+HTTP_MESSAGES = {
+    400: "Requête invalide.",
+    403: "Accès refusé.",
+    404: "Page introuvable.",
+    405: "Méthode non autorisée : cette action s'utilise depuis le bouton de la page.",
+    413: "Requête trop volumineuse.",
+}
 
 PAGES = [  # (endpoint, libellé, icône) — menu latéral
     ("dashboard", "Tableau de bord", "grid"),
@@ -89,10 +98,18 @@ def create_app(config_path: str | Path | None = None, secret_key: str | None = N
         code = 404 if isinstance(exc, (IncidentNotFoundError, AlertNotFoundError)) else 400
         return render_template("erreur.html", title=f"Erreur {code}", message=str(exc)), code
 
-    @app.errorhandler(400)
-    @app.errorhandler(404)
+    @app.errorhandler(HTTPException)
     def http_error(exc):
-        return render_template("erreur.html", title=f"Erreur {exc.code}", message=exc.description), exc.code
+        # Toutes les erreurs HTTP (400, 403, 404, 405...) : page Sentinel en français.
+        message = HTTP_MESSAGES.get(exc.code) if exc.description == type(exc).description else exc.description
+        return render_template("erreur.html", title=f"Erreur {exc.code}", message=message or exc.description), exc.code
+
+    @app.errorhandler(500)
+    def server_error(exc):
+        # Erreur imprévue : message générique, aucun détail technique envoyé au navigateur
+        # (la trace complète est écrite dans le journal du serveur).
+        return render_template("erreur.html", title="Erreur 500",
+                               message="Erreur interne inattendue. L'incident a été consigné dans le journal du serveur."), 500
 
     # ---------------- Pages (lecture seule) ----------------
 

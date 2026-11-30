@@ -8,7 +8,7 @@ sans Docker, sans base de données et **sans exposition publique**.
 
 | Paquet | Version | Rôle |
 |---|---|---|
-| Flask | 3.1.0 | application web (routes, gabarits Jinja2, sessions signées) |
+| Flask | 3.1.3 | application web (routes, gabarits Jinja2, sessions signées) |
 | waitress | 3.0.2 | serveur WSGI de production, en Python pur (Linux, Windows, macOS) |
 
 Déclarées dans `requirements.txt` (versions figées) et dans `pyproject.toml` (`[project.optional-dependencies] web`).

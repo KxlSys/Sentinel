@@ -141,7 +141,7 @@ label { display: flex; flex-direction: column; gap: .35rem; font-size: .9rem; co
 label.switch { flex-direction: row; align-items: center; gap: .55rem; color: var(--text); }
 input[type=number], input[type=text], select { background: var(--bg); color: var(--text); border: 1px solid var(--border);
   border-radius: 8px; padding: .55rem .7rem; font: inherit; }
-input:focus, select:focus, .btn:focus-visible, .nav-link:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+input:focus, select:focus, .btn:focus-visible, .nav-link:focus-visible, .menu-toggle:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--cyan); }
 .btn { display: inline-flex; align-items: center; gap: .45rem; padding: .55rem 1rem; border-radius: 9px; cursor: pointer;
        font: 600 .9rem var(--sans); text-decoration: none; color: var(--text); background: var(--panel-2); border: 1px solid var(--border); }
