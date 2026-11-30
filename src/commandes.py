@@ -22,7 +22,8 @@ from typing import TextIO
 
 from . import incidents as inc
 from . import inventory, logs, rapports, supervision
-from .affichage import format_anomalies, format_status, format_table, heading, style
+from .affichage import (format_anomalies, format_severity, format_status, format_table, heading, key_values,
+                        style, success)
 from .config import AppConfig
 from .exceptions import AlertNotFoundError, InvalidTransitionError, SentinelError
 from .models import ALLOWED_TRANSITIONS, Alert, Environment, Incident, IncidentStatus, LogParseResult
@@ -66,8 +67,12 @@ def run_inventory(config: AppConfig, options: RunOptions, out: TextIO) -> int:
         print("Inventaire vide : aucune machine valide.", file=out)
     rows = [[m.machine_id, m.name, m.ip, m.environment.value, ", ".join(f"{s.name}:{s.port}" for s in m.services)]
             for m in machines]
-    print(format_table(["Machine", "Nom", "Adresse IP", "Environnement", "Services"], rows), file=out)
-    print(f"\nMachines valides : {len(result.machines)} — affichées : {len(machines)}", file=out)
+    print(format_table(["Machine", "Nom", "Adresse IP", "Environnement", "Services"], rows,
+                       color=options.color), file=out)
+    print(file=out)
+    print(key_values([("Machines valides", len(result.machines)), ("Machines affichées", len(machines)),
+                      ("Services à superviser", sum(len(m.services) for m in machines)),
+                      ("Anomalies", len(result.anomalies))], options.color), file=out)
     print(format_anomalies(result.anomalies, config.max_console_anomalies), file=out)
     return EXIT_OK
 
@@ -83,15 +88,18 @@ def run_supervision(config: AppConfig, options: RunOptions, out: TextIO) -> int:
     rows = [[r.machine_id, r.service_name, r.port, format_status(r.status, options.color),
              r.timestamp.strftime("%Y-%m-%d %H:%M:%S") if r.timestamp else "-", r.detail]
             for r in report.results]
-    print(format_table(["Machine", "Service", "Port", "Statut", "Date", "Détail"], rows), file=out)
+    print(format_table(["Machine", "Service", "Port", "Statut", "Date", "Détail"], rows,
+                       color=options.color), file=out)
 
     print(heading("Bilan par machine", options.color), file=out)
     rows = [[machine_id, c.up, c.down, c.error, _percent(c.availability_rate)]
             for machine_id, c in report.per_machine.items()]
-    print(format_table(["Machine", "UP", "DOWN", "ERROR", "Disponibilité"], rows), file=out)
+    print(format_table(["Machine", "UP", "DOWN", "ERROR", "Disponibilité"], rows, color=options.color), file=out)
     total = report.overall
-    print(f"\nBilan global : {total.total} services — {total.up} UP, {total.down} DOWN, {total.error} ERROR "
-          f"— disponibilité {_percent(total.availability_rate)}", file=out)
+    print(heading("Bilan global", options.color), file=out)
+    print(key_values([("Services contrôlés", total.total), ("UP", total.up), ("DOWN", total.down),
+                      ("ERROR", total.error), ("Disponibilité", _percent(total.availability_rate))],
+                     options.color), file=out)
     print(format_anomalies(anomalies, config.max_console_anomalies), file=out)
     return EXIT_OK
 
@@ -122,17 +130,17 @@ def run_analyze(config: AppConfig, options: RunOptions, out: TextIO) -> int:
     inc.save_alerts(merged, config.alerts_path)
 
     print(heading("Analyse des journaux SSH", options.color), file=out)
-    print(f"Fichiers : {', '.join(result.files_read)}", file=out)
-    print(f"Lignes lues : {result.total_lines} — événements : {len(result.events)} — "
-          f"non reconnues : {len(result.unrecognized)} — ignorées (« Invalid user ») : {result.ignored_lines} — "
-          f"doublons écartés : {result.duplicates_ignored}", file=out)
+    print(key_values([("Fichiers analysés", len(result.files_read)), ("Lignes lues", result.total_lines),
+                      ("Événements reconnus", len(result.events)), ("Lignes non reconnues", len(result.unrecognized)),
+                      ("Lignes « Invalid user » ignorées", result.ignored_lines),
+                      ("Doublons écartés", result.duplicates_ignored)], options.color), file=out)
 
     stats = logs.compute_failure_stats(result.events)
-    print(heading("Top 3 des IP en échec", options.color), file=out)
-    print(format_table(["IP", "Échecs"], logs.top_failing_ips(result.events, 3)), file=out)
+    print(heading("Top 3 des IP suspectes (échecs)", options.color), file=out)
+    print(format_table(["IP", "Échecs"], logs.top_failing_ips(result.events, 3), color=options.color), file=out)
     print(heading("Échecs par compte", options.color), file=out)
-    print(format_table(["Compte", "Échecs"], sorted(stats.by_user.items(), key=lambda item: (-item[1], item[0]))),
-          file=out)
+    print(format_table(["Compte", "Échecs"], sorted(stats.by_user.items(), key=lambda item: (-item[1], item[0])),
+                       color=options.color), file=out)
 
     print(heading(f"Alertes détectées (R1 : {config.r1.failure_threshold} échecs / {config.r1.window_minutes} min, "
                   f"R2 : {config.r2.failure_threshold} échecs / {config.r2.window_minutes} min)", options.color),
@@ -140,6 +148,7 @@ def run_analyze(config: AppConfig, options: RunOptions, out: TextIO) -> int:
     print(_alerts_table(detected, options.color), file=out)
     print(f"\nAlertes détectées dans cette analyse : {len(detected)} — nouvelles alertes enregistrées : {added} "
           f"— total enregistré : {len(merged)}", file=out)
+    print(success(f"alertes enregistrées dans {config.alerts_path.name}", options.color), file=out)
     print(format_anomalies(result.unrecognized, config.max_console_anomalies), file=out)
     return EXIT_OK
 
@@ -150,9 +159,9 @@ def _parse_logs(config: AppConfig) -> LogParseResult:
 
 
 def _alerts_table(alerts: list[Alert], color: bool) -> str:
-    rows = [[a.alert_id, a.rule, style(a.severity.value, "red", color), a.ip, a.user or "-",
+    rows = [[a.alert_id, a.rule, format_severity(a.severity, color), a.ip, a.user or "-",
              a.timestamp.strftime("%Y-%m-%d %H:%M:%S")] for a in alerts]
-    return format_table(["Alerte", "Règle", "Gravité", "IP", "Compte", "Date"], rows, "(aucune alerte)")
+    return format_table(["Alerte", "Règle", "Gravité", "IP", "Compte", "Date"], rows, "(aucune alerte)", color)
 
 
 # ==========================================================================
@@ -166,11 +175,11 @@ def run_incidents(config: AppConfig, options: RunOptions, out: TextIO) -> int:
     if options.interactive:
         return _incidents_menu(config, alerts, incidents, options, out)
     if options.convert:
-        _convert(config, alerts, incidents, options.convert, out)
+        _convert(config, alerts, incidents, options.convert, out, options.color)
     elif options.show:
-        print(_incident_detail(inc.get_incident(incidents, _incident_id(options.show))), file=out)
+        print(_incident_detail(inc.get_incident(incidents, _incident_id(options.show)), options.color), file=out)
     elif options.status:
-        _change(config, incidents, options.status[0], options.status[1], options.comment, out)
+        _change(config, incidents, options.status[0], options.status[1], options.comment, out, options.color)
     else:
         _list_incidents(incidents, alerts, options.color, out)
     return EXIT_OK
@@ -189,41 +198,46 @@ def _incidents_menu(config, alerts, incidents, options, out) -> int:
             elif choice == "1":
                 _list_incidents(incidents, alerts, options.color, out)
             elif choice == "2":
-                _convert(config, alerts, incidents, ask("Identifiant de l'alerte (ou son numéro) : "), out)
+                _convert(config, alerts, incidents, ask("Identifiant de l'alerte (ou son numéro) : "), out,
+                         options.color)
             elif choice == "3":
-                print(_incident_detail(inc.get_incident(incidents, _incident_id(ask("Incident : ")))), file=out)
+                incident = inc.get_incident(incidents, _incident_id(ask("Incident : ")))
+                print(_incident_detail(incident, options.color), file=out)
             elif choice == "4":
                 incident = inc.get_incident(incidents, _incident_id(ask("Incident : ")))
                 possible = "/".join(s.value for s in ALLOWED_TRANSITIONS[incident.status]) or "aucun"
                 status = ask(f"Nouveau statut ({possible}) : ")
-                _change(config, incidents, incident.incident_id, status, ask("Commentaire (facultatif) : "), out)
+                _change(config, incidents, incident.incident_id, status, ask("Commentaire (facultatif) : "), out,
+                        options.color)
             else:
                 print(f"Choix invalide : \"{choice}\".", file=out)
         except SentinelError as exc:  # erreur de saisie : message clair, on reste dans le sous-menu
-            print(f"Erreur : {exc}", file=out)
+            print(f"{style('Erreur', 'red', options.color)} : {exc}", file=out)
 
 
 def _list_incidents(incidents: list[Incident], alerts: list[Alert], color: bool, out: TextIO) -> None:
-    rows = [[i.incident_id, _status_text(i.status, color), i.severity.value,
+    rows = [[i.incident_id, _status_text(i.status, color), format_severity(i.severity, color),
              i.updated_at.strftime("%Y-%m-%d %H:%M"), i.description[:70]] for i in incidents]
-    print(format_table(["Incident", "Statut", "Gravité", "Modifié le", "Description"], rows, "(aucun incident)"),
-          file=out)
+    print(format_table(["Incident", "Statut", "Gravité", "Modifié le", "Description"], rows, "(aucun incident)",
+                       color), file=out)
     converted = {i.alert_id for i in incidents}
     pending = [a for a in alerts if a.alert_id not in converted]
     print(f"\nAlertes sans incident : {len(pending)}", file=out)
     rows = [[n, a.alert_id, a.rule, a.ip, a.user or "-", a.timestamp.strftime("%Y-%m-%d %H:%M")]
             for n, a in enumerate(pending, start=1)]
-    print(format_table(["N°", "Alerte", "Règle", "IP", "Compte", "Date"], rows, "(aucune)"), file=out)
+    print(format_table(["N°", "Alerte", "Règle", "IP", "Compte", "Date"], rows, "(aucune)", color), file=out)
 
 
-def _convert(config, alerts, incidents, alert_ref: str, out: TextIO) -> None:
+def _convert(config, alerts, incidents, alert_ref: str, out: TextIO, color: bool = False) -> None:
     alert = _find_alert(alerts, incidents, alert_ref)
     incident = inc.create_incident_from_alert(incidents, alert, now())
     inc.save_incidents(incidents, config.incidents_path)
-    print(f"Incident {incident.incident_id} créé (OPEN) à partir de l'alerte {alert.alert_id}.", file=out)
+    print(success(f"Incident {incident.incident_id} créé (OPEN) à partir de l'alerte {alert.alert_id}.", color),
+          file=out)
 
 
-def _change(config, incidents, incident_ref: str, status_text: str, comment: str, out: TextIO) -> None:
+def _change(config, incidents, incident_ref: str, status_text: str, comment: str, out: TextIO,
+            color: bool = False) -> None:
     try:
         status = IncidentStatus(status_text.strip().upper())
     except ValueError:
@@ -231,7 +245,7 @@ def _change(config, incidents, incident_ref: str, status_text: str, comment: str
                                      "(OPEN, IN_PROGRESS ou RESOLVED)") from None
     incident = inc.change_status(incidents, _incident_id(incident_ref), status, now(), comment.strip())
     inc.save_incidents(incidents, config.incidents_path)
-    print(f"{incident.incident_id} : statut {incident.status.value} enregistré.", file=out)
+    print(success(f"{incident.incident_id} : statut {incident.status.value} enregistré.", color), file=out)
 
 
 def _find_alert(alerts: list[Alert], incidents: list[Incident], ref: str) -> Alert:
@@ -253,8 +267,9 @@ def _incident_id(ref: str) -> str:
     return f"INC-{int(ref):04d}" if ref.isdigit() else ref
 
 
-def _incident_detail(incident: Incident) -> str:
-    lines = [f"{incident.incident_id} — {incident.status.value} — gravité {incident.severity.value}",
+def _incident_detail(incident: Incident, color: bool = False) -> str:
+    lines = [heading(f"{incident.incident_id} — {_status_text(incident.status, color)}"
+                     f" — gravité {format_severity(incident.severity, color)}", color).lstrip("\n"),
              f"Description : {incident.description}",
              f"Alerte d'origine : {incident.alert_id or '-'}",
              f"Créé le : {incident.created_at:%Y-%m-%d %H:%M:%S} — modifié le : {incident.updated_at:%Y-%m-%d %H:%M:%S}",
@@ -297,7 +312,7 @@ def run_report(config: AppConfig, options: RunOptions, out: TextIO) -> int:
                                       config.max_console_anomalies), file=out)
     if not alerts:
         print("Remarque : aucune alerte enregistrée — lancez d'abord l'analyse des journaux (menu 3).", file=out)
-    print("Rapports exportés :", file=out)
+    print(success(f"{len(files)} rapports exportés dans {folder} :", options.color), file=out)
     for path in files:
-        print(f"  - {path}", file=out)
+        print(f"  - {path.name}", file=out)
     return EXIT_OK

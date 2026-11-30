@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="956" height="598" viewBox="0 0 956 598">
+<rect width="100%" height="100%" rx="8" fill="#0d1117"/>
+<circle cx="18" cy="16" r="6" fill="#ff5f56"/><circle cx="38" cy="16" r="6" fill="#ffbd2e"/><circle cx="58" cy="16" r="6" fill="#27c93f"/>
+<text x="478.0" y="20" fill="#8b949e" font-family="Consolas,Menlo,monospace" font-size="12" text-anchor="middle">python main.py supervision</text>
+<g font-family="Consolas,'DejaVu Sans Mono',Menlo,monospace" font-size="14" xml:space="preserve">
+<text y="48"></text>
+<text y="67"><tspan x="18.0" fill="#39c5cf" font-weight="bold">=== Supervision simulée (aucun accès réseau) ===</tspan></text>
+<text y="86"><tspan x="18.0" fill="#c9d1d9" font-weight="bold">Machine      Service     Port  Statut  Date                 Détail</tspan></text>
+<text y="105"><tspan x="18.0" fill="#8b949e">-----------  ----------  ----  ------  -------------------  -----------------------------------------</tspan></text>
+<text y="124"><tspan x="18.0" fill="#c9d1d9">srv-web-01   ssh         22    </tspan><tspan x="284.6" fill="#3fb950">UP</tspan><tspan x="301.8" fill="#c9d1d9">      2026-11-30 09:00:00</tspan></text>
+<text y="143"><tspan x="18.0" fill="#c9d1d9">srv-web-01   http        80    </tspan><tspan x="284.6" fill="#3fb950">UP</tspan><tspan x="301.8" fill="#c9d1d9">      2026-11-30 09:00:00</tspan></text>
+<text y="162"><tspan x="18.0" fill="#c9d1d9">srv-web-01   https       443   </tspan><tspan x="284.6" fill="#f85149">DOWN</tspan><tspan x="319.0" fill="#c9d1d9">    2026-11-30 09:00:00  connexion refusée (simulée)</tspan></text>
+<text y="181"><tspan x="18.0" fill="#c9d1d9">srv-db-01    ssh         22    </tspan><tspan x="284.6" fill="#3fb950">UP</tspan><tspan x="301.8" fill="#c9d1d9">      2026-11-30 09:00:01</tspan></text>
+<text y="200"><tspan x="18.0" fill="#c9d1d9">srv-db-01    postgresql  5432  </tspan><tspan x="284.6" fill="#ff8c42">ERROR</tspan><tspan x="327.6" fill="#c9d1d9">   2026-11-30 09:00:01  délai dépassé (simulé)</tspan></text>
+<text y="219"><tspan x="18.0" fill="#c9d1d9">srv-test-01  ssh         22    </tspan><tspan x="284.6" fill="#3fb950">UP</tspan><tspan x="301.8" fill="#c9d1d9">      2026-11-30 09:00:02</tspan></text>
+<text y="238"><tspan x="18.0" fill="#c9d1d9">srv-test-01  http-alt    8080  </tspan><tspan x="284.6" fill="#f85149">DOWN</tspan><tspan x="319.0" fill="#c9d1d9">    2026-11-30 09:00:02  résultat plus récent pour le même service</tspan></text>
+<text y="257"></text>
+<text y="276"><tspan x="18.0" fill="#39c5cf" font-weight="bold">=== Bilan par machine ===</tspan></text>
+<text y="295"><tspan x="18.0" fill="#c9d1d9" font-weight="bold">Machine      UP  DOWN  ERROR  Disponibilité</tspan></text>
+<text y="314"><tspan x="18.0" fill="#8b949e">-----------  --  ----  -----  -------------</tspan></text>
+<text y="333"><tspan x="18.0" fill="#c9d1d9">srv-web-01   2   1     0      67%</tspan></text>
+<text y="352"><tspan x="18.0" fill="#c9d1d9">srv-db-01    1   0     1      50%</tspan></text>
+<text y="371"><tspan x="18.0" fill="#c9d1d9">srv-test-01  1   1     0      50%</tspan></text>
+<text y="390"></text>
+<text y="409"><tspan x="18.0" fill="#39c5cf" font-weight="bold">=== Bilan global ===</tspan></text>
+<text y="428"><tspan x="18.0" fill="#c9d1d9">  Services contrôlés : </tspan><tspan x="215.8" fill="#c9d1d9" font-weight="bold">7</tspan></text>
+<text y="447"><tspan x="18.0" fill="#c9d1d9">  UP                 : </tspan><tspan x="215.8" fill="#c9d1d9" font-weight="bold">4</tspan></text>
+<text y="466"><tspan x="18.0" fill="#c9d1d9">  DOWN               : </tspan><tspan x="215.8" fill="#c9d1d9" font-weight="bold">2</tspan></text>
+<text y="485"><tspan x="18.0" fill="#c9d1d9">  ERROR              : </tspan><tspan x="215.8" fill="#c9d1d9" font-weight="bold">1</tspan></text>
+<text y="504"><tspan x="18.0" fill="#c9d1d9">  Disponibilité      : </tspan><tspan x="215.8" fill="#c9d1d9" font-weight="bold">57%</tspan></text>
+<text y="523"><tspan x="18.0" fill="#c9d1d9">Anomalies : 2 au total, 2 affichée(s), 0 non affichée(s)</tspan></text>
+<text y="542"><tspan x="18.0" fill="#c9d1d9">  - [INVALID_SCENARIO] scenarios.json, résultat #10 : statut inconnu : MAYBE (UP, DOWN ou ERROR)</tspan></text>
+<text y="561"><tspan x="18.0" fill="#c9d1d9">  - [UNKNOWN_TARGET] scénario, srv-inconnu-99:22 : machine ou port absent de l&#x27;inventaire : résultat ignoré</tspan></text>
+</g>
+</svg>
