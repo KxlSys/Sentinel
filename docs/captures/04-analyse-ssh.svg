@@ -3,50 +3,50 @@
 <circle cx="18" cy="16" r="6" fill="#ff5f56"/><circle cx="38" cy="16" r="6" fill="#ffbd2e"/><circle cx="58" cy="16" r="6" fill="#27c93f"/>
 <text x="641.5" y="20" fill="#8b949e" font-family="Consolas,Menlo,monospace" font-size="12" text-anchor="middle">python main.py analyze</text>
 <g font-family="Consolas,'DejaVu Sans Mono',Menlo,monospace" font-size="14" xml:space="preserve">
-<text y="48"></text>
-<text y="67"><tspan x="18.0" fill="#39c5cf" font-weight="bold">=== Analyse des journaux SSH ===</tspan></text>
-<text y="86"><tspan x="18.0" fill="#c9d1d9">  Fichiers analysés                : </tspan><tspan x="336.2" fill="#c9d1d9" font-weight="bold">1</tspan></text>
-<text y="105"><tspan x="18.0" fill="#c9d1d9">  Lignes lues                      : </tspan><tspan x="336.2" fill="#c9d1d9" font-weight="bold">41</tspan></text>
-<text y="124"><tspan x="18.0" fill="#c9d1d9">  Événements reconnus              : </tspan><tspan x="336.2" fill="#c9d1d9" font-weight="bold">34</tspan></text>
-<text y="143"><tspan x="18.0" fill="#c9d1d9">  Lignes non reconnues             : </tspan><tspan x="336.2" fill="#c9d1d9" font-weight="bold">5</tspan></text>
-<text y="162"><tspan x="18.0" fill="#c9d1d9">  Lignes « Invalid user » ignorées : </tspan><tspan x="336.2" fill="#c9d1d9" font-weight="bold">1</tspan></text>
-<text y="181"><tspan x="18.0" fill="#c9d1d9">  Doublons écartés                 : </tspan><tspan x="336.2" fill="#c9d1d9" font-weight="bold">0</tspan></text>
-<text y="200"></text>
-<text y="219"><tspan x="18.0" fill="#39c5cf" font-weight="bold">=== Top 3 des IP suspectes (échecs) ===</tspan></text>
-<text y="238"><tspan x="18.0" fill="#c9d1d9" font-weight="bold">IP             Échecs</tspan></text>
-<text y="257"><tspan x="18.0" fill="#8b949e">-------------  ------</tspan></text>
-<text y="276"><tspan x="18.0" fill="#c9d1d9">203.0.113.45   6</tspan></text>
-<text y="295"><tspan x="18.0" fill="#c9d1d9">198.51.100.23  5</tspan></text>
-<text y="314"><tspan x="18.0" fill="#c9d1d9">198.51.100.42  5</tspan></text>
-<text y="333"></text>
-<text y="352"><tspan x="18.0" fill="#39c5cf" font-weight="bold">=== Échecs par compte ===</tspan></text>
-<text y="371"><tspan x="18.0" fill="#c9d1d9" font-weight="bold">Compte  Échecs</tspan></text>
-<text y="390"><tspan x="18.0" fill="#8b949e">------  ------</tspan></text>
-<text y="409"><tspan x="18.0" fill="#c9d1d9">root    8</tspan></text>
-<text y="428"><tspan x="18.0" fill="#c9d1d9">alice   5</tspan></text>
-<text y="447"><tspan x="18.0" fill="#c9d1d9">deploy  5</tspan></text>
-<text y="466"><tspan x="18.0" fill="#c9d1d9">oracle  5</tspan></text>
-<text y="485"><tspan x="18.0" fill="#c9d1d9">admin   2</tspan></text>
-<text y="504"><tspan x="18.0" fill="#c9d1d9">backup  1</tspan></text>
-<text y="523"><tspan x="18.0" fill="#c9d1d9">bob     1</tspan></text>
-<text y="542"><tspan x="18.0" fill="#c9d1d9">guest   1</tspan></text>
-<text y="561"><tspan x="18.0" fill="#c9d1d9">test    1</tspan></text>
-<text y="580"></text>
-<text y="599"><tspan x="18.0" fill="#39c5cf" font-weight="bold">=== Alertes détectées (R1 : 5 échecs / 10 min, R2 : 5 échecs / 10 min) ===</tspan></text>
-<text y="618"><tspan x="18.0" fill="#c9d1d9" font-weight="bold">Alerte               Règle  Gravité   IP             Compte  Date</tspan></text>
-<text y="637"><tspan x="18.0" fill="#8b949e">-------------------  -----  --------  -------------  ------  -------------------</tspan></text>
-<text y="656"><tspan x="18.0" fill="#c9d1d9">R1-11fe2248bb449b4c  R1     </tspan><tspan x="258.8" fill="#ff8c42">HIGH</tspan><tspan x="293.2" fill="#c9d1d9">      203.0.113.45   -       2026-11-30 08:03:55</tspan></text>
-<text y="675"><tspan x="18.0" fill="#c9d1d9">R1-5cc1cd957dee93a0  R1     </tspan><tspan x="258.8" fill="#ff8c42">HIGH</tspan><tspan x="293.2" fill="#c9d1d9">      198.51.100.99  -       2026-11-30 08:40:00</tspan></text>
-<text y="694"><tspan x="18.0" fill="#c9d1d9">R1-76191e4f835c6579  R1     </tspan><tspan x="258.8" fill="#ff8c42">HIGH</tspan><tspan x="293.2" fill="#c9d1d9">      198.51.100.23  -       2026-11-30 09:03:00</tspan></text>
-<text y="713"><tspan x="18.0" fill="#c9d1d9">R2-12dee425257cc64b  R2     </tspan><tspan x="258.8" fill="#f85149" font-weight="bold">CRITICAL</tspan><tspan x="327.6" fill="#c9d1d9">  198.51.100.23  deploy  2026-11-30 09:04:10</tspan></text>
-<text y="732"></text>
-<text y="751"><tspan x="18.0" fill="#c9d1d9">Alertes détectées dans cette analyse : 4 — nouvelles alertes enregistrées : 4 — total enregistré : 4</tspan></text>
-<text y="770"><tspan x="18.0" fill="#3fb950">[OK]</tspan><tspan x="52.4" fill="#c9d1d9"> alertes enregistrées dans alerts.json</tspan></text>
-<text y="789"><tspan x="18.0" fill="#c9d1d9">Anomalies : 5 au total, 5 affichée(s), 0 non affichée(s)</tspan></text>
-<text y="808"><tspan x="18.0" fill="#c9d1d9">  - [UNRECOGNIZED_LINE] ssh.log, ligne 8 : ligne non reconnue : Nov 30 08:05:00 srv-web-01 CRON[1300]: pam_unix(cron:session): session opened fo</tspan></text>
-<text y="827"><tspan x="18.0" fill="#c9d1d9">  - [UNRECOGNIZED_LINE] ssh.log, ligne 19 : ligne non reconnue : cette ligne ne ressemble pas du tout a un journal SSH</tspan></text>
-<text y="846"><tspan x="18.0" fill="#c9d1d9">  - [UNRECOGNIZED_LINE] ssh.log, ligne 20 : ligne non reconnue : Nov 30 08:45:00 srv-web-01 sshd[1210]: Failed password for</tspan></text>
-<text y="865"><tspan x="18.0" fill="#c9d1d9">  - [UNRECOGNIZED_LINE] ssh.log, ligne 35 : ligne non reconnue : Nov 31 99:99:99 srv-test-01 sshd[4011]: Failed password for root from 203.0.113.</tspan></text>
-<text y="884"><tspan x="18.0" fill="#c9d1d9">  - [UNRECOGNIZED_LINE] ssh.log, ligne 40 : ligne non reconnue : Nov 30 10:07:00 srv-web-01 sshd[1210]: message repeated 2 times: [ Failed passwo</tspan></text>
+<text x="18" y="48"></text>
+<text x="18" y="67"><tspan fill="#39c5cf" font-weight="bold">=== Analyse des journaux SSH ===</tspan></text>
+<text x="18" y="86"><tspan fill="#c9d1d9">  Fichiers analysés                : </tspan><tspan fill="#c9d1d9" font-weight="bold">1</tspan></text>
+<text x="18" y="105"><tspan fill="#c9d1d9">  Lignes lues                      : </tspan><tspan fill="#c9d1d9" font-weight="bold">41</tspan></text>
+<text x="18" y="124"><tspan fill="#c9d1d9">  Événements reconnus              : </tspan><tspan fill="#c9d1d9" font-weight="bold">34</tspan></text>
+<text x="18" y="143"><tspan fill="#c9d1d9">  Lignes non reconnues             : </tspan><tspan fill="#c9d1d9" font-weight="bold">5</tspan></text>
+<text x="18" y="162"><tspan fill="#c9d1d9">  Lignes « Invalid user » ignorées : </tspan><tspan fill="#c9d1d9" font-weight="bold">1</tspan></text>
+<text x="18" y="181"><tspan fill="#c9d1d9">  Doublons écartés                 : </tspan><tspan fill="#c9d1d9" font-weight="bold">0</tspan></text>
+<text x="18" y="200"></text>
+<text x="18" y="219"><tspan fill="#39c5cf" font-weight="bold">=== Top 3 des IP suspectes (échecs) ===</tspan></text>
+<text x="18" y="238"><tspan fill="#c9d1d9" font-weight="bold">IP             Échecs</tspan></text>
+<text x="18" y="257"><tspan fill="#8b949e">-------------  ------</tspan></text>
+<text x="18" y="276"><tspan fill="#c9d1d9">203.0.113.45   6</tspan></text>
+<text x="18" y="295"><tspan fill="#c9d1d9">198.51.100.23  5</tspan></text>
+<text x="18" y="314"><tspan fill="#c9d1d9">198.51.100.42  5</tspan></text>
+<text x="18" y="333"></text>
+<text x="18" y="352"><tspan fill="#39c5cf" font-weight="bold">=== Échecs par compte ===</tspan></text>
+<text x="18" y="371"><tspan fill="#c9d1d9" font-weight="bold">Compte  Échecs</tspan></text>
+<text x="18" y="390"><tspan fill="#8b949e">------  ------</tspan></text>
+<text x="18" y="409"><tspan fill="#c9d1d9">root    8</tspan></text>
+<text x="18" y="428"><tspan fill="#c9d1d9">alice   5</tspan></text>
+<text x="18" y="447"><tspan fill="#c9d1d9">deploy  5</tspan></text>
+<text x="18" y="466"><tspan fill="#c9d1d9">oracle  5</tspan></text>
+<text x="18" y="485"><tspan fill="#c9d1d9">admin   2</tspan></text>
+<text x="18" y="504"><tspan fill="#c9d1d9">backup  1</tspan></text>
+<text x="18" y="523"><tspan fill="#c9d1d9">bob     1</tspan></text>
+<text x="18" y="542"><tspan fill="#c9d1d9">guest   1</tspan></text>
+<text x="18" y="561"><tspan fill="#c9d1d9">test    1</tspan></text>
+<text x="18" y="580"></text>
+<text x="18" y="599"><tspan fill="#39c5cf" font-weight="bold">=== Alertes détectées (R1 : 5 échecs / 10 min, R2 : 5 échecs / 10 min) ===</tspan></text>
+<text x="18" y="618"><tspan fill="#c9d1d9" font-weight="bold">Alerte               Règle  Gravité   IP             Compte  Date</tspan></text>
+<text x="18" y="637"><tspan fill="#8b949e">-------------------  -----  --------  -------------  ------  -------------------</tspan></text>
+<text x="18" y="656"><tspan fill="#c9d1d9">R1-11fe2248bb449b4c  R1     </tspan><tspan fill="#ff8c42">HIGH</tspan><tspan fill="#c9d1d9">      203.0.113.45   -       2026-11-30 08:03:55</tspan></text>
+<text x="18" y="675"><tspan fill="#c9d1d9">R1-5cc1cd957dee93a0  R1     </tspan><tspan fill="#ff8c42">HIGH</tspan><tspan fill="#c9d1d9">      198.51.100.99  -       2026-11-30 08:40:00</tspan></text>
+<text x="18" y="694"><tspan fill="#c9d1d9">R1-76191e4f835c6579  R1     </tspan><tspan fill="#ff8c42">HIGH</tspan><tspan fill="#c9d1d9">      198.51.100.23  -       2026-11-30 09:03:00</tspan></text>
+<text x="18" y="713"><tspan fill="#c9d1d9">R2-12dee425257cc64b  R2     </tspan><tspan fill="#f85149" font-weight="bold">CRITICAL</tspan><tspan fill="#c9d1d9">  198.51.100.23  deploy  2026-11-30 09:04:10</tspan></text>
+<text x="18" y="732"></text>
+<text x="18" y="751"><tspan fill="#c9d1d9">Alertes détectées dans cette analyse : 4 — nouvelles alertes enregistrées : 4 — total enregistré : 4</tspan></text>
+<text x="18" y="770"><tspan fill="#3fb950">[OK]</tspan><tspan fill="#c9d1d9"> alertes enregistrées dans alerts.json</tspan></text>
+<text x="18" y="789"><tspan fill="#c9d1d9">Anomalies : 5 au total, 5 affichée(s), 0 non affichée(s)</tspan></text>
+<text x="18" y="808"><tspan fill="#c9d1d9">  - [UNRECOGNIZED_LINE] ssh.log, ligne 8 : ligne non reconnue : Nov 30 08:05:00 srv-web-01 CRON[1300]: pam_unix(cron:session): session opened fo</tspan></text>
+<text x="18" y="827"><tspan fill="#c9d1d9">  - [UNRECOGNIZED_LINE] ssh.log, ligne 19 : ligne non reconnue : cette ligne ne ressemble pas du tout a un journal SSH</tspan></text>
+<text x="18" y="846"><tspan fill="#c9d1d9">  - [UNRECOGNIZED_LINE] ssh.log, ligne 20 : ligne non reconnue : Nov 30 08:45:00 srv-web-01 sshd[1210]: Failed password for</tspan></text>
+<text x="18" y="865"><tspan fill="#c9d1d9">  - [UNRECOGNIZED_LINE] ssh.log, ligne 35 : ligne non reconnue : Nov 31 99:99:99 srv-test-01 sshd[4011]: Failed password for root from 203.0.113.</tspan></text>
+<text x="18" y="884"><tspan fill="#c9d1d9">  - [UNRECOGNIZED_LINE] ssh.log, ligne 40 : ligne non reconnue : Nov 30 10:07:00 srv-web-01 sshd[1210]: message repeated 2 times: [ Failed passwo</tspan></text>
 </g>
 </svg>

@@ -38,16 +38,6 @@ def scripted_input(*answers: str):
     return fake_input
 
 
-def unimplemented_features(test: unittest.TestCase) -> list:
-    """Fonctionnalités encore sans traitement. Ces tests restent valables quand un
-    lot implémente sa commande ; ils sont IGNORÉS (skip, jamais « réussis à vide »)
-    lorsque toutes les commandes sont implémentées."""
-    features = [f for f in cli.FEATURES if f.command not in cli.HANDLERS]
-    if not features:
-        test.skipTest("toutes les fonctionnalités sont implémentées")
-    return features
-
-
 def run_main(argv: list[str], *answers: str) -> tuple[int, str, str]:
     out, err = io.StringIO(), io.StringIO()
     with redirect_stdout(out), redirect_stderr(err):
@@ -86,13 +76,6 @@ class MenuTest(unittest.TestCase):
         self.assertIn('Choix invalide : "9"', out)
         self.assertIn('Choix invalide : "abc"', out)
         self.assertIn('Choix invalide : ""', out)
-
-    def test_unimplemented_features_are_explicitly_flagged(self):
-        features = unimplemented_features(self)
-        code, out, _ = run_main([], *[f.menu_key for f in features], "0")
-        self.assertEqual(code, cli.EXIT_OK)
-        self.assertEqual(out.count("[NON IMPLÉMENTÉ]"), len(features))
-        self.assertEqual(out.count("Aucun traitement n'a été effectué."), len(features))
 
     def test_business_error_in_menu_is_reported_and_menu_continues(self):
         def failing(config, options, out):
@@ -144,13 +127,18 @@ class ConfigErrorsTest(unittest.TestCase):
 
 
 class CommandModeTest(unittest.TestCase):
-    def test_each_command_reports_not_implemented_with_exit_3(self):
-        for feature in unimplemented_features(self):
-            with self.subTest(command=feature.command):
-                code, out, err = run_main([feature.command])
-                self.assertEqual(code, cli.EXIT_NOT_IMPLEMENTED)
-                self.assertIn("[NON IMPLÉMENTÉ]", err)
-                self.assertNotIn("ASSR SENTINEL", out)  # pas de menu en mode commande
+    def test_command_without_handler_reports_not_implemented_with_exit_3(self):
+        """Toutes les commandes sont implémentées en v1.0.0 : on retire temporairement un
+        traitement pour vérifier le mécanisme « NON IMPLÉMENTÉ » (code 3), sans faux résultat."""
+        handlers = {k: v for k, v in cli.HANDLERS.items() if k != "report"}
+        with mock.patch.dict(cli.HANDLERS, handlers, clear=True):
+            code, out, err = run_main(["report"])
+            menu_code, menu_out, _ = run_main([], "5", "0")
+        self.assertEqual(code, cli.EXIT_NOT_IMPLEMENTED)
+        self.assertIn("[NON IMPLÉMENTÉ]", err)
+        self.assertNotIn("ASSR SENTINEL", out)  # pas de menu en mode commande
+        self.assertEqual(menu_code, cli.EXIT_OK)
+        self.assertIn("Aucun traitement n'a été effectué.", menu_out)
 
     def test_inventory_accepts_environment_filter(self):
         args = cli.build_parser().parse_args(["inventory", "--environment", "production"])

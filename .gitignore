@@ -41,3 +41,5 @@ demo_assr/
 *.pdf
 *.docx
 *.pptx
+# ... sauf notre propre support de soutenance
+!docs/soutenance/*.pptx
