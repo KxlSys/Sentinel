@@ -16,6 +16,11 @@ Les deux tests qui vérifiaient l'affichage « NON IMPLÉMENTÉ » étaient igno
 existent : ils ont été remplacés par **un** test qui retire temporairement un traitement pour vérifier ce
 mécanisme (code de sortie 3) — `CommandModeTest.test_command_without_handler_reports_not_implemented_with_exit_3`.
 
+**Version 1.1.0** : 189 tests — 174 de la v1.0.0 + 15 tests de l'interface web (`tests/test_web.py` :
+pages et chiffres réels, filtre, actions, CSRF, transitions, identifiants inconnus, rapports, réglages
+valides et invalides, fichier de réglages corrompu, pages d'erreur 400 / 403 / 404 / 405 / 500, en-têtes
+de sécurité, isolation des données web). Avec Flask : 189 réussis. Sans Flask : 174 réussis, 15 ignorés.
+
 | Fichier | Nb | Ce qui est testé |
 |---|---|---|
 | `test_inventory.py` | 20 | F1 : fichiers de démo JSON / CSV, inventaire vide, doublons, IP invalides, bornes de port, service rejeté seul, machine sans service, champ manquant, fichier absent, JSON invalide, BOM, CSV avec identifiant en double, CSV vide (en-tête seul), filtre |

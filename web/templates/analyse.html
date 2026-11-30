@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_macros.html" import stat, badge, bar_chart, anomalies_table, icon, csrf %}
+{% block title %}Analyse SSH{% endblock %}
+{% block heading %}Analyse des journaux SSH{% endblock %}
+{% block subtitle %}{{ files|join(", ") }} — règles R1 et R2 du moteur Sentinel (F3){% endblock %}
+{% block actions %}
+<form method="post" action="{{ url_for('lancer_analyse') }}">{{ csrf() }}
+  <button class="btn btn-primary" type="submit">{{ icon("play") }}Enregistrer les alertes</button>
+</form>
+{% endblock %}
+{% block content %}
+<section class="grid stats">
+  {{ stat(log.total_lines, "lignes lues", "cyan", "file") }}
+  {{ stat(log.events|length, "événements reconnus", "green", "check") }}
+  {{ stat(log.unrecognized|length, "lignes non reconnues", "orange", "alert", log.ignored_lines ~ " ligne(s) « Invalid user » ignorée(s)") }}
+  {{ stat(detected|length, "alertes détectées", "red", "bell", log.duplicates_ignored ~ " doublon(s) écarté(s)") }}
+</section>
+
+<section class="grid two">
+  <article class="card">
+    <h2>{{ icon("alert") }}Top 3 des IP suspectes</h2>
+    {{ bar_chart(top, "Aucun échec") }}
+  </article>
+  <article class="card">
+    <h2>{{ icon("terminal") }}Échecs par compte</h2>
+    {{ bar_chart(users, "Aucun échec") }}
+  </article>
+</section>
+
+<article class="card">
+  <div class="card-head">
+    <h2>{{ icon("bell") }}Alertes détectées par cette analyse</h2>
+    <p class="muted small">R1 : {{ cfg.r1.failure_threshold }} échecs / {{ cfg.r1.window_minutes }} min{{ " (désactivée)" if not cfg.r1.enabled }}
+      · R2 : {{ cfg.r2.failure_threshold }} échecs / {{ cfg.r2.window_minutes }} min{{ " (désactivée)" if not cfg.r2.enabled }}</p>
+  </div>
+  {% if detected %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Règle</th><th>Gravité</th><th>IP</th><th>Compte</th><th>Date</th><th>Description</th></tr></thead>
+    <tbody>
+    {% for a in detected %}
+      <tr><td>{{ badge(a.rule, 'info') }}</td><td>{{ badge(a.severity.value, a.severity.value) }}</td><td class="mono">{{ a.ip }}</td>
+          <td>{{ a.user or "—" }}</td><td class="mono">{{ a.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td><td class="muted">{{ a.description }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="muted small">Ces alertes ne sont enregistrées (sans doublon) qu'après « Enregistrer les alertes ».</p>
+  {% else %}<p class="empty">Aucune alerte avec les seuils actuels.</p>{% endif %}
+</article>
+
+<article class="card">
+  <h2>{{ icon("alert") }}Lignes non reconnues ({{ log.unrecognized|length }})</h2>
+  {{ anomalies_table(log.unrecognized) }}
+</article>
+{% endblock %}

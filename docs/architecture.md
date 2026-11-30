@@ -18,6 +18,7 @@
 | Module | Responsabilité | Membre | État |
 |---|---|---|---|
 | `main.py` | Point d'entrée : arguments, menu interactif **et** commandes (`inventory`, `supervision`, `analyze`, `incidents`, `report`), affichage, gestion des erreurs et codes de sortie | A | Routage en place ; fonctions 1-5 signalées « NON IMPLÉMENTÉ » (code 3) |
+| `web/` (v1.1, facultatif) | Interface web Flask : `app.py` (routes, sécurité), `services.py` (appels au moteur, données des graphiques), gabarits Jinja2 et CSS ; n'est importé par aucun module de `src/` | — | **Implémenté et testé** (`tests/test_web.py`) |
 | `src/commandes.py` | Les 5 traitements appelés par le menu et les commandes : chargement des données via les modules métier, affichage (seul module de `src/` autorisé à utiliser `print` / `input`) | A | **Implémenté et testé** |
 | `src/affichage.py` | Mise en forme texte : bannière, tableaux alignés, statuts, couleurs ANSI facultatives (jamais si sortie redirigée ou `NO_COLOR`) | A | **Implémenté et testé** |
 | `src/config.py` | Lecture et validation de `config.json`, résolution des chemins → `AppConfig` | A | **Implémenté et testé** |

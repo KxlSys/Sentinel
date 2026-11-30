@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}{{ title }}{% endblock %}
+{% block heading %}{{ title }}{% endblock %}
+{% block content %}
+<article class="card error-card">
+  <h2>{{ icon("alert") }}Opération impossible</h2>
+  <p>{{ message }}</p>
+  <p><a class="btn" href="{{ url_for('dashboard') }}">Retour au tableau de bord</a></p>
+</article>
+{% endblock %}

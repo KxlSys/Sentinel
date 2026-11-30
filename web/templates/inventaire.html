@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import stat, badge, anomalies_table, icon %}
+{% block title %}Inventaire{% endblock %}
+{% block heading %}Inventaire{% endblock %}
+{% block subtitle %}Fichier {{ source }} — machines validées par le moteur Sentinel (F1){% endblock %}
+{% block content %}
+<section class="grid stats">
+  {{ stat(result.machines|length, "machines valides", "cyan", "server") }}
+  {{ stat(machines|map(attribute='services')|map('length')|sum, "services à superviser", "green", "activity") }}
+  {{ stat(result.anomalies|length, "anomalies", "orange", "alert", "enregistrements rejetés ou corrigés") }}
+</section>
+
+<article class="card">
+  <div class="card-head">
+    <h2>{{ icon("server") }}Machines</h2>
+    <nav class="tabs" aria-label="Filtrer par environnement">
+      <a class="tab{% if not wanted %} is-active{% endif %}" href="{{ url_for('inventaire') }}">Toutes</a>
+      <a class="tab{% if wanted == 'production' %} is-active{% endif %}" href="{{ url_for('inventaire', environnement='production') }}">Production</a>
+      <a class="tab{% if wanted == 'test' %} is-active{% endif %}" href="{{ url_for('inventaire', environnement='test') }}">Test</a>
+    </nav>
+  </div>
+  {% if machines %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Identifiant</th><th>Nom</th><th>Adresse IP</th><th>Environnement</th><th>Services</th></tr></thead>
+    <tbody>
+    {% for m in machines %}
+      <tr><td class="mono">{{ m.machine_id }}</td><td>{{ m.name }}</td><td class="mono">{{ m.ip }}</td>
+          <td>{{ badge(m.environment.value, 'info' if m.environment.value == 'test' else 'prod') }}</td>
+          <td>{% for s in m.services %}<span class="chip">{{ s.name }}:{{ s.port }}</span>{% endfor %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="empty">Aucune machine pour ce filtre.</p>{% endif %}
+</article>
+
+<article class="card">
+  <h2>{{ icon("alert") }}Anomalies ({{ result.anomalies|length }})</h2>
+  {{ anomalies_table(result.anomalies) }}
+</article>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_macros.html" import stat, badge, icon %}
+{% block title %}Incidents{% endblock %}
+{% block heading %}Incidents{% endblock %}
+{% block subtitle %}Cycle OPEN → IN_PROGRESS → RESOLVED, historique daté, sauvegarde JSON (F4, F5){% endblock %}
+{% block content %}
+<section class="grid stats">
+  {{ stat(counts.OPEN, "ouverts", "red", "alert") }}
+  {{ stat(counts.IN_PROGRESS, "en cours", "orange", "activity") }}
+  {{ stat(counts.RESOLVED, "résolus", "green", "check") }}
+</section>
+
+<article class="card">
+  <div class="card-head">
+    <h2>{{ icon("shield") }}Liste des incidents</h2>
+    <nav class="tabs" aria-label="Filtrer par statut">
+      <a class="tab{% if not wanted %} is-active{% endif %}" href="{{ url_for('incidents') }}">Tous</a>
+      {% for s in ["OPEN", "IN_PROGRESS", "RESOLVED"] %}
+      <a class="tab{% if wanted == s %} is-active{% endif %}" href="{{ url_for('incidents', statut=s) }}">{{ s }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+  {% if incidents %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Incident</th><th>Statut</th><th>Gravité</th><th>Modifié le</th><th>Description</th></tr></thead>
+    <tbody>
+    {% for i in incidents %}
+      <tr><td><a class="link mono" href="{{ url_for('incident', incident_id=i.incident_id) }}">{{ i.incident_id }}</a></td>
+          <td>{{ badge(i.status.value, i.status.value) }}</td><td>{{ badge(i.severity.value, i.severity.value) }}</td>
+          <td class="mono">{{ i.updated_at.strftime('%Y-%m-%d %H:%M') }}</td><td class="muted">{{ i.description }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="empty">Aucun incident{{ " avec ce statut" if wanted }}.</p>{% endif %}
+</article>
+{% endblock %}

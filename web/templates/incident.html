@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, icon, csrf %}
+{% block title %}{{ incident.incident_id }}{% endblock %}
+{% block heading %}{{ incident.incident_id }}{% endblock %}
+{% block subtitle %}Créé le {{ incident.created_at.strftime('%Y-%m-%d %H:%M:%S') }} · modifié le {{ incident.updated_at.strftime('%Y-%m-%d %H:%M:%S') }}{% endblock %}
+{% block actions %}<a class="btn" href="{{ url_for('incidents') }}">← Tous les incidents</a>{% endblock %}
+{% block content %}
+<section class="grid two">
+  <article class="card">
+    <h2>{{ icon("shield") }}Détail</h2>
+    <dl class="details">
+      <dt>Statut</dt><dd>{{ badge(incident.status.value, incident.status.value) }}</dd>
+      <dt>Gravité</dt><dd>{{ badge(incident.severity.value, incident.severity.value) }}</dd>
+      <dt>Alerte d'origine</dt><dd class="mono">{{ incident.alert_id or "—" }}</dd>
+      <dt>Description</dt><dd>{{ incident.description }}</dd>
+    </dl>
+  </article>
+  <article class="card">
+    <h2>{{ icon("sliders") }}Changer le statut</h2>
+    {% if next_statuses %}
+    <form class="form" method="post" action="{{ url_for('changer_statut', incident_id=incident.incident_id) }}">{{ csrf() }}
+      <label>Nouveau statut
+        <select name="statut" required>
+          {% for s in next_statuses %}<option value="{{ s.value }}">{{ s.value }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Commentaire (facultatif, 200 caractères au plus)
+        <input type="text" name="commentaire" maxlength="200" placeholder="ex. IP bloquée sur le pare-feu">
+      </label>
+      <button class="btn btn-primary" type="submit">{{ icon("check") }}Enregistrer</button>
+    </form>
+    <p class="muted small">Seules les transitions autorisées sont proposées ; toute autre est refusée par le moteur.</p>
+    {% else %}<p class="empty">Incident résolu : aucune transition possible.</p>{% endif %}
+  </article>
+</section>
+
+<article class="card">
+  <h2>{{ icon("activity") }}Historique</h2>
+  <ol class="timeline">
+    {% for change in incident.history %}
+    <li><span class="mono muted">{{ change.changed_at.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+        {% if change.from_status %}{{ badge(change.from_status.value, change.from_status.value) }} →{% else %}<span class="muted">création →</span>{% endif %}
+        {{ badge(change.to_status.value, change.to_status.value) }}
+        {% if change.comment %}<span class="muted">« {{ change.comment }} »</span>{% endif %}</li>
+    {% endfor %}
+  </ol>
+</article>
+{% endblock %}

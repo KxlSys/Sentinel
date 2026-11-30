@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/KxlSys/Sentinel/actions/workflows/ci.yml/badge.svg)](https://github.com/KxlSys/Sentinel/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-39c5cf)
-![Version](https://img.shields.io/badge/version-1.0.0-39c5cf)
+![Version](https://img.shields.io/badge/version-1.1.0-39c5cf)
 ![Dépendances](https://img.shields.io/badge/d%C3%A9pendances-aucune-3fb950)
 
 **Outil de cybersécurité en ligne de commande** : supervision simulée d'un parc de serveurs, détection
@@ -143,7 +143,7 @@ Résultats attendus et obtenus : [`donnees_inedites/README.md`](donnees_inedites
 python -m unittest discover -s tests -v
 ```
 
-À lancer depuis la racine du dépôt : **174 tests, tous réussis** (dont 83 tests des fonctionnalités métier) ; CI sur Ubuntu et Windows, Python 3.11 à 3.13.
+À lancer depuis la racine du dépôt : **189 tests, tous réussis** (174 pour la CLI et le moteur, dont 83 tests métier, et 15 pour l'interface web) ; sans Flask, les 174 tests de la CLI passent et les tests web sont ignorés. CI sur Ubuntu et Windows, Python 3.11 à 3.13.
 Plan de tests : [`docs/plan-de-tests.md`](docs/plan-de-tests.md) · Sentinel Crash Test (10/10 OK) :
 [`docs/sentinel-crash-test.md`](docs/sentinel-crash-test.md).
 
@@ -170,6 +170,23 @@ Documentation technique (architecture, formats, règles de détection, choix) :
 - Fuseaux : `UTC` ou décalage fixe (`+01:00`) seulement.
 - Déduplication imparfaite par nature (les journaux SSH n'ont pas d'identifiant unique).
 - Une seule instance du programme doit écrire à la fois.
+
+## Interface web (extension facultative, v1.1)
+
+En complément de la ligne de commande — qui reste l'interface obligatoire et sans dépendance — une interface
+web reprend les mêmes traitements : tableau de bord, inventaire, supervision, analyse SSH, alertes, incidents,
+rapports et réglages R1 / R2. Thème sombre, graphiques SVG, affichage adapté aux smartphones, aucune
+ressource externe. Ses données sont séparées de celles de la CLI (`out/web/`).
+
+```bash
+python -m venv .venv && .venv/bin/python -m pip install -r requirements.txt   # Windows : .venv\Scripts\python
+.venv/bin/python -m waitress --listen=127.0.0.1:8765 wsgi:app                    # puis http://127.0.0.1:8765
+```
+
+![Tableau de bord web](docs/captures/web/01-tableau-de-bord.png)
+
+Captures réelles (ordinateur et smartphone) : [`docs/captures/web/`](docs/captures/web/) · déploiement
+(dépendances, paramètres, lancement, arrêt) : [`docs/deploiement-web.md`](docs/deploiement-web.md).
 
 ## Soutenance
 

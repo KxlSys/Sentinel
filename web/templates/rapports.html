@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, csrf %}
+{% block title %}Rapports{% endblock %}
+{% block heading %}Rapports{% endblock %}
+{% block subtitle %}CSV de supervision, JSON des alertes et incidents, résumé texte (F5){% endblock %}
+{% block actions %}
+<form method="post" action="{{ url_for('generer_rapports') }}">{{ csrf() }}
+  <button class="btn btn-primary" type="submit">{{ icon("play") }}Générer les rapports</button>
+</form>
+{% endblock %}
+{% block content %}
+<article class="card">
+  <h2>{{ icon("download") }}Fichiers générés</h2>
+  {% if files %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Fichier</th><th>Taille</th><th>Généré le</th><th></th></tr></thead>
+    <tbody>
+    {% for f in files %}
+      <tr><td class="mono">{{ f.name }}</td><td>{{ f.size }} octets</td><td class="mono">{{ f.date.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+          <td><a class="btn btn-small" href="{{ url_for('rapport_fichier', name=f.name) }}">{{ icon("download") }}Télécharger</a></td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="empty">Aucun rapport pour l'instant : cliquez sur « Générer les rapports ».</p>{% endif %}
+</article>
+
+{% if summary %}
+<article class="card">
+  <h2>{{ icon("file") }}Résumé (resume.txt)</h2>
+  <pre class="terminal">{{ summary }}</pre>
+</article>
+{% endif %}
+{% endblock %}
