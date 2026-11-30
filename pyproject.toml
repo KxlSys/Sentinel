@@ -1,0 +1,20 @@
+# Métadonnées du projet. Aucune installation n'est nécessaire pour l'utiliser :
+#   python main.py
+# Aucune dépendance externe : bibliothèque standard Python uniquement.
+# Version : source de référence = src/__init__.py (__version__) ; doit rester
+# identique à la valeur ci-dessous (vérifié par tests/test_architecture.py).
+
+[project]
+name = "assr-sentinel"
+version = "1.0.0.dev0"
+description = "Supervision simulée, analyse de journaux SSH et gestion des incidents (projet LP ASSR)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+classifiers = [
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Environment :: Console",
+    "Natural Language :: French",
+]

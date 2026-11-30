@@ -1,0 +1,41 @@
+Nov 30 07:58:12 srv-web-01 sshd[1180]: Accepted publickey for bob from 192.0.2.40 port 50211 ssh2: ED25519 SHA256:FICTIF0000000000000000000000000000000000000
+Nov 30 08:00:05 srv-web-01 sshd[1201]: Failed password for root from 203.0.113.45 port 51122 ssh2
+Nov 30 08:02:40 srv-web-01 sshd[1204]: Failed password for invalid user test from 203.0.113.45 port 51130 ssh2
+Nov 30 08:01:10 srv-web-01 sshd[1202]: Failed password for invalid user admin from 203.0.113.45 port 51124 ssh2
+Nov 30 08:01:10 srv-web-01 sshd[1202]: Failed password for invalid user admin from 203.0.113.45 port 51124 ssh2
+Nov 30 08:03:55 srv-web-01 sshd[1205]: Failed password for root from 203.0.113.45 port 51133 ssh2
+Nov 30 08:04:30 srv-web-01 sshd[1206]: Failed password for root from 203.0.113.45 port 51140 ssh2
+Nov 30 08:05:00 srv-web-01 CRON[1300]: pam_unix(cron:session): session opened for user root by (uid=0)
+Nov 30 08:10:00 srv-db-01 sshd[2101]: Failed password for root from 203.0.113.77 port 40100 ssh2
+Nov 30 08:13:00 srv-db-01 sshd[2102]: Failed password for root from 203.0.113.77 port 40101 ssh2
+Nov 30 08:16:00 srv-db-01 sshd[2103]: Failed password for root from 203.0.113.77 port 40102 ssh2
+Nov 30 08:19:00 srv-db-01 sshd[2104]: Failed password for root from 203.0.113.77 port 40103 ssh2
+Nov 30 08:21:00 srv-db-01 sshd[2105]: Failed password for root from 203.0.113.77 port 40104 ssh2
+Nov 30 08:30:00 srv-db-01 sshd[2201]: Failed password for invalid user oracle from 198.51.100.99 port 41000 ssh2
+Nov 30 08:32:00 srv-db-01 sshd[2202]: Failed password for invalid user oracle from 198.51.100.99 port 41001 ssh2
+Nov 30 08:35:00 srv-db-01 sshd[2203]: Failed password for invalid user oracle from 198.51.100.99 port 41002 ssh2
+Nov 30 08:38:00 srv-db-01 sshd[2204]: Failed password for invalid user oracle from 198.51.100.99 port 41003 ssh2
+Nov 30 08:40:00 srv-db-01 sshd[2205]: Failed password for invalid user oracle from 198.51.100.99 port 41004 ssh2
+cette ligne ne ressemble pas du tout a un journal SSH
+Nov 30 08:45:00 srv-web-01 sshd[1210]: Failed password for
+2026-11-30T09:00:00+00:00 srv-web-01 sshd[3001]: Failed password for deploy from 198.51.100.23 port 52000 ssh2
+2026-11-30T09:00:45+00:00 srv-web-01 sshd[3002]: Failed password for deploy from 198.51.100.23 port 52001 ssh2
+2026-11-30T09:01:30+00:00 srv-web-01 sshd[3003]: Failed password for deploy from 198.51.100.23 port 52002 ssh2
+2026-11-30T09:02:15+00:00 srv-web-01 sshd[3004]: Failed password for deploy from 198.51.100.23 port 52003 ssh2
+2026-11-30T09:03:00+00:00 srv-web-01 sshd[3005]: Failed password for deploy from 198.51.100.23 port 52004 ssh2
+2026-11-30T09:04:10+00:00 srv-web-01 sshd[3006]: Accepted password for deploy from 198.51.100.23 port 52005 ssh2
+
+Nov 30 09:20:00 srv-test-01 sshd[4001]: Failed password for alice from 198.51.100.42 port 53000 ssh2
+Nov 30 09:23:00 srv-test-01 sshd[4002]: Failed password for alice from 198.51.100.42 port 53001 ssh2
+Nov 30 09:26:00 srv-test-01 sshd[4003]: Failed password for alice from 198.51.100.42 port 53002 ssh2
+Nov 30 09:29:00 srv-test-01 sshd[4004]: Failed password for alice from 198.51.100.42 port 53003 ssh2
+Nov 30 09:32:00 srv-test-01 sshd[4005]: Failed password for alice from 198.51.100.42 port 53004 ssh2
+Nov 30 09:35:00 srv-test-01 sshd[4006]: Accepted password for alice from 198.51.100.42 port 53005 ssh2
+Nov 30 09:40:00 srv-test-01 sshd[4010]: Accepted publickey for bob from 192.0.2.40 port 50300 ssh2: ED25519 SHA256:FICTIF0000000000000000000000000000000000000
+Nov 31 99:99:99 srv-test-01 sshd[4011]: Failed password for root from 203.0.113.45 port 51200 ssh2
+Nov 30 10:00:00 srv-db-01 sshd[5001]: Invalid user guest from 198.51.100.7 port 60000
+Nov 30 10:00:02 srv-db-01 sshd[5001]: Failed password for invalid user guest from 198.51.100.7 port 60000 ssh2
+Nov 30 10:05:00 srv-db-01 sshd[5002]: User backup from 198.51.100.7 not allowed because not listed in AllowUsers
+Nov 30 10:06:00 srv-db-01 sshd[5003]: Failed publickey for bob from 2001:db8::25 port 61000 ssh2: ED25519 SHA256:FICTIF0000000000000000000000000000000000000
+Nov 30 10:07:00 srv-web-01 sshd[1210]: message repeated 2 times: [ Failed password for root from 203.0.113.45 port 51300 ssh2]
+Dec  1 00:00:05 srv-test-01 sshd[5004]: Accepted keyboard-interactive/pam for alice from 192.0.2.40 port 61001 ssh2

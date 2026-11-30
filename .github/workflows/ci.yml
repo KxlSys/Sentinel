@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+# Permissions minimales : lecture du code uniquement. Aucun secret, aucun déploiement.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Python ${{ matrix.python-version }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.11", "3.12", "3.13"]
+
+    steps:
+      - name: Récupération du code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Installation de Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Compilation (erreurs de syntaxe)
+        run: python -m compileall -q src main.py tests
+
+      - name: Validation des fichiers JSON
+        shell: bash
+        run: |
+          for f in config.json data/*.json; do
+            echo "Vérification de $f"
+            python -m json.tool "$f" > /dev/null
+          done
+
+      - name: Tests automatisés
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python -m unittest discover -s tests -v
+
+      - name: Démarrage du programme (--version, --help)
+        run: |
+          python main.py --version
+          python main.py --help

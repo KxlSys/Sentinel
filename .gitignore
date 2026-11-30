@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.coverage
+htmlcov/
+
+# Environnements virtuels
+.venv/
+venv/
+env/
+
+# Sorties générées par le logiciel (le dossier est conservé grâce à .gitkeep).
+# Les rapports EXEMPLES à livrer seront copiés dans docs/exemples/ (versionné).
+out/*
+!out/.gitkeep
+
+# Secrets et configurations locales : ne jamais versionner
+.env
+.env.*
+*.local.json
+*.pem
+*.key
+
+# Éditeurs et systèmes (seules les configurations VS Code portables sont versionnées)
+.vscode/*
+!.vscode/launch.json
+!.vscode/settings.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Exercices pédagogiques S3 : à réaliser dans un dossier SÉPARÉ de Sentinel
+demo_assr/
+
+# Documents pédagogiques originaux (cahier des charges, supports) : jamais publiés
+*.pdf
+*.docx
+*.pptx

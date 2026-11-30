@@ -1,0 +1,125 @@
+"""Mise en forme des affichages console (couche de présentation).
+
+Responsabilité : transformer des données en TEXTE (bannière, tableaux,
+statuts colorés). Ce module ne fait aucun ``print`` et aucun ``input`` :
+il renvoie des chaînes, que ``main.py`` affiche. On peut donc le tester
+facilement et l'utiliser avec une sortie redirigée vers un fichier.
+
+Couleurs : codes ANSI, FACULTATIFS. Elles ne sont activées que si la sortie
+est un vrai terminal qui les comprend, et jamais si la variable d'environnement
+``NO_COLOR`` existe (convention https://no-color.org) ou si l'option
+``--no-color`` est utilisée. Une sortie redirigée n'est donc jamais colorée.
+
+Dépendances autorisées : models (bibliothèque standard : os).
+"""
+
+from __future__ import annotations
+
+import os
+from collections.abc import Mapping, Sequence
+from typing import TextIO
+
+from .models import Anomaly, ServiceStatus
+
+_ANSI = {
+    "cyan": "\033[36m",
+    "green": "\033[32m",
+    "red": "\033[31m",
+    "yellow": "\033[33m",
+    "bold": "\033[1m",
+    "dim": "\033[2m",
+}
+_RESET = "\033[0m"
+
+#: Couleur associée à chaque statut de service.
+STATUS_COLORS: dict[ServiceStatus, str] = {
+    ServiceStatus.UP: "green",
+    ServiceStatus.DOWN: "red",
+    ServiceStatus.ERROR: "yellow",
+}
+
+
+def color_supported(stream: TextIO, environ: Mapping[str, str] | None = None) -> bool:
+    """Indique si l'on peut utiliser des couleurs ANSI sur ``stream``.
+
+    Règles (dans l'ordre) : ``NO_COLOR`` défini → non ; ``TERM=dumb`` → non ;
+    sortie qui n'est pas un terminal (fichier, tube) → non ; sous Windows,
+    uniquement dans les terminaux connus pour gérer l'ANSI (Windows Terminal,
+    terminal VS Code, ANSICON) ; ailleurs → oui.
+    """
+    env = os.environ if environ is None else environ
+    if "NO_COLOR" in env or env.get("TERM") == "dumb":
+        return False
+    isatty = getattr(stream, "isatty", None)
+    if isatty is None or not isatty():
+        return False
+    if os.name == "nt":
+        return bool(env.get("WT_SESSION") or env.get("ANSICON") or env.get("TERM_PROGRAM") == "vscode")
+    return True
+
+
+def style(text: str, color: str, enabled: bool) -> str:
+    """Entoure ``text`` du code couleur demandé si ``enabled`` est vrai."""
+    if not enabled or color not in _ANSI:
+        return text
+    return f"{_ANSI[color]}{text}{_RESET}"
+
+
+def banner(title: str, version: str, width: int = 40, color: bool = False) -> str:
+    """Bannière encadrée de lignes de « = », titre et version centrés."""
+    line = "=" * width
+    lines = [line, title.upper().center(width).rstrip(), f"v{version}".center(width).rstrip(), line]
+    return "\n".join(style(item, "cyan", color) for item in lines)
+
+
+def format_status(status: ServiceStatus, color: bool = False) -> str:
+    """Statut UP / DOWN / ERROR, coloré si demandé (le texte reste toujours lisible sans couleur)."""
+    return style(status.value, STATUS_COLORS[status], color)
+
+
+def format_table(headers: Sequence[str], rows: Sequence[Sequence[object]], empty_message: str = "(aucune donnée)") -> str:
+    """Tableau texte aligné à gauche, colonnes séparées par deux espaces.
+
+    Exemple :
+        machine     port  statut
+        ----------  ----  ------
+        srv-web-01  80    UP
+    """
+    cells = [[str(value) for value in row] for row in rows]
+    for index, row in enumerate(cells):
+        if len(row) != len(headers):
+            raise ValueError(f"ligne {index + 1} : {len(row)} colonnes au lieu de {len(headers)}")
+    widths = [len(header) for header in headers]
+    for row in cells:
+        widths = [max(width, len(value)) for width, value in zip(widths, row)]
+
+    def render(values: Sequence[str]) -> str:
+        return "  ".join(value.ljust(width) for value, width in zip(values, widths)).rstrip()
+
+    lines = [render(headers), render(["-" * width for width in widths])]
+    if not cells:
+        lines.append(empty_message)
+    lines += [render(row) for row in cells]
+    return "\n".join(lines)
+
+
+def format_anomalies(anomalies: Sequence[Anomaly], limit: int) -> str:
+    """Récapitulatif des anomalies pour la console (décision INT-20).
+
+    La première ligne donne TOUJOURS le total, le nombre affiché et le nombre
+    non affiché. Au plus ``limit`` anomalies sont détaillées (``limit`` = 0 :
+    aucune). Cette limite ne concerne que l'affichage : la liste complète reste
+    disponible pour les exports.
+    """
+    if limit < 0:
+        raise ValueError("limit doit être positif ou nul")
+    total = len(anomalies)
+    shown = min(total, limit)
+    hidden = total - shown
+    lines = [f"Anomalies : {total} au total, {shown} affichée(s), {hidden} non affichée(s)"]
+    for anomaly in anomalies[:shown]:
+        code = f"[{anomaly.code}] " if anomaly.code else ""
+        lines.append(f"  - {code}{anomaly.source}, {anomaly.location} : {anomaly.reason}")
+    if hidden:
+        lines.append(f"  ... {hidden} anomalie(s) supplémentaire(s) : voir les rapports exportés.")
+    return "\n".join(lines)
