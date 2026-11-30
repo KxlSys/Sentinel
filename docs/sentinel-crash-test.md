@@ -22,7 +22,12 @@ Exécuté par Claude (assistant IA) ; **à rejouer par l'équipe** (en particuli
 
 **Bilan : 10 OK / 0 KO / 0 non testé.**
 
-À refaire avant la soutenance : la même fiche avec un **jeu de données inédit** (exigence S3 §6 et CDC §11).
+**Second passage sur données inédites** (`donnees_inedites/`, R2 = 3, fuseau +01:00) : cas 1 (fichier vide dans
+la liste), 2 (scénario absent → code 1), 3 (4 lignes non reconnues), 4 (configuration JSON invalide → code 1),
+5 (`INC-0009` → code 1), 6 (seuils exacts : 5 échecs R1, 3 échecs R2 ; `alice` à 2 échecs : pas d'alerte),
+7 (0 nouvelle alerte), 8 (incident relu avec son historique), 9 (14 anomalies = 6 + 4 + 4) : **tous OK**.
+Le cas 10 (saisies au clavier) ne dépend pas des données ; il a été vérifié au premier passage.
+Détail : [`../donnees_inedites/README.md`](../donnees_inedites/README.md).
 
 ## Historique des passages
 
@@ -30,3 +35,4 @@ Exécuté par Claude (assistant IA) ; **à rejouer par l'équipe** (en particuli
 |---|---|---|---|---|---|---|
 | 30/11/2026 | P0 (`598df77`) | — | 0 | 0 | 10 | (fonctionnalités non implémentées) |
 | 30/11/2026 | `feature/core` | démonstration | 10 | 0 | 0 | Claude (assistant IA) |
+| 30/11/2026 | `feature/core` | **inédites** | 9 | 0 | 1 (cas 10, indépendant des données) | Claude (assistant IA) |

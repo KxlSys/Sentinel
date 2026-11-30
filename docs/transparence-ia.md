@@ -113,7 +113,17 @@ l'essai (`incidents --show 1` refusait le numéro court) a été corrigé avant 
 **Vérifications humaines : aucune à ce jour.** Chaque membre doit pouvoir expliquer le code de son module
 (CDC §12) : les fonctions sont volontairement courtes et commentées pour cela.
 
-## 6. Phases suivantes
+## 6. Finalisation (30/11/2026)
+
+- **Claude** : améliorations visuelles, captures (rendu SVG de la sortie réelle du programme), analyse des
+  fichiers d'un membre de l'équipe, jeu de données inédit, correction d'ANO-DEV-001, documentation et contenu
+  de la soutenance.
+- Les fichiers reçus du camarade contiennent un dossier « Claude outputs » : l'usage éventuel d'un outil d'IA
+  pour **sa** contribution est à déclarer par lui-même ci-dessous.
+- **ChatGPT** : maquettes visuelles de référence et audit des rapports.
+- **Vérifications humaines : aucune consignée à ce jour.**
+
+## 7. Phases suivantes
 
 Pour chaque phase, ajouter : outil, objet de l'aide, extrait de prompt, ce qui a été conservé/modifié,
 vérifications **réellement** faites et par qui. Ne jamais déclarer une vérification humaine qui n'a pas eu lieu.

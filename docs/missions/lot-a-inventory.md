@@ -15,7 +15,7 @@ Charger, valider et afficher l'inventaire (CDC F1), avec un récapitulatif des a
 | Validation IPv4 (`is_valid_ipv4`, module `ipaddress`) | CDC F1 |
 | Validation des services (nom, port 1-65535, délai > 0, délai par défaut) | INT-08 |
 | Identifiants dupliqués : 1re occurrence **valide** gardée | INT-06 |
-| Rejet machine / service, codes `MISSING_FIELD`, `INVALID_IP`, `INVALID_ENVIRONMENT`, `DUPLICATE_ID`, `INVALID_SERVICE`, `NO_VALID_SERVICE`, `INCONSISTENT_ROWS` | `contracts.md` §2, §8.8 |
+| Rejet machine / service, codes `MISSING_FIELD`, `INVALID_IP`, `INVALID_ENVIRONMENT`, `DUPLICATE_ID`, `INVALID_SERVICE`, `NO_VALID_SERVICE` | `contracts.md` §2, §8.8 |
 | `filter_by_environment` | CDC F1 |
 | Zone A de `main.py` : `run_inventory` → tableau des machines (`format_table`), récapitulatif (`format_anomalies`), code 0 ; `InventoryError` → code 1 | INT-11, INT-12, INT-20 |
 | Inventaire vide : message clair, bilan à zéro | CDC §6 |

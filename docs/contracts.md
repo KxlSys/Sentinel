@@ -57,7 +57,7 @@ Règles de validation (identiques en JSON et en CSV) :
 | Identifiant déjà vu sur une machine **valide** | occurrence rejetée | `DUPLICATE_ID` | INT-06 |
 | Service : nom manquant, port non entier ou hors 1-65535, délai ≤ 0 | **service** rejeté | `INVALID_SERVICE` | INT-08 |
 | Machine sans aucun service valide (liste vide comprise) | machine rejetée | `NO_VALID_SERVICE` | INT-08 |
-| CSV : lignes d'un même `machine_id` avec nom/IP/environnement différents | machine rejetée | `INCONSISTENT_ROWS` | INT-07 |
+| CSV : même `machine_id` avec un autre nom / IP / environnement | autre machine → traitée comme doublon (1re occurrence valide gardée) | `DUPLICATE_ID` | INT-06 |
 | Inventaire vide | `InventoryResult` vide, **pas** d'exception | — | CDC §6 |
 
 L'ordre de vérification est : champs de la machine → services → doublon d'identifiant. Ainsi une
@@ -265,5 +265,5 @@ Cas à couvrir par les tests de non-régression (T22 à T22h) :
 ### 8.8 Codes d'anomalie (champ `Anomaly.code`)
 
 `MISSING_FIELD`, `INVALID_IP`, `INVALID_ENVIRONMENT`, `DUPLICATE_ID`, `INVALID_SERVICE`, `NO_VALID_SERVICE`,
-`INCONSISTENT_ROWS` (inventaire) · `INVALID_SCENARIO`, `CONFLICTING_RESULTS`, `MISSING_SCENARIO`, `UNKNOWN_TARGET`
+(inventaire) · `INVALID_SCENARIO`, `CONFLICTING_RESULTS`, `MISSING_SCENARIO`, `UNKNOWN_TARGET`
 (supervision) · `UNRECOGNIZED_LINE` (journaux). Toute nouvelle valeur est ajoutée ici.

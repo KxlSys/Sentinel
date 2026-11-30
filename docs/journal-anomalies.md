@@ -158,3 +158,26 @@ où la correction était retirée** : il échoue sans la correction et réussit 
   été produite **ensuite**, le 30/11/2026 : dans une copie isolée où un lot enregistre la commande `inventory`,
   l'ancien `test_cli.py` (`fe10771`) donne **4 échecs** et le nouveau (`598df77`) **25 réussites**.
   L'implémentation complète de `feature/core` l'a confirmé : les cinq commandes ont été branchées sans modifier ces tests.
+
+---
+
+## ANO-DEV-001 — Doublon d'identifiant en CSV : la machine valide était aussi rejetée
+
+| Champ | Valeur |
+|---|---|
+| Détectée le / par | 30/11/2026, par Claude (assistant IA), en convertissant l'inventaire d'un membre de l'équipe |
+| Environnement | Windows 11, Python 3.13.14, branche `feature/core` |
+| Priorité | moyenne (une machine valide disparaissait de l'inventaire) |
+| Statut | corrigée et vérifiée |
+
+**Symptôme :** dans un inventaire CSV contenant `M02,srv-bdd,192.168.10.20,…` puis `M02,doublon,192.168.10.99,…`,
+**les deux** machines `M02` étaient rejetées (anomalie `INCONSISTENT_ROWS`), alors que la règle INT-06 impose de
+garder la première occurrence valide (comme en JSON).
+**Cause :** les lignes CSV étaient regroupées par `machine_id` seul ; un doublon était donc vu comme une
+incohérence de la même machine.
+**Correction :** `src/inventory.py`, regroupement par (identifiant, nom, IP, environnement) : la seconde `M02`
+devient une autre machine, rejetée comme `DUPLICATE_ID`. Le code `INCONSISTENT_ROWS` est supprimé.
+**Test de non-régression :** `tests/test_inventory.py::FileErrorsTest::test_csv_same_id_with_other_attributes_is_a_duplicate`
+(la première machine est conservée avec ses 2 services ; une seule anomalie `DUPLICATE_ID`).
+**Limite :** deux lignes du même identifiant qui diffèrent seulement par une faute de frappe (ex. nom mal
+orthographié) sont vues comme un doublon, pas comme une seule machine.

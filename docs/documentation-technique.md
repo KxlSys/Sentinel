@@ -92,7 +92,8 @@ déclenche R2 ; `alice` (3 échecs seulement dans les 10 min avant le succès) n
 
 ## 7. Tests
 
-`python -m unittest discover -s tests -v` — 166 tests (détail : [`plan-de-tests.md`](plan-de-tests.md)),
+`python -m unittest discover -s tests -v` — 175 tests (détail : [`plan-de-tests.md`](plan-de-tests.md)),
 dont les cas limites du cahier des charges : seuil exact et seuil − 1, fenêtre exacte et dépassée d'une seconde,
 lignes désordonnées ou malformées, fichier vide, analyse répétée, redémarrage, transitions interdites.
-Fiche de recette : [`sentinel-crash-test.md`](sentinel-crash-test.md) (10 cas exécutés).
+Fiche de recette : [`sentinel-crash-test.md`](sentinel-crash-test.md) (10 cas exécutés), rejouée sur un jeu de
+données inédit ([`../donnees_inedites/`](../donnees_inedites/README.md)) avec d'autres seuils, sans modifier le code.

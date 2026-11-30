@@ -87,13 +87,34 @@ python main.py report
 Exemples de rapports générés : [`docs/exemples/`](docs/exemples/).
 Pour repartir de zéro : supprimer `out/alerts.json` et `out/incidents.json`.
 
+### Captures (sortie réelle du programme)
+
+| Accueil | Supervision |
+|---|---|
+| ![Accueil](docs/captures/01-accueil.svg) | ![Supervision](docs/captures/03-supervision.svg) |
+
+Toutes les captures : [`docs/captures/`](docs/captures/) — inventaire, supervision, analyse SSH, incidents,
+rapports. Ce sont des rendus SVG de la sortie réelle (couleurs comprises) obtenue avec les données de
+démonstration ; aucun chiffre n'a été retouché.
+
+### Données inédites
+
+Un second jeu de données, différent de celui du développement (autres machines, inventaire CSV, seuil R2 = 3,
+fuseau +01:00, fichier vide), montre que le programme fonctionne **sans modification du code** :
+
+```bash
+python main.py --config donnees_inedites/config.json
+```
+
+Résultats attendus et obtenus : [`donnees_inedites/README.md`](donnees_inedites/README.md).
+
 ## Tests
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-À lancer depuis la racine du dépôt : 166 tests (164 réussis, 2 ignorés car devenus sans objet).
+À lancer depuis la racine du dépôt : 175 tests (173 réussis, 2 ignorés car devenus sans objet).
 Plan de tests : [`docs/plan-de-tests.md`](docs/plan-de-tests.md) · Sentinel Crash Test (10/10 OK) :
 [`docs/sentinel-crash-test.md`](docs/sentinel-crash-test.md).
 
@@ -120,6 +141,11 @@ Documentation technique (architecture, formats, règles de détection, choix) :
 - Fuseaux : `UTC` ou décalage fixe (`+01:00`) seulement.
 - Déduplication imparfaite par nature (les journaux SSH n'ont pas d'identifiant unique).
 - Une seule instance du programme doit écrire à la fois.
+
+## Soutenance
+
+Contenu des 6 diapositives, scénario de démonstration à 4 et test présenté par chaque membre :
+[`docs/soutenance.md`](docs/soutenance.md).
 
 ## Équipe et IA
 

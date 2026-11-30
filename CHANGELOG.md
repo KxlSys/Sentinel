@@ -6,6 +6,14 @@ version effectivement qualifiée pour la livraison du 7 décembre 2026.
 
 ## [Non publié] — 1.0.0.dev0
 
+### Finalisation, 2026-11-30
+
+- Présentation : grande bannière, mode simulation, ERROR en orange, gravités colorées, compteurs alignés,
+  messages [OK] ; variable `FORCE_COLOR` ; captures réelles dans `docs/captures/`.
+- Jeu de données inédit `donnees_inedites/` (issu des données d'un membre de l'équipe), test T31.
+- Corrigé ANO-DEV-001 : en CSV, un identifiant en double rejetait aussi la machine valide.
+- 175 tests ; documentation finale ; contenu de la soutenance (`docs/soutenance.md`).
+
 ### Implémentation complète (`feature/core`), 2026-11-30
 
 #### Ajouté
