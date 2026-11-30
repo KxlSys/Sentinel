@@ -131,7 +131,16 @@ l'essai (`incidents --show 1` refusait le numéro court) a été corrigé avant 
 - Les deux tests ignorés ont été remplacés par un test réel (mécanisme « non implémenté »), sans gonfler le total.
 - **Vérifications humaines : aucune consignée à ce jour** ; les noms des membres restent à compléter par eux-mêmes.
 
-## 8. Phases suivantes
+## 8. Interface web v1.1 (30/11/2026)
+
+- **Claude** : conception et développement de l'interface web (Flask, gabarits, CSS, graphiques SVG),
+  13 tests web, documentation de déploiement, captures réelles (Chrome sans interface, émulation d'un
+  smartphone de 390 px). Un défaut trouvé à l'essai (jeton CSRF invisible dans les macros Jinja) a été
+  corrigé avant le premier commit.
+- Pas de vérification humaine consignée ; le déploiement sur le serveur est confié à un autre outil
+  (Muse IA) après validation.
+
+## 9. Phases suivantes
 
 Pour chaque phase, ajouter : outil, objet de l'aide, extrait de prompt, ce qui a été conservé/modifié,
 vérifications **réellement** faites et par qui. Ne jamais déclarer une vérification humaine qui n'a pas eu lieu.

@@ -3,6 +3,25 @@
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 Version actuelle : **1.0.0** (livraison du TP, soutenance du 7 décembre 2026).
 
+## [Non publié] — 1.1.0.dev0 (Web Edition)
+
+### Ajouté
+- Interface web facultative (`web/`, Flask + Jinja2, servie par waitress) : tableau de bord, inventaire,
+  supervision, analyse SSH, alertes, incidents (détail, historique, changement de statut), rapports
+  (génération, téléchargement), paramètres R1 / R2. Réutilise le moteur `src/` sans le modifier.
+- Thème sombre et cyan, menu latéral, icônes SVG, cartes, graphiques SVG générés côté serveur, affichage
+  adapté aux smartphones ; aucune bibliothèque JavaScript ni ressource externe.
+- Sécurité : jeton CSRF sur toutes les actions, validation des formulaires et identifiants, en-têtes
+  (CSP stricte, `X-Frame-Options`, `nosniff`), téléchargement limité aux trois rapports.
+- Données web isolées dans `out/web/` (`config.web.json`) ; réglages R1 / R2 web dans
+  `out/web/parametres.json`, validés par le même contrôle que `config.json`.
+- `requirements.txt`, `wsgi.py`, `docs/deploiement-web.md`, captures réelles `docs/captures/web/`.
+- 13 tests web (187 au total) ; la CI exécute les tests sans puis avec les dépendances web.
+
+### Inchangé
+- Ligne de commande et moteur : aucune modification fonctionnelle ; sans Flask, les 174 tests de la v1.0.0
+  passent et les tests web sont ignorés.
+
 ## [1.0.0] — 2026-11-30
 
 Première version livrée : les six fonctionnalités obligatoires du cahier des charges (F1 à F6).

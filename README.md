@@ -171,6 +171,23 @@ Documentation technique (architecture, formats, règles de détection, choix) :
 - Déduplication imparfaite par nature (les journaux SSH n'ont pas d'identifiant unique).
 - Une seule instance du programme doit écrire à la fois.
 
+## Interface web (facultative, v1.1)
+
+En complément de la ligne de commande — qui reste l'interface obligatoire et sans dépendance — une interface
+web reprend les mêmes traitements : tableau de bord, inventaire, supervision, analyse SSH, alertes, incidents,
+rapports et réglages R1 / R2. Thème sombre, graphiques SVG, affichage adapté aux smartphones, aucune
+ressource externe. Ses données sont séparées de celles de la CLI (`out/web/`).
+
+```bash
+python -m venv .venv && .venv/bin/python -m pip install -r requirements.txt   # Windows : .venv\Scripts\python
+.venv/bin/python -m waitress --listen=127.0.0.1:8765 wsgi:app                    # puis http://127.0.0.1:8765
+```
+
+![Tableau de bord web](docs/captures/web/01-tableau-de-bord.png)
+
+Captures réelles (ordinateur et smartphone) : [`docs/captures/web/`](docs/captures/web/) · déploiement
+(dépendances, paramètres, lancement, arrêt) : [`docs/deploiement-web.md`](docs/deploiement-web.md).
+
 ## Soutenance
 
 Contenu des 6 diapositives, scénario de démonstration à 4 et test présenté par chaque membre :
