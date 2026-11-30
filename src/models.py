@@ -84,11 +84,14 @@ class Anomaly:
     source   : fichier concerné (ex. "data/inventory.json")
     location : position lisible (ex. "machine #3", "ligne 42")
     reason   : explication en français (ex. "adresse IPv4 invalide : 300.1.1.1")
+    code     : code court et stable, utilisé par les tests au lieu du texte
+               (ex. "DUPLICATE_ID", "INVALID_IP" ; liste dans docs/contracts.md)
     """
 
     source: str
     location: str
     reason: str
+    code: str = ""
 
 
 # --------------------------------------------------------------------------

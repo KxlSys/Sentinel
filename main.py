@@ -1,46 +1,116 @@
 """Point d'entrée d'ASSR Sentinel (interface en ligne de commande).
 
-Usage :
-    python main.py                       menu interactif avec ./config.json
-    python main.py --config autre.json   menu avec une autre configuration
-    python main.py --version
-    python main.py --help
+Deux modes d'utilisation, qui appellent exactement les mêmes traitements :
+
+1. Menu interactif (obligatoire, cahier des charges §5) :
+       python main.py
+       python main.py --config autre.json
+
+2. Commandes (non interactif, utile pour les scripts et les codes de sortie) :
+       python main.py inventory [--environment production|test]
+       python main.py supervision
+       python main.py analyze
+       python main.py incidents
+       python main.py report
+   L'option --config se place AVANT la commande :
+       python main.py --config config.json inventory
 
 Codes de sortie :
-    0   fin normale
-    1   erreur de configuration (fichier introuvable, JSON invalide, valeur incorrecte)
-    2   arguments de ligne de commande invalides (argparse)
+    0   exécution réussie
+    1   erreur métier bloquante ou erreur de fichier (configuration, données...)
+    2   arguments de ligne de commande invalides (géré par argparse)
+    3   fonctionnalité pas encore implémentée (aucun traitement effectué)
     130 interruption clavier (Ctrl+C)
 
-PHASE 0 (FOUNDATION) : le menu est en place, mais les options 1 à 5 ne sont
-pas encore implémentées et l'indiquent explicitement. Aucun résultat n'est simulé.
+ÉTAT (P0-FINAL) : le routage du menu et des commandes est en place, mais
+aucune fonctionnalité métier n'est implémentée. Chaque option le signale
+explicitement ; aucun résultat n'est simulé.
 """
 
 from __future__ import annotations
 
 import argparse
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass
 from pathlib import Path
+from typing import TextIO
 
 from src import APP_NAME, __version__
+from src.affichage import banner, color_supported
 from src.config import AppConfig, load_config
 from src.exceptions import ConfigError, SentinelError
+from src.models import Environment
 
 EXIT_OK = 0
-EXIT_CONFIG_ERROR = 1
+EXIT_ERROR = 1
+EXIT_USAGE = 2
+EXIT_NOT_IMPLEMENTED = 3
 EXIT_INTERRUPTED = 130
 
 #: Configuration par défaut : à côté de main.py, quel que soit le répertoire courant.
 DEFAULT_CONFIG_PATH = Path(__file__).resolve().parent / "config.json"
 
-BANNER_WIDTH = 40
+
+# --------------------------------------------------------------------------
+# Catalogue des fonctionnalités (partagé par le menu et les commandes)
+# --------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Feature:
+    menu_key: str  # choix dans le menu
+    command: str  # nom de la commande non interactive
+    label: str  # libellé affiché
+    module: str  # module qui la réalise
+    phase: str  # phase prévue
+
+
+FEATURES: tuple[Feature, ...] = (
+    Feature("1", "inventory", "Charger et valider l'inventaire", "src/inventory.py", "Phase 1"),
+    Feature("2", "supervision", "Exécuter la supervision simulée", "src/supervision.py", "Phase 2"),
+    Feature("3", "analyze", "Analyser les journaux SSH", "src/logs.py", "Phases 2-3"),
+    Feature("4", "incidents", "Consulter et gérer les incidents", "src/incidents.py", "Phase 3"),
+    Feature("5", "report", "Exporter les rapports", "src/rapports.py", "Phase 3"),
+)
+
+
+@dataclass(frozen=True)
+class RunOptions:
+    """Options transmises à un traitement (communes au menu et aux commandes)."""
+
+    environment: Environment | None = None
+    color: bool = False
+
+
+#: Traitement de chaque commande : fonction(config, options, sortie) -> code de sortie.
+#: VIDE en P0-FINAL : chaque phase ajoutera ici le traitement de sa commande,
+#: par exemple HANDLERS["inventory"] = run_inventory (Phase 1).
+Handler = Callable[[AppConfig, RunOptions, TextIO], int]
+HANDLERS: dict[str, Handler] = {}
+
+
+def run_feature(feature: Feature, config: AppConfig, options: RunOptions, out: TextIO) -> int:
+    """Exécute une fonctionnalité, ou signale honnêtement qu'elle n'existe pas encore."""
+    handler = HANDLERS.get(feature.command)
+    if handler is None:
+        print(f"[NON IMPLÉMENTÉ] {feature.label}", file=out)
+        print(f"  Module : {feature.module} — prévu en {feature.phase}.", file=out)
+        print("  Aucun traitement n'a été effectué.", file=out)
+        return EXIT_NOT_IMPLEMENTED
+    return handler(config, options, out)
+
+
+# --------------------------------------------------------------------------
+# Arguments
+# --------------------------------------------------------------------------
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="main.py",
         description=f"{APP_NAME} — supervision simulée, analyse de journaux SSH et gestion des incidents.",
+        epilog="Sans commande, le menu interactif est affiché.",
     )
     parser.add_argument("--version", action="version", version=f"{APP_NAME} {__version__}")
     parser.add_argument(
@@ -49,60 +119,37 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="CHEMIN",
         help="fichier de configuration JSON (défaut : config.json à côté de main.py)",
     )
+    parser.add_argument("--no-color", action="store_true", help="désactive les couleurs")
+    commands = parser.add_subparsers(dest="command", metavar="COMMANDE", title="commandes")
+    for feature in FEATURES:
+        sub = commands.add_parser(feature.command, help=f"{feature.label} (menu {feature.menu_key})")
+        if feature.command == "inventory":
+            sub.add_argument(
+                "--environment",
+                choices=[env.value for env in Environment],
+                help="n'afficher que les machines de cet environnement",
+            )
     return parser
 
 
-def banner() -> str:
-    line = "=" * BANNER_WIDTH
-    return "\n".join(
-        [line, APP_NAME.upper().center(BANNER_WIDTH).rstrip(), f"v{__version__}".center(BANNER_WIDTH).rstrip(), line]
-    )
-
-
 # --------------------------------------------------------------------------
-# Actions du menu
+# Menu interactif
 # --------------------------------------------------------------------------
 
 
-def _not_implemented(feature: str, module: str, phase: str) -> Callable[[AppConfig], None]:
-    """Fabrique une action qui signale honnêtement qu'une fonction n'existe pas encore."""
-
-    def action(_config: AppConfig) -> None:
-        print(f"\n[NON IMPLÉMENTÉ] {feature}")
-        print(f"  Module : {module} — prévu en {phase}.")
-        print("  Aucun traitement n'a été effectué.")
-
-    return action
-
-
-#: (choix, libellé, action). L'ordre est celui affiché.
-MENU: list[tuple[str, str, Callable[[AppConfig], None]]] = [
-    ("1", "Charger et valider l'inventaire",
-     _not_implemented("Chargement et validation de l'inventaire", "src/inventory.py", "Phase 1")),
-    ("2", "Exécuter la supervision simulée",
-     _not_implemented("Supervision simulée", "src/supervision.py", "Phase 2")),
-    ("3", "Analyser les journaux SSH",
-     _not_implemented("Analyse des journaux SSH et détection R1/R2", "src/logs.py", "Phases 2-3")),
-    ("4", "Consulter et gérer les incidents",
-     _not_implemented("Gestion des incidents", "src/incidents.py", "Phase 3")),
-    ("5", "Exporter les rapports",
-     _not_implemented("Export des rapports", "src/rapports.py", "Phase 3")),
-]
-
-
-def render_menu() -> str:
-    lines = [banner(), ""]
-    lines += [f"{key}. {label}" for key, label, _ in MENU]
+def render_menu(color: bool = False) -> str:
+    lines = [banner(APP_NAME, __version__, color=color), ""]
+    lines += [f"{feature.menu_key}. {feature.label}" for feature in FEATURES]
     lines.append("0. Quitter")
     return "\n".join(lines)
 
 
-def run_menu(config: AppConfig, input_func: Callable[[str], str] = input) -> int:
+def run_menu(config: AppConfig, input_func: Callable[[str], str] = input, color: bool = False) -> int:
     """Boucle du menu. Renvoie le code de sortie."""
-    actions = {key: action for key, _, action in MENU}
+    by_key = {feature.menu_key: feature for feature in FEATURES}
     while True:
         print()
-        print(render_menu())
+        print(render_menu(color))
         print()
         try:
             choice = input_func("Votre choix : ").strip()
@@ -113,12 +160,13 @@ def run_menu(config: AppConfig, input_func: Callable[[str], str] = input) -> int
         if choice == "0":
             print("Au revoir.")
             return EXIT_OK
-        action = actions.get(choice)
-        if action is None:
-            print(f"Choix invalide : \"{choice}\". Saisissez un nombre entre 0 et {len(MENU)}.")
+        feature = by_key.get(choice)
+        if feature is None:
+            print(f"Choix invalide : \"{choice}\". Saisissez un nombre entre 0 et {len(FEATURES)}.")
             continue
+        print()
         try:
-            action(config)
+            run_feature(feature, config, RunOptions(color=color), sys.stdout)
         except SentinelError as exc:  # erreur métier prévue : message clair, on continue
             print(f"Erreur : {exc}")
         except Exception as exc:  # filet de sécurité : pas de plantage non maîtrisé
@@ -126,24 +174,59 @@ def run_menu(config: AppConfig, input_func: Callable[[str], str] = input) -> int
             print("Merci de signaler ce problème avec les données utilisées.")
 
 
+# --------------------------------------------------------------------------
+# Point d'entrée
+# --------------------------------------------------------------------------
+
+
+def configure_output_encoding(streams: Iterable[object] | None = None) -> None:
+    """Force l'UTF-8 sur les sorties (correction de l'anomalie ANO-P0-001).
+
+    Sous Windows, une sortie redirigée (tube, fichier) utilise sinon l'encodage
+    local (cp1252) : les accents deviennent illisibles pour un programme qui
+    attend de l'UTF-8. Un caractère impossible à encoder est remplacé au lieu
+    de provoquer une erreur. Les flux sans ``reconfigure`` (ex. ``io.StringIO``
+    dans les tests) sont laissés tels quels.
+    """
+    for stream in (sys.stdout, sys.stderr) if streams is None else streams:
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is None:
+            continue
+        try:
+            reconfigure(encoding="utf-8", errors="replace")
+        except (OSError, ValueError):  # flux qui refuse le changement : on garde son encodage
+            pass
+
+
 def main(argv: list[str] | None = None, input_func: Callable[[str], str] = input) -> int:
     args = build_parser().parse_args(argv)
+    color = not args.no_color and color_supported(sys.stdout)
     try:
         config = load_config(args.config)
     except ConfigError as exc:
         print(f"Erreur de configuration : {exc}", file=sys.stderr)
-        return EXIT_CONFIG_ERROR
+        return EXIT_ERROR
+
     try:
-        return run_menu(config, input_func)
+        if args.command is None:
+            return run_menu(config, input_func, color)
+        feature = next(f for f in FEATURES if f.command == args.command)
+        options = RunOptions(environment=_environment(args), color=color)
+        code = run_feature(feature, config, options, sys.stdout if feature.command in HANDLERS else sys.stderr)
+        return code
+    except SentinelError as exc:
+        print(f"Erreur : {exc}", file=sys.stderr)
+        return EXIT_ERROR
     except KeyboardInterrupt:
         print("\nInterruption clavier. Au revoir.")
         return EXIT_INTERRUPTED
 
 
+def _environment(args: argparse.Namespace) -> Environment | None:
+    value = getattr(args, "environment", None)
+    return Environment(value) if value else None
+
+
 if __name__ == "__main__":
-    # Sortie en UTF-8 sur toutes les plateformes (sous Windows, une sortie redirigée
-    # utiliserait sinon cp1252) ; un caractère non affichable est remplacé, sans plantage.
-    for stream in (sys.stdout, sys.stderr):
-        if hasattr(stream, "reconfigure"):
-            stream.reconfigure(encoding="utf-8", errors="replace")
+    configure_output_encoding()
     sys.exit(main())

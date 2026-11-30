@@ -5,7 +5,9 @@ l'enseignant pourra fournir des fichiers inédits qui les respectent.
 Toutes les données du dépôt sont **fictives** ; les adresses IP proviennent des plages
 réservées à la documentation (RFC 5737 : `192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`).
 
-> État : formats définis en Phase 0. Leur lecture sera implémentée en Phases 1 à 3.
+> État : formats définis en Phase 0 et précisés en P0-FINAL. Leur lecture sera implémentée en Phases 1 à 3.
+> Le support S3 demande que la démonstration finale utilise **un jeu de données différent** de celui du
+> développement : un second jeu sera préparé lors de la qualification (T31).
 
 ## 1. `config.json`
 
@@ -71,7 +73,19 @@ pc-admin-01,poste-admin,192.0.2.40,test,,,
 ```
 
 Encodage UTF-8, séparateur virgule, en-tête obligatoire.
-*À décider en Phase 1 :* traitement de lignes d'une même machine avec des noms/IP différents (proposition : anomalie, machine rejetée).
+Lignes d'une même machine avec des nom / IP / environnement différents : machine rejetée (`INCONSISTENT_ROWS`).
+
+Les règles de validation (rejet d'une machine ou d'un seul service, doublons) sont **identiques en JSON et en CSV** :
+voir [`contracts.md`](contracts.md) §2 et les décisions INT-06 à INT-08.
+
+### Résultat attendu sur les inventaires de démonstration
+
+| Fichier | Machines valides | Rejets attendus |
+|---|---|---|
+| `inventory.json` | `srv-web-01`, `srv-db-01`, `srv-test-01` (3) | `pc-admin-01` (`NO_VALID_SERVICE`, liste vide), 2e `srv-web-01` (`DUPLICATE_ID`), `srv-bad-ip` (`INVALID_IP`), `srv-bad-port` (`INVALID_SERVICE` puis `NO_VALID_SERVICE`), `srv-no-name` (`MISSING_FIELD`) |
+| `inventory.csv` | `srv-web-01`, `srv-db-01`, `srv-test-01` (3) | `pc-admin-01` (`NO_VALID_SERVICE`), `srv-bad-ip` (`INVALID_IP`), `srv-bad-port` (port 0 : `INVALID_SERVICE` puis `NO_VALID_SERVICE`) |
+
+`srv-test-01:22` n'a pas de délai : il reçoit `supervision.default_timeout_seconds`.
 
 ## 4. Scénarios de supervision (`scenarios.json`)
 
@@ -91,6 +105,11 @@ Encodage UTF-8, séparateur virgule, en-tête obligatoire.
 | `timestamp` | oui | ISO 8601 ; sans fuseau → `logs.default_timezone` |
 | `status` | oui | `UP`, `DOWN` ou `ERROR` |
 | `detail` | non | texte libre |
+
+Résolution des conflits (INT-03 à INT-05) : le résultat valide le plus récent l'emporte ; à horodatage
+identique, le statut le plus défavorable (ERROR > DOWN > UP) ; service sans résultat → ERROR.
+Dans `data/scenarios.json` : `srv-test-01:8080` a deux résultats (le DOWN de 09:00:02 l'emporte),
+`srv-inconnu-99` est hors inventaire, et `MAYBE` est un statut invalide.
 
 ## 5. Journaux SSH
 
@@ -120,7 +139,8 @@ elle est comptée et listée comme anomalie, jamais supprimée silencieusement. 
 |---|---|---|
 | 6 échecs en 4 min 25 s, lignes désordonnées, une ligne dupliquée légitime | `203.0.113.45` | R1 déclenchée |
 | 5 échecs étalés sur 11 min | `203.0.113.77` | R1 **non** déclenchée |
-| 5 échecs sur exactement 10 min | `198.51.100.99` | R1 déclenchée si fenêtre inclusive (T18) |
+| 5 échecs sur exactement 10 min | `198.51.100.99` | R1 déclenchée : fenêtre inclusive, INT-01 (T18a) |
+| dans la série `203.0.113.77`, toute fenêtre de 10 min contient 4 échecs | `203.0.113.77` | seuil − 1 : pas d'alerte (T17) |
 | 5 échecs puis succès 4 min 10 s après le 1er | `198.51.100.23` / `deploy` | R2 déclenchée (et R1) |
 | 5 échecs sur 12 min puis succès ; 3 échecs seulement dans les 10 min | `198.51.100.42` / `alice` | R2 **non** déclenchée |
 | Ligne CRON, texte libre, ligne tronquée, date impossible | — | 4 lignes non reconnues |

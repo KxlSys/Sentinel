@@ -7,8 +7,8 @@ Cahier des charges §12 : l'IA est autorisée, mais toute portion de code conser
 
 | Outil | Rôle | Depuis |
 |---|---|---|
-| ChatGPT (OpenAI) | Consultant technique et auditeur : rédaction des instructions de phase, revue indépendante des rapports | Phase 0 |
-| Claude (Anthropic), via Claude Code | Assistant de développement : génération du code, des tests, des données fictives et de la documentation, exécution des tests | Phase 0 |
+| ChatGPT (OpenAI) | Consultant technique et auditeur : architecture, rédaction des instructions de phase, analyse et audit des rapports, arbitrage des décisions techniques ; génération de **maquettes visuelles** de l'interface | Phase 0 |
+| Claude (Anthropic), via Claude Code | Assistant de développement : propositions et implémentation du code, des tests, des données fictives et de la documentation ; exécution des tests ; publication Git autorisée | Phase 0 |
 
 ## 2. Phase 0 — FOUNDATION (30/11/2026)
 
@@ -49,9 +49,46 @@ Claude a produit **l'intégralité** du contenu initial du dépôt à partir d'u
 - [ ] `main.py` : codes de sortie, gestion de `EOFError` / `KeyboardInterrupt`, injection de `input_func` pour les tests.
 - [ ] `tests/test_architecture.py` : analyse des imports avec `ast`.
 - [ ] Stratégies prévues (`docs/contracts.md` §8) : déduplication par empreinte + rang d'occurrence, `alert_id` stable, écriture atomique.
-- [ ] Décisions à valider : fenêtre inclusive, rejet d'une machine entière si un service est invalide, service sans scénario = ERROR.
+- [ ] Décisions : fenêtre inclusive, règles de rejet de l'inventaire, service sans scénario = ERROR (arbitrées en P0-FINAL, voir `decisions.md`).
+- [ ] P0-FINAL : `main.configure_output_encoding` et son test (ANO-P0-001), mode commandes et codes de sortie, `affichage.color_supported`.
 
-## 3. Phases suivantes
+## 3. P0-FINAL — Consolidation et publication (30/11/2026)
+
+### Nature des aides
+
+- **ChatGPT** a audité le rapport de Phase 0 (verdict : validation conditionnelle) et arbitré les décisions
+  techniques (fenêtre inclusive, règles d'inventaire, version `1.0.0.dev0`, mode commandes…), reprises dans
+  [`decisions.md`](decisions.md) (INT-01 à INT-19). Il a aussi généré des **maquettes conceptuelles** de la CLI
+  (thème sombre, accents cyan) : ce sont des références visuelles, **pas des captures** du logiciel, et leurs
+  chiffres sont illustratifs. Elles ne sont pas incluses dans le dépôt.
+- **Claude** a lu le support S3, implémenté la consolidation (mode commandes, `affichage.py`, tests
+  structurels et de non-régression), rédigé les nouveaux documents, reproduit l'anomalie ANO-P0-001 dans une
+  copie isolée, et publié la branche sur le dépôt officiel.
+
+### Exemple de prompt (extrait)
+
+> « Le support S3 complète le cahier des charges sans remplacer ses exigences fonctionnelles. […]
+> Ne renseigner un statut OK ou KO que sur la base d'une exécution réelle correspondant au périmètre du test. »
+
+### Vérifications réalisées
+
+| Vérification | Par | Résultat |
+|---|---|---|
+| Lecture du support S3 (extraction du texte du .docx) | Claude | activités, Crash Test, 10 questions recensés |
+| Suite de tests complète | Claude | 68/68 réussis (Windows 11, Python 3.13.14) |
+| Reproduction d'ANO-P0-001 avec l'ancien code (copie isolée) et échec du test de non-régression sans correctif | Claude | prouvé (voir `journal-anomalies.md`) |
+| Recherche de secrets, données personnelles, chemins personnels dans tout l'historique publié | Claude | aucun trouvé |
+| CI GitHub Actions | GitHub | voir la PR (résultat consigné dans le rapport P0-FINAL) |
+| Audit indépendant du code publié | ChatGPT | à venir |
+| Relecture humaine du code | — | **toujours pas effectuée** |
+
+### Limites des contributions actuelles
+
+- Aucun code métier (F1 à F5) : les tests existants ne valident que le socle.
+- Toutes les décisions marquées « Validée » doivent encore être **comprises et confirmées par l'équipe**.
+- La validation technique (tests, CI, audit IA) **ne remplace pas** la maîtrise individuelle exigée par l'enseignant (CDC §12).
+
+## 4. Phases suivantes
 
 Pour chaque phase, ajouter : outil, objet de l'aide, extrait de prompt, ce qui a été conservé/modifié,
 vérifications **réellement** faites et par qui. Ne jamais déclarer une vérification humaine qui n'a pas eu lieu.

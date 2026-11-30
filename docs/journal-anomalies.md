@@ -1,0 +1,96 @@
+# Journal des anomalies
+
+Support S3 §5 : pour chaque anomalie, conserver l'entrée, le résultat obtenu, les étapes de
+reproduction, la correction et le résultat du test rejoué. Une anomalie corrigée doit être couverte
+par un **test de non-régression** (un test qui échouerait si l'anomalie revenait).
+
+## Modèle
+
+```markdown
+## ANO-<phase>-<numéro> — <titre court>
+
+| Champ | Valeur |
+|---|---|
+| Détectée le / par | |
+| Environnement | système, version de Python, commit |
+| Priorité | haute / moyenne / basse |
+| Statut | ouverte / corrigée / vérifiée |
+
+**Symptôme :**
+**Étapes de reproduction :**
+**Résultat attendu :**
+**Résultat obtenu :**
+**Cause :**
+**Correction :** (fichier, fonction, commit)
+**Test de non-régression :** (nom du test, résultat avant / après correction)
+**Limites restantes :**
+```
+
+---
+
+## ANO-P0-001 — Encodage UTF-8 de la sortie CLI sous Windows
+
+| Champ | Valeur |
+|---|---|
+| Détectée le / par | 30/11/2026, pendant la Phase 0, par Claude (assistant IA) lors d'un essai manuel du menu |
+| Environnement | Windows 11 Pro 10.0.26200, Python 3.13.14, encodage local `cp1252`, mode UTF-8 de Python désactivé |
+| Priorité | moyenne (affichage et rapports TXT illisibles pour un outil qui lit de l'UTF-8 ; pas de perte de données) |
+| Statut | corrigée et vérifiée (test automatisé) |
+
+**Symptôme.** Lorsque la sortie de `python main.py` est redirigée (tube `|` ou fichier `>`), les
+caractères accentués du menu (« Exécuter », « gérer ») apparaissent illisibles (`Ex�cuter`) dans un
+terminal ou un programme qui lit de l'UTF-8. Dans une console Windows **non redirigée**, l'affichage
+était correct.
+
+**Étapes de reproduction** (Git Bash ou PowerShell, sous Windows, sans `PYTHONUTF8` ni `PYTHONIOENCODING`) :
+
+```bash
+printf '0\n' | python main.py > sortie.txt
+python -c "open('sortie.txt', encoding='utf-8').read()"
+```
+
+**Résultat attendu :** fichier en UTF-8 valide (« é » = octets `C3 A9`).
+
+**Résultat obtenu (avant correction) :** `UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe9`.
+Le « é » est écrit sur un seul octet `E9` (encodage cp1252).
+
+**Cause.** Quand la sortie standard n'est pas une console, Python utilise l'encodage local du système
+(`locale.getpreferredencoding()` = `cp1252` sous Windows en français). La première version de
+`main.py` ne changeait que la gestion des erreurs (`reconfigure(errors="replace")`), pas l'encodage.
+
+**Correction.** Fonction `configure_output_encoding()` dans `main.py`, appelée au démarrage :
+`reconfigure(encoding="utf-8", errors="replace")` sur `stdout` et `stderr`. Les flux sans méthode
+`reconfigure()` (ex. `io.StringIO` pendant les tests) sont ignorés ; un flux qui refuse le changement
+(`OSError` / `ValueError`) garde son encodage sans plantage.
+
+**Historique Git.** La correction a été faite **avant** le premier commit `b67d788` : le code fautif
+n'a jamais été commité. En P0-FINAL, la correction a été extraite dans une fonction testable et les
+tests de non-régression ont été ajoutés (commit de consolidation).
+
+**Test de non-régression.**
+
+| Test (`tests/test_cli.py`) | Ce qu'il vérifie |
+|---|---|
+| `RealProcessTest.test_redirected_output_is_valid_utf8` | lance un vrai processus avec sortie capturée, **sans** variables forçant l'UTF-8, et décode la sortie en UTF-8 |
+| `OutputEncodingTest.test_reconfigures_a_cp1252_stream_to_utf8` | un flux cp1252 devient UTF-8 : « é » écrit `C3 A9` |
+| `OutputEncodingTest.test_stream_without_reconfigure_is_left_untouched` | pas d'erreur sur un flux sans `reconfigure()` |
+| `OutputEncodingTest.test_stream_refusing_reconfigure_does_not_crash` | pas de plantage si `reconfigure()` échoue |
+
+**Preuves conservées (exécution du 30/11/2026, Windows 11, Python 3.13.14).** Dans une **copie
+temporaire isolée** du projet (la branche n'a pas été modifiée) :
+
+| Version de `main.py` | Octets écrits pour « Exé » | UTF-8 valide ? | Test de non-régression |
+|---|---|---|---|
+| ancienne (`reconfigure(errors="replace")`) | `45 78 E9` | non : `UnicodeDecodeError … byte 0xe9` | **échoue** (`FAILED (errors=1)`) |
+| corrigée | `45 78 C3 A9` | oui | **réussit** (`OK`) |
+
+**Commande de vérification :**
+
+```bash
+python -m unittest tests.test_cli.RealProcessTest tests.test_cli.OutputEncodingTest -v
+```
+
+**Limites restantes.**
+- Sous Linux et macOS, l'encodage local est en général déjà UTF-8 : le test y réussit même sans la correction (il ne détecte la régression que sous Windows, d'où la CI Windows).
+- Une ancienne console Windows dont la police ne contient pas un caractère peut encore afficher un symbole de remplacement : c'est une limite d'affichage, pas d'encodage.
+- Les fichiers de rapports (Phase 3) devront être ouverts explicitement avec `encoding="utf-8"` : la correction ne concerne que la sortie console.

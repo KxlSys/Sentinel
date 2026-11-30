@@ -24,10 +24,20 @@ out/*
 *.pem
 *.key
 
-# Éditeurs et systèmes
-.vscode/
+# Éditeurs et systèmes (seules les configurations VS Code portables sont versionnées)
+.vscode/*
+!.vscode/launch.json
+!.vscode/settings.json
 .idea/
 *.swp
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Exercices pédagogiques S3 : à réaliser dans un dossier SÉPARÉ de Sentinel
+demo_assr/
+
+# Documents pédagogiques originaux (cahier des charges, supports) : jamais publiés
+*.pdf
+*.docx
+*.pptx

@@ -1,7 +1,7 @@
 # Architecture — ASSR Sentinel
 
-> État : Phase 0 (FOUNDATION). Ce document décrit l'architecture **cible** ;
-> la colonne « État » indique ce qui existe réellement.
+> État : P0-FINAL. Ce document décrit l'architecture **cible** ;
+> la colonne « État » indique ce qui existe réellement. Décisions : [`decisions.md`](decisions.md).
 
 ## 1. Principes
 
@@ -17,7 +17,8 @@
 
 | Module | Responsabilité | Membre | État |
 |---|---|---|---|
-| `main.py` | Point d'entrée, arguments (`--config`, `--version`), menu, affichage, gestion des erreurs et codes de sortie | A | Menu en place ; options 1-5 signalées « NON IMPLÉMENTÉ » |
+| `main.py` | Point d'entrée : arguments, menu interactif **et** commandes (`inventory`, `supervision`, `analyze`, `incidents`, `report`), affichage, gestion des erreurs et codes de sortie | A | Routage en place ; fonctions 1-5 signalées « NON IMPLÉMENTÉ » (code 3) |
+| `src/affichage.py` | Mise en forme texte : bannière, tableaux alignés, statuts, couleurs ANSI facultatives (jamais si sortie redirigée ou `NO_COLOR`) | A | **Implémenté et testé** |
 | `src/config.py` | Lecture et validation de `config.json`, résolution des chemins → `AppConfig` | A | **Implémenté et testé** |
 | `src/models.py` | Énumérations et dataclasses partagées ; table des transitions d'incident | A (relu par tous) | **Implémenté** (données uniquement) |
 | `src/exceptions.py` | Exceptions métier (`SentinelError` et dérivées) | A | **Implémenté** |
@@ -43,11 +44,20 @@ config inventory supervision logs   incidents ◄── rapports
 | Module | Peut importer (modules du projet) |
 |---|---|
 | `exceptions`, `models` | aucun |
+| `affichage` | `models` |
 | `config`, `inventory`, `supervision`, `logs`, `incidents` | `models`, `exceptions` |
 | `rapports` | `models`, `exceptions`, `incidents` (pour `write_json_atomic`) |
 | `main.py` | tous |
 
 Cette règle est **vérifiée automatiquement** par `tests/test_architecture.py` : un import non autorisé fait échouer la CI. Conséquence : aucune dépendance circulaire possible.
+
+Autres règles vérifiées par ce même fichier de tests (support S3, §1) :
+
+- aucun `print()` ni `input()` dans `src/` : la logique métier ne dialogue pas avec l'utilisateur ;
+- importer `main` ou un module de `src/` n'affiche rien (pas d'effet de bord à l'import) ;
+- `main.py` n'exécute rien hors du bloc `if __name__ == "__main__":` ;
+- aucun module ne porte le nom d'un module standard (`json.py`, `socket.py`, `logging.py`…) ;
+- la version de `pyproject.toml` est identique à `src.__version__`.
 
 `logs.py` ne lit pas la configuration : il reçoit un `RuleConfig` (défini dans `models.py`). Ainsi chaque membre peut tester son module sans `config.json`.
 
@@ -73,3 +83,6 @@ tout ──► rapports ──► out/*.csv, out/*.json, out/*.txt + résumé co
 | `write_json_atomic` placé dans `incidents.py` (utilisé aussi par `rapports.py`) | Éviter un module supplémentaire pour une seule fonction. |
 | Fuseaux : `"UTC"` ou décalage `"+HH:MM"` uniquement | `zoneinfo` exige le paquet externe `tzdata` sous Windows. |
 | Chemins relatifs résolus depuis le dossier de `config.json` | Même comportement quel que soit le répertoire de lancement. |
+| Ajout de `src/affichage.py` et `tests/test_affichage.py` (P0-FINAL) | Direction visuelle de la CLI (bannière, tableaux, couleurs facultatives) séparée de la logique ; aucune dépendance externe. |
+| Ajout de `.vscode/launch.json` et `.vscode/settings.json` (P0-FINAL) | Débogage pédagogique (support S3 §4), configurations portables. |
+| Mode commandes en plus du menu (P0-FINAL) | Codes de sortie non nuls exigés par le CDC §6 ; même catalogue de fonctionnalités que le menu. |

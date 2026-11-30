@@ -64,7 +64,22 @@ rédigées avec ChatGPT ; aucun membre n'a encore relu ni validé ce code.
 le rapport de Phase 0 (fenêtre inclusive, résolution des chemins, rejet machine vs service…),
 compléter les noms ci-dessus.
 
+### 2026-11-30 — P0-FINAL (consolidation et publication)
+
+**Réalisé :** prise en compte du support S3, arbitrages techniques (`decisions.md`), mode commandes,
+couche d'affichage, documentation de l'anomalie ANO-P0-001 et test de non-régression, publication sur
+`KxlSys/Sentinel` et ouverture d'une PR en brouillon. Travail **généré par Claude (assistant IA)** sur
+instruction de l'équipe, après audit de ChatGPT. **Aucune relecture humaine** à ce jour.
+
+**Tests :** 68 tests exécutés par l'assistant IA — tous réussis.
+
+**À faire par l'équipe :** relire la PR, confirmer les décisions INT, chaque membre crée sa branche
+`feature/*` **après** fusion de la PR de fondation.
+
 ## 4. Bilan final (à rédiger le 6/12)
+
+Modèle détaillé : [`preparation-soutenance.md`](preparation-soutenance.md) §4 (membres, contributions réelles,
+anomalie trouvée, correction, résultat du nouveau test, risque restant).
 
 - Répartition effective du travail :
 - Principales difficultés :

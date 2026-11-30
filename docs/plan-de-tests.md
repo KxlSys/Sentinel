@@ -1,76 +1,92 @@
 # Plan de tests
 
-Exigence du cahier des charges : **au moins 10 cas** de recette dont **5 automatisés**.
-Objectif interne : **au moins 30 tests pertinents**.
+Exigences : **CDC** §10 — au moins 10 cas de recette dont 5 automatisés ; **S3** §3 — tests nominaux,
+limites et d'erreur, chaque test comparant un résultat réel à un résultat attendu.
+Objectif interne (**INT**) : au moins 30 tests **métier** pertinents.
 
-Commande : `python -m unittest discover -s tests -v` (depuis la racine du dépôt).
+Commande : `python -m unittest discover -s tests -v` (depuis la racine du dépôt). Outil : `unittest` (bibliothèque standard).
+`assert` n'est jamais utilisé pour valider des saisies en production.
 
-## 1. Tests réellement exécutés en Phase 0
+> **Important.** Les tests existants valident le **socle** (configuration, interface, structure,
+> contrats). **Aucun ne valide les fonctionnalités métier F1 à F5**, qui ne sont pas encore implémentées.
 
-Exécution du 2026-11-30, Windows 11, Python 3.13.14 : **42 tests, 42 réussis, 0 échec, 0 ignoré**.
+## 1. Tests existants par catégorie
 
-| Fichier | Nb | Ce qui est vérifié |
-|---|---|---|
-| `test_config.py` | 20 | config valide ; fichier absent ; JSON invalide (ligne indiquée) ; chemins relatifs ; seuil modifié pris en compte ; clés manquantes ; types incorrects ; booléen refusé comme entier ; seuils/fenêtres/délai hors limites ; mode et gravité inconnus ; `logs.paths` vide ; année facultative ; fuseaux |
-| `test_cli.py` | 8 | menu affiché ; choix invalides ; options 1-5 signalées « NON IMPLÉMENTÉ » ; fin d'entrée ; Ctrl+C → code 130 ; config absente / JSON invalide → code 1 sans menu ; `--version` en vrai processus |
-| `test_models.py` | 4 | valeurs des énumérations ; seules les transitions OPEN→IN_PROGRESS→RESOLVED ; taux de disponibilité sans division par zéro |
-| `test_architecture.py` | 5 | modules présents ; **dépendances autorisées uniquement** ; JSON valides ; en-tête CSV ; IP fictives (RFC 5737) |
-| `test_inventory.py`, `test_supervision.py`, `test_logs.py`, `test_incidents.py`, `test_rapports.py` | 5 | **contrat seulement** : noms et paramètres des fonctions publiques. Aucun comportement métier n'est testé. |
+Exécution du 30/11/2026, Windows 11, Python 3.13.14 : **68 tests, 68 réussis, 0 échec, 0 ignoré**
+(42 à la fin de la Phase 0, 68 après P0-FINAL).
 
-Les tests « contrat » ne prouvent pas que les fonctionnalités marchent : ils empêchent seulement
-qu'une signature change sans que l'équipe le sache.
+| Catégorie | Nb | Fichiers / classes | Ce qui est vérifié |
+|---|---|---|---|
+| Fonctionnels **métier** (F1-F5) | **0** | — | à écrire en Phases 1 à 3 (§2) |
+| Fonctionnels **socle** (interface, présentation, modèles) | 24 | `test_cli.MenuTest` (5), `test_cli.CommandModeTest` (6), `test_affichage` (9), `test_models` (4) | menu, choix invalides, EOF, Ctrl+C, commandes « non implémentées » (code 3), `--environment`, arguments invalides (code 2), tableaux, couleurs, transitions autorisées, taux de disponibilité sans division par zéro |
+| Configuration | 23 | `test_config` (20), `test_cli.ConfigErrorsTest` (3) | config valide ; fichier absent ; JSON invalide ; clés manquantes ; types ; bornes ; booléen refusé ; fuseaux ; chemins relatifs ; changement de seuil lu ; codes de sortie 1 |
+| Structurels | 10 | `test_architecture` | dépendances autorisées ; pas de `print`/`input` dans `src/` ; imports sans effet de bord ; bloc `__main__` ; pas de nom de module standard ; version cohérente ; JSON et CSV de démonstration ; IP fictives |
+| Contrat | 5 | `test_inventory`, `test_supervision`, `test_logs`, `test_incidents`, `test_rapports` | noms et paramètres des fonctions publiques (`docs/contracts.md`) — **ne prouvent aucun comportement** |
+| Intégration (vrai processus) | 2 | `test_cli.RealProcessTest` | `--version` ; lancement depuis un autre répertoire courant |
+| Non-régression | 4 | `test_cli.RealProcessTest.test_redirected_output_is_valid_utf8`, `test_cli.OutputEncodingTest` (3) | anomalie **ANO-P0-001** (UTF-8 sous Windows) ; le test échoue si la correction est retirée (preuve : `journal-anomalies.md`) |
+| **Total** | **68** | | |
 
-## 2. Plan de recette (T01 à T31)
+Types de cas (S3) parmi ces 68 tests : nominaux (ex. `test_repository_config_is_valid`), limites
+(ex. `test_threshold_zero_rejected`, `test_empty_table_shows_message`), erreur (ex. `test_invalid_json_reports_line`).
 
-État : **À implémenter** = aucun test n'existe encore. Les données de démonstration correspondantes sont indiquées lorsqu'elles existent.
+## 2. Plan de recette métier (T01 à T31)
 
-| ID | Cas | Données | Résultat attendu | Module | Auto. | État |
+État : **À implémenter** = aucun test n'existe encore. Catégorie : F = fonctionnel, E = erreur, L = limite, I = intégration, NR = non-régression.
+
+| ID | Cas | Type | Données | Résultat attendu | Module | État |
 |---|---|---|---|---|---|---|
-| T01 | Inventaire valide (JSON, CSV) | `data/inventory.json`, `.csv` | 4 machines valides | inventory | oui | À implémenter |
-| T02 | Inventaire vide | `{"machines": []}` | message, 0 machine, pas de division par zéro | inventory | oui | À implémenter |
-| T03 | Identifiant dupliqué | `srv-web-01` ×2 | 2e rejetée + anomalie | inventory | oui | À implémenter |
-| T04 | IPv4 invalide | `192.0.2.300`, `999.0.2.1` | rejet + anomalie | inventory | oui | À implémenter |
-| T05 | Port hors limites | `70000`, `0` | rejet + anomalie | inventory | oui | À implémenter |
-| T06 | Champ obligatoire manquant | `srv-no-name` sans `name` | rejet + anomalie | inventory | oui | À implémenter |
-| T07 | Fichier introuvable | chemin absent | erreur claire, code ≠ 0 | config / inventory / main | oui | **Fait pour config** ; à implémenter pour l'inventaire |
-| T08 | JSON invalide | fichier tronqué | erreur claire, code ≠ 0 | config / inventory / main | oui | **Fait pour config** ; à implémenter pour l'inventaire |
-| T09 | Supervision UP | `srv-web-01:80` | UP | supervision | oui | À implémenter |
-| T10 | Supervision DOWN | `srv-web-01:443` | DOWN, autres services traités | supervision | oui | À implémenter |
-| T11 | Supervision ERROR | `srv-db-01:5432` ; service sans scénario | ERROR | supervision | oui | À implémenter |
-| T12 | Journaux SSH valides | `data/ssh.log` | événements extraits (2 formats) | logs | oui | À implémenter |
-| T13 | Lignes malformées | 4 lignes dans `ssh.log` | 4 non reconnues, comptées | logs | oui | À implémenter |
-| T14 | Fichier vide | fichier de 0 octet | 0 événement, pas d'erreur | logs | oui | À implémenter |
-| T15 | Ordre chronologique désordonné | `203.0.113.45` | même résultat que trié | logs | oui | À implémenter |
-| T16 | R1 déclenchée | `203.0.113.45` (6 échecs / 4 min 25) | 1 alerte R1 | logs | oui | À implémenter |
-| T17 | R1 non déclenchée | `203.0.113.77` (5 échecs / 11 min) | aucune alerte | logs | oui | À implémenter |
-| T18 | Limite exacte de fenêtre | `198.51.100.99` (5 échecs / 10 min pile) | alerte (fenêtre inclusive, à valider) | logs | oui | À implémenter |
-| T19 | R2 déclenchée | `198.51.100.23` / `deploy` | 1 alerte R2 | logs | oui | À implémenter |
-| T20 | R2 non déclenchée | `198.51.100.42` / `alice` | aucune alerte R2 | logs | oui | À implémenter |
-| T21 | Seuils modifiés | config N=3 / N=7 | résultats différents, code inchangé | config / logs | oui | **Fait pour la lecture du seuil** ; à implémenter pour la détection |
-| T22 | Déduplication des alertes | 2 analyses successives | 0 nouvelle alerte | logs / incidents | oui | À implémenter |
-| T23 | Création d'incident | alerte R1 | incident OPEN, dates renseignées | incidents | oui | À implémenter |
-| T24 | Transition valide | OPEN→IN_PROGRESS→RESOLVED | historique de 3 entrées | incidents | oui | À implémenter (table testée) |
-| T25 | Transition interdite | OPEN→RESOLVED, RESOLVED→OPEN | `InvalidTransitionError` | incidents | oui | À implémenter (table testée) |
-| T26 | Incident inexistant | `INC-9999` | `IncidentNotFoundError`, aucun incident créé | incidents | oui | À implémenter |
-| T27 | Persistance après redémarrage | sauvegarde puis rechargement | incidents + historique identiques | incidents | oui | À implémenter |
-| T28 | Pas de doublon d'incidents | 2 lancements | même nombre d'incidents | incidents | oui | À implémenter |
-| T29 | Export CSV | rapport de supervision | CSV lisible, 1 ligne par service | rapports | oui | À implémenter |
-| T30 | Export JSON et TXT | alertes + incidents | fichiers valides, résumé complet | rapports | oui | À implémenter |
-| T31 | Données inédites | nouveaux fichiers dans un dossier temporaire | fonctionne sans modifier le code | tous | oui + manuel | À implémenter |
+| T01 | Inventaire valide (JSON et CSV) | F | `data/inventory.json`, `.csv` | 3 machines valides dans chaque fichier | inventory | À implémenter |
+| T02 | Inventaire vide | L | `{"machines": []}` | message, 0 machine, pas de division par zéro | inventory | À implémenter |
+| T03 | Identifiant dupliqué | E | `srv-web-01` ×2 | 1re occurrence valide gardée, 2e `DUPLICATE_ID` | inventory | À implémenter |
+| T03b | Doublon dont la 1re occurrence est invalide | L | fichier temporaire | la 2e occurrence (valide) est gardée | inventory | À implémenter |
+| T04 | IPv4 invalide | E | `192.0.2.300`, `999.0.2.1` | machine rejetée, `INVALID_IP` | inventory | À implémenter |
+| T05 | Port hors limites | E/L | `70000`, `0`, `1`, `65535` | 0 et 70000 rejetés ; 1 et 65535 acceptés | inventory | À implémenter |
+| T05b | Service invalide parmi des services valides | L | fichier temporaire | seul le service rejeté, machine gardée | inventory | À implémenter |
+| T05c | Machine sans service valide | L | `pc-admin-01`, `srv-bad-port` | machine rejetée, `NO_VALID_SERVICE` | inventory | À implémenter |
+| T06 | Champ obligatoire manquant | E | `srv-no-name` | machine rejetée, `MISSING_FIELD` | inventory | À implémenter |
+| T07 | Fichier introuvable | E | chemin absent | `InventoryError` ; commande `inventory` → code 1 | inventory / main | **Fait pour la config** ; à implémenter pour l'inventaire |
+| T08 | JSON invalide | E | fichier tronqué | `InventoryError` ; code 1 | inventory / main | **Fait pour la config** ; à implémenter pour l'inventaire |
+| T09 | Supervision UP | F | `srv-web-01:80` | UP | supervision | À implémenter |
+| T10 | Supervision DOWN | F | `srv-web-01:443` | DOWN, autres services traités | supervision | À implémenter |
+| T11 | Supervision ERROR / service sans scénario | F/E | `srv-db-01:5432` ; service absent du scénario | ERROR (+ `MISSING_SCENARIO`) | supervision | À implémenter |
+| T11b | Résultats multiples et ex aequo | L | `srv-test-01:8080` ; fichier temporaire | le plus récent ; à égalité, ERROR > DOWN > UP | supervision | À implémenter |
+| T12 | Journaux SSH valides | F | `data/ssh.log` | événements extraits (syslog + ISO 8601) ; ligne dupliquée légitime comptée 2 fois | logs | À implémenter |
+| T13 | Lignes malformées | E | 4 lignes de `ssh.log` | 4 `UNRECOGNIZED_LINE` | logs | À implémenter |
+| T14 | Fichier vide | L | 0 octet | 0 événement, 0 alerte, pas d'erreur | logs | À implémenter |
+| T15 | Événements désordonnés | L | `203.0.113.45` ; même fichier mélangé | résultat identique à la version triée | logs | À implémenter |
+| T16 | R1 déclenchée | F | `203.0.113.45` (6 échecs / 4 min 25 s) | 1 alerte R1 | logs | À implémenter |
+| T16a | R1 seuil exact (N échecs) | L | 5 échecs en 3 min | 1 alerte | logs | À implémenter |
+| T17 | R1 seuil − 1 | L | `203.0.113.77` (4 échecs par fenêtre de 10 min) | aucune alerte | logs | À implémenter |
+| T18a | R1 fenêtre exacte (M min pile) | L | `198.51.100.99` (08:30:00 → 08:40:00) | alerte (fenêtre inclusive, INT-01) | logs | À implémenter |
+| T18b | R1 dépassement de fenêtre (M min + 1 s) | L | fichier temporaire | aucune alerte | logs | À implémenter |
+| T19 | R2 déclenchée | F | `198.51.100.23` / `deploy` | 1 alerte R2 | logs | À implémenter |
+| T20 | R2 contre-exemple | L | `198.51.100.42` / `alice` | aucune alerte R2 | logs | À implémenter |
+| T21 | Seuils modifiés | F | config N=3 / N=7 | détection différente, code inchangé | config / logs | **Lecture du seuil faite** ; détection à implémenter |
+| T22 | Analyse répétée | NR | 2 analyses de `ssh.log` | 0 nouvelle alerte | logs / incidents | À implémenter |
+| T22b | Ajout d'événements antérieurs | L | fichier complété en tête | pas de nouvelle alerte pour la même rafale (INT-15) | logs / incidents | À implémenter |
+| T23 | Création d'incident | F | alerte R1 | incident OPEN, dates renseignées | incidents | À implémenter |
+| T24 | Transition valide | F | OPEN→IN_PROGRESS→RESOLVED | historique complet, `updated_at` modifié | incidents | À implémenter (table testée) |
+| T25 | Transition interdite | E | OPEN→RESOLVED, RESOLVED→OPEN | `InvalidTransitionError`, incident inchangé | incidents | À implémenter (table testée) |
+| T26 | Incident inexistant | E | `INC-9999` | `IncidentNotFoundError`, aucun incident créé | incidents | À implémenter |
+| T27 | Persistance après redémarrage | I | sauvegarde puis rechargement | incidents + historique identiques | incidents | À implémenter |
+| T27b | Fichier de persistance corrompu | E | JSON tronqué | `PersistenceError`, fichier **non écrasé** | incidents | À implémenter |
+| T28 | Pas de doublon d'incidents | NR | 2 lancements | même nombre d'incidents | incidents | À implémenter |
+| T29 | Export CSV | F | rapport de supervision | CSV lisible, 1 ligne par service | rapports | À implémenter |
+| T30 | Export JSON et TXT | F | alertes + incidents | fichiers valides, résumé complet | rapports | À implémenter |
+| T31 | Données inédites | I | second jeu de données (S3 : différent du développement) | fonctionne sans modifier le code | tous | À implémenter |
 
-## 3. Recette manuelle (soutenance, §11)
+## 3. Recette manuelle
 
-| ID | Démonstration | État |
-|---|---|---|
-| M1 | R1 avec événements dans et hors fenêtre | À faire |
-| M2 | R2 positive puis contre-exemple | À faire |
-| M3 | Fichier vide et lignes malformées sans arrêt | À faire |
-| M4 | Changer un seuil dans le JSON, relancer | À faire |
-| M5 | Redémarrer et retrouver incidents + historique | À faire |
-| M6 | Lancer les tests et en expliquer un en détail | Possible dès maintenant (ex. `test_threshold_boolean_rejected`) |
+- Fiche officielle S3 : [`sentinel-crash-test.md`](sentinel-crash-test.md) (10 cas, tous « Non testé » à ce jour).
+- Démonstrations CDC §11 : R1 dans/hors fenêtre, R2 positive/contre-exemple, fichier vide et lignes malformées,
+  changement de seuil, redémarrage, explication d'un test — préparées dans [`preparation-soutenance.md`](preparation-soutenance.md).
 
 ## 4. Journal des exécutions
 
 | Date | Commit | Système / Python | Résultat | Par |
 |---|---|---|---|---|
-| 2026-11-30 | (commit de fondation) | Windows 11 / 3.13.14 | 42/42 OK | Claude (assistant IA), à confirmer par un membre |
+| 30/11/2026 | `b67d788` (Phase 0) | Windows 11 / 3.13.14 | 42/42 OK | Claude (assistant IA) |
+| 30/11/2026 | commit de consolidation P0-FINAL | Windows 11 / 3.13.14 | 68/68 OK | Claude (assistant IA) |
+| | | CI Ubuntu/Windows × 3.11/3.12/3.13 | voir l'onglet *Actions* de la PR | |
+
+Aucune exécution par un membre de l'équipe n'est encore consignée.

@@ -1,0 +1,9 @@
+{
+  // Réglages partagés du projet (portables, sans chemin absolu).
+  "python.testing.unittestEnabled": true,
+  "python.testing.pytestEnabled": false,
+  "python.testing.unittestArgs": ["-v", "-s", "tests", "-p", "test_*.py"],
+  "files.encoding": "utf8",
+  "files.eol": "\n",
+  "editor.rulers": [110]
+}

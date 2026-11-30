@@ -21,7 +21,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        python-version: ["3.11", "3.12"]
+        python-version: ["3.11", "3.12", "3.13"]
 
     steps:
       - name: Récupération du code
@@ -50,5 +50,7 @@ jobs:
           PYTHONIOENCODING: utf-8
         run: python -m unittest discover -s tests -v
 
-      - name: Démarrage du programme (--version)
-        run: python main.py --version
+      - name: Démarrage du programme (--version, --help)
+        run: |
+          python main.py --version
+          python main.py --help
