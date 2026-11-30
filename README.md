@@ -6,7 +6,7 @@ d'analyse de journaux SSH et de gestion des incidents de sécurité.
 Projet de synthèse — Licence professionnelle ASSR — équipe de quatre étudiants.
 Remise et soutenance : **7 décembre 2026**. Version actuelle : **1.0.0.dev0** (développement).
 
-> ⚠️ **État actuel : fondations (P0-FINAL).** Le menu, les commandes et la configuration fonctionnent,
+> ⚠️ **État actuel : fondations qualifiées (P0-GATE).** Le menu, les commandes et la configuration fonctionnent,
 > mais **aucune fonctionnalité métier (F1 à F5) n'est encore implémentée**. Chaque option l'indique
 > explicitement (« NON IMPLÉMENTÉ », code de sortie 3) et n'affiche aucun faux résultat.
 
@@ -109,7 +109,7 @@ décisions : [`docs/decisions.md`](docs/decisions.md).
 |---|---|
 | Menu interactif et commandes, codes de sortie, erreurs de saisie, Ctrl+C | ✅ fait (routage) |
 | Chargement et validation de `config.json` | ✅ fait et testé |
-| Affichage (bannière, tableaux, couleurs facultatives, UTF-8) | ✅ fait et testé |
+| Affichage (bannière, tableaux, couleurs facultatives, UTF-8, récapitulatif des anomalies limité) | ✅ fait et testé |
 | F1 Inventaire | ⏳ contrat et règles définis, non implémenté (Phase 1) |
 | F2 Supervision simulée | ⏳ contrat défini, non implémenté (Phase 2) |
 | F3 Analyse SSH, R1/R2 | ⏳ contrat et stratégie définis, non implémenté (Phases 2-3) |
@@ -124,7 +124,7 @@ Suivi complet : [`docs/exigences.md`](docs/exigences.md).
 python -m unittest discover -s tests -v
 ```
 
-À lancer **depuis la racine du dépôt**. État au 30/11/2026 : **68 tests, tous réussis** — configuration,
+À lancer **depuis la racine du dépôt**. État au 30/11/2026 : **86 tests, tous réussis** — configuration,
 interface, présentation, structure, contrats, intégration et non-régression.
 **Aucun ne valide encore les fonctionnalités métier F1 à F5.**
 Plan complet : [`docs/plan-de-tests.md`](docs/plan-de-tests.md) · Crash Test : [`docs/sentinel-crash-test.md`](docs/sentinel-crash-test.md).
@@ -160,6 +160,7 @@ et contre-exemples, fenêtre exacte, seuil − 1). Liste et résultats attendus 
 | [`docs/guide-debug-python.md`](docs/guide-debug-python.md) | débogage avec VS Code |
 | [`docs/guide-demo-assr.md`](docs/guide-demo-assr.md) | exercices autonomes (hors dépôt) |
 | [`docs/preparation-soutenance.md`](docs/preparation-soutenance.md) | questions, démonstrations, bilan |
+| [`docs/missions/`](docs/missions/README.md) | fiches de mission des lots A à D, règles d'intégration |
 | [`docs/planning.md`](docs/planning.md) · [`docs/journal-equipe.md`](docs/journal-equipe.md) | organisation |
 | [`docs/transparence-ia.md`](docs/transparence-ia.md) | utilisation déclarée de l'IA |
 

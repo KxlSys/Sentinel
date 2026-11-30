@@ -94,3 +94,62 @@ python -m unittest tests.test_cli.RealProcessTest tests.test_cli.OutputEncodingT
 - Sous Linux et macOS, l'encodage local est en général déjà UTF-8 : le test y réussit même sans la correction (il ne détecte la régression que sous Windows, d'où la CI Windows).
 - Une ancienne console Windows dont la police ne contient pas un caractère peut encore afficher un symbole de remplacement : c'est une limite d'affichage, pas d'encodage.
 - Les fichiers de rapports (Phase 3) devront être ouverts explicitement avec `encoding="utf-8"` : la correction ne concerne que la sortie console.
+
+---
+
+## Anomalies détectées lors de l'audit P0-GATE (30/11/2026)
+
+Détectées par Claude (assistant IA) en sondant volontairement des entrées limites sur le commit `fe10771`
+(Windows 11, Python 3.13.14). Pour chacune, le test de non-régression a été exécuté **sur une copie isolée
+où la correction était retirée** : il échoue sans la correction et réussit avec.
+
+| Réf. | Titre | Priorité | Test de non-régression | Sans correction | Avec |
+|---|---|---|---|---|---|
+| ANO-P0-002 | Configuration avec BOM UTF-8 refusée | haute | `test_config.LoadConfigFileTest.test_file_with_utf8_bom_is_accepted` | ERROR | OK |
+| ANO-P0-003 | Chemin contenant un caractère NUL accepté | basse | `test_config.ConfigValidationTest.test_path_with_control_character_rejected` | FAIL | OK |
+| ANO-P0-004 | Fuseau `+14:30` accepté | basse | `test_config.TimezoneTest.test_offset_limits` | FAIL | OK |
+| ANO-P0-005 | Trace Python brute en mode commande | moyenne | `test_cli.CommandModeTest.test_unexpected_error_in_command_mode_does_not_crash` | ERROR | OK |
+| ANO-P0-006 | Tests de l'interface liés à l'état « non implémenté » | moyenne | voir ci-dessous | — | — |
+
+### ANO-P0-002 — Configuration enregistrée avec BOM refusée
+
+- **Symptôme :** `Erreur de configuration : JSON invalide … (ligne 1, colonne 1)` pour un `config.json` valide.
+- **Reproduction :** ouvrir `config.json` avec le Bloc-notes d'anciennes versions de Windows ou l'écrire avec
+  PowerShell 5 (`Out-File -Encoding utf8`), qui ajoutent les octets `EF BB BF` en tête ; lancer `python main.py`.
+- **Attendu :** configuration acceptée. **Obtenu :** refus, code de sortie 1.
+- **Cause :** lecture en `utf-8`, qui conserve le caractère BOM (`﻿`) ; `json.loads` le refuse.
+- **Correction :** `src/config.py`, lecture en `utf-8-sig` (accepte les deux variantes). Décision INT-23 : tous
+  les fichiers d'entrée des lots A à D doivent être lus de la même façon.
+- **Risque évité :** lors de la recette, l'enseignant modifie un seuil dans `config.json` (CDC §11).
+
+### ANO-P0-003 — Chemin contenant un caractère de contrôle
+
+- **Symptôme :** `"inventory": {"path": "data/inv\u0000.json"}` était accepté par la validation ; l'ouverture du
+  fichier aurait ensuite échoué avec `ValueError: embedded null character`, non prévue par les modules.
+- **Correction :** `_resolve_path` refuse tout caractère de code < 32 avec un message nommant la clé.
+
+### ANO-P0-004 — Décalage horaire hors limites
+
+- **Symptôme :** `"+14:30"` (et toute valeur entre `+14:01` et `+14:59`) était accepté.
+- **Correction :** décalage total limité à 14 h (`MAX_UTC_OFFSET_MINUTES`).
+
+### ANO-P0-005 — Trace Python brute en mode commande
+
+- **Symptôme :** une exception imprévue levée par un traitement en mode commande (`python main.py analyze`)
+  affichait une trace Python complète ; le menu, lui, avait déjà un filet de sécurité. Le CDC (F6) demande
+  d'éviter les plantages non maîtrisés.
+- **Reproduction :** enregistrer un traitement qui lève `ZeroDivisionError` dans `HANDLERS["analyze"]`, lancer la commande.
+- **Correction :** `main.main()` intercepte toute exception restante : message `Erreur inattendue (<type>) : …`
+  sur la sortie d'erreur et code 1. Ctrl+C pendant le chargement de la configuration est désormais aussi géré (code 130).
+- **Limite :** la trace complète n'est plus affichée ; pour déboguer, lancer sous le débogueur (voir `guide-debug-python.md`).
+
+### ANO-P0-006 — Tests de l'interface dépendants de l'état « non implémenté »
+
+- **Symptôme :** plusieurs tests de `tests/test_cli.py` exigeaient le code 3 ou le texte « NON IMPLÉMENTÉ » pour
+  **toutes** les commandes. Dès qu'un lot aurait implémenté sa commande, ces tests auraient échoué et
+  **chaque lot** aurait dû modifier `test_cli.py` : conflits de fusion assurés entre les quatre branches.
+- **Correction :** ces tests ne portent plus que sur les commandes encore non implémentées ; quand toutes le sont,
+  ils sont **ignorés** (`skipTest`), jamais « réussis à vide ». Les autres tests utilisent des traitements de test
+  temporaires (`mock.patch.dict(HANDLERS, …)`) ou des comportements stables (menu, `--version`).
+- **Vérification :** les tests restent verts lorsqu'un traitement est enregistré
+  (`test_registered_handler_receives_options_and_its_code_is_returned`).

@@ -76,6 +76,15 @@ instruction de l'équipe, après audit de ChatGPT. **Aucune relecture humaine** 
 **À faire par l'équipe :** relire la PR, confirmer les décisions INT, chaque membre crée sa branche
 `feature/*` **après** fusion de la PR de fondation.
 
+### 2026-11-30 — P0-GATE (qualification finale)
+
+**Réalisé :** arbitrages définitifs, 5 anomalies corrigées avec tests de non-régression, préparation du
+développement parallèle (`docs/missions/`). Travail **généré par Claude (assistant IA)**. **Aucune relecture humaine** à ce jour.
+
+**Tests :** 86 tests exécutés par l'assistant IA — tous réussis.
+
+**À faire par l'équipe :** lire sa fiche de mission ; après fusion autorisée de la PR #1, créer sa branche.
+
 ## 4. Bilan final (à rédiger le 6/12)
 
 Modèle détaillé : [`preparation-soutenance.md`](preparation-soutenance.md) §4 (membres, contributions réelles,

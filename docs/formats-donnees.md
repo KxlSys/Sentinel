@@ -27,8 +27,12 @@ réservées à la documentation (RFC 5737 : `192.0.2.0/24`, `198.51.100.0/24`, `
 | `storage.incidents_path` | chaîne | chemin JSON | `"out/incidents.json"` |
 | `storage.alerts_path` | chaîne | chemin JSON | `"out/alerts.json"` |
 | `reports.output_directory` | chaîne | dossier | `"out"` |
+| `display.max_anomalies` | entier, **facultatif** | 0 à 10 000 ; absent = 20 (INT-20) ; présentation console uniquement | `20` |
 
-- Chemins relatifs : résolus depuis **le dossier contenant le fichier de configuration**.
+- Encodage : UTF-8, **avec ou sans BOM** (un fichier enregistré par le Bloc-notes ou PowerShell 5 est accepté).
+  Tous les fichiers de données (inventaire, scénarios, journaux) doivent être lus de la même façon (`encoding="utf-8-sig"`).
+- Chemins relatifs : résolus depuis **le dossier contenant le fichier de configuration**. Un chemin contenant un caractère de contrôle est refusé.
+- Fuseau : `"UTC"` (ou `"Z"`) ou un décalage de `-12:00`… `+14:00` (au plus ±14:00).
 - Les valeurs de seuils sont des **paramètres initiaux modifiables**, non imposés par l'enseignant.
 - Les clés inconnues sont ignorées ; toute clé obligatoire manquante produit une erreur nommant la clé.
 
@@ -113,25 +117,64 @@ Dans `data/scenarios.json` : `srv-test-01:8080` a deux résultats (le DOWN de 09
 
 ## 5. Journaux SSH
 
-Formats reconnus (un événement par ligne) :
+Spécification arrêtée en P0-GATE (décision INT-21). Fichiers texte UTF-8 (avec ou sans BOM), une entrée par
+ligne, fins de ligne LF ou CRLF. **Le moteur d'analyse n'est pas encore implémenté** (Lot C).
 
-| Format | Exemple |
+### 5.1 Structure d'une ligne
+
+```text
+<horodatage> <hôte> sshd[<pid>]: <message>
+```
+
+Seules les lignes dont le programme est `sshd` (avec ou sans `[pid]`) peuvent produire un événement.
+
+### 5.2 Horodatages acceptés
+
+| Format | Exemple | Année | Fuseau |
+|---|---|---|---|
+| Syslog classique (RFC 3164) | `Nov 30 08:00:05` | `logs.default_year` (année courante si absent) | `logs.default_timezone` |
+| Syslog, jour sur un chiffre (complété par une **espace**) | `Dec  1 00:00:05` | idem | idem |
+| ISO 8601 / RFC 5424 | `2026-11-30T09:00:00+00:00`, `2026-11-30T09:00:00Z` | dans la ligne | dans la ligne |
+| ISO 8601 avec fractions de seconde (rsyslog haute précision) | `2026-11-30T09:00:00.123456+01:00` | dans la ligne | dans la ligne |
+| ISO 8601 sans fuseau | `2026-11-30T09:00:00` | dans la ligne | `logs.default_timezone` |
+
+Mois syslog en anglais (`Jan` à `Dec`), insensibles à la casse. Une date impossible (`Nov 31`, `99:99:99`) rend la ligne non reconnue.
+
+### 5.3 Messages reconnus
+
+`<méthode>` ∈ `password`, `publickey`, `keyboard-interactive/pam`, `hostbased`, `gssapi-with-mic`, `none`.
+`<ip>` : adresse **IPv4 ou IPv6** valide ; ` port <n>` et la fin de ligne (`ssh2`, empreinte de clé…) sont facultatifs.
+
+| # | Message `sshd` | Résultat | Compte | Cas |
+|---|---|---|---|---|
+| M1 | `Accepted <méthode> for <compte> from <ip> …` | **SUCCESS** | `<compte>` | connexion acceptée |
+| M2 | `Failed <méthode> for <compte> from <ip> …` | **FAILURE** | `<compte>` | authentification refusée |
+| M3 | `Failed <méthode> for invalid user <compte> from <ip> …` | **FAILURE** | `<compte>` | compte invalide |
+| M4 | `User <compte> from <ip> not allowed because …` | **FAILURE** | `<compte>` | connexion refusée par la politique (`AllowUsers`, `DenyUsers`…) |
+| M5 | `Invalid user <compte> from <ip> …` | **ignorée et comptée** (`ignored_lines`) | — | compte invalide : annonce la tentative, **pas** une tentative distincte |
+
+Pourquoi M5 n'est pas un échec : OpenSSH écrit `Invalid user guest from …` **puis**
+`Failed password for invalid user guest from …` pour la même tentative. Compter les deux doublerait
+les échecs et fausserait R1. La ligne M5 est donc reconnue, comptée à part, jamais perdue.
+
+### 5.4 Lignes non reconnues (anomalie `UNRECOGNIZED_LINE`)
+
+Toute autre ligne : autre programme (`CRON`, `systemd`…), autres messages `sshd` (`Connection closed`,
+`Disconnected from`, `Received disconnect`, `pam_unix(sshd:session)`, `maximum authentication attempts exceeded`…),
+message tronqué, date impossible, adresse qui n'est pas une IP valide (nom d'hôte quand `UseDNS yes`), texte libre.
+Elles sont **comptées et listées** (fichier + numéro de ligne), jamais supprimées en silence.
+Les lignes vides sont ignorées sans anomalie.
+
+### 5.5 Limites connues
+
+| Limite | Conséquence |
 |---|---|
-| Syslog | `Nov 30 08:00:05 srv-web-01 sshd[1201]: Failed password for root from 203.0.113.45 port 51122 ssh2` |
-| ISO 8601 | `2026-11-30T09:00:00+00:00 srv-web-01 sshd[3001]: Failed password for deploy from 198.51.100.23 port 52000 ssh2` |
-
-Messages reconnus :
-
-| Message `sshd` | Type | Compte |
-|---|---|---|
-| `Failed password for <compte> from <ip> …` | FAILURE | `<compte>` |
-| `Failed password for invalid user <compte> from <ip> …` | FAILURE | `<compte>` |
-| `Accepted password for <compte> from <ip> …` | SUCCESS | `<compte>` |
-| `Accepted publickey for <compte> from <ip> …` | SUCCESS | `<compte>` |
-
-Toute autre ligne (autre programme, message tronqué, date impossible, texte libre) est **non reconnue** :
-elle est comptée et listée comme anomalie, jamais supprimée silencieusement. Les lignes vides sont ignorées sans anomalie.
-*À valider en Phase 2 :* d'autres messages (`Invalid user … from …`, `Connection closed by authenticating user …`) pourront être ajoutés s'ils sont jugés utiles.
+| `message repeated N times: [ … ]` (compression rsyslog) | non reconnue → anomalie visible ; les N répétitions ne sont **pas** comptées |
+| Journaux `journalctl` au format JSON, journaux Windows/OpenSSH pour Windows | non pris en charge |
+| `Invalid user …` sans ligne `Failed … invalid user …` correspondante (déconnexion avant mot de passe) | la tentative n'est pas comptée comme échec |
+| Syslog sans année, journal à cheval sur le 31 décembre | toutes les lignes reçoivent `default_year` |
+| Comptes contenant des espaces | non pris en charge (le compte est le mot qui suit `for` / `user`) |
+| IPv6 | acceptée dans les journaux ; l'inventaire, lui, reste IPv4 (CDC F1) |
 
 ## 6. Contenu du jeu de démonstration (`data/ssh.log`)
 
@@ -143,8 +186,15 @@ elle est comptée et listée comme anomalie, jamais supprimée silencieusement. 
 | dans la série `203.0.113.77`, toute fenêtre de 10 min contient 4 échecs | `203.0.113.77` | seuil − 1 : pas d'alerte (T17) |
 | 5 échecs puis succès 4 min 10 s après le 1er | `198.51.100.23` / `deploy` | R2 déclenchée (et R1) |
 | 5 échecs sur 12 min puis succès ; 3 échecs seulement dans les 10 min | `198.51.100.42` / `alice` | R2 **non** déclenchée |
-| Ligne CRON, texte libre, ligne tronquée, date impossible | — | 4 lignes non reconnues |
+| Ligne CRON, texte libre, ligne tronquée, date impossible, `message repeated` | — | **5** lignes non reconnues |
 | Ligne vide | — | ignorée |
+| `Invalid user guest` puis `Failed password for invalid user guest` | `198.51.100.7` | 1 ligne ignorée (M5) + 1 échec (M3) |
+| `User backup … not allowed` | `198.51.100.7` / `backup` | 1 échec (M4) ; 2 échecs au total : pas de R1 |
+| `Failed publickey` depuis une adresse IPv6 | `2001:db8::25` / `bob` | 1 échec (M2) |
+| `Accepted keyboard-interactive/pam`, jour `Dec  1` sur un chiffre | `192.0.2.40` / `alice` | 1 succès (M1), 2026-12-01 00:00:05 UTC |
+
+Top 3 attendu des IP en échec : `203.0.113.45` (6), puis, à égalité à 5 échecs, les deux plus petites
+adresses dans l'ordre **numérique** : `198.51.100.23`, `198.51.100.42`.
 
 ## 7. Fichiers produits (dans `reports.output_directory`)
 

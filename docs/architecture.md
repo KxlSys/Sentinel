@@ -1,6 +1,6 @@
 # Architecture — ASSR Sentinel
 
-> État : P0-FINAL. Ce document décrit l'architecture **cible** ;
+> État : P0-GATE. Ce document décrit l'architecture **cible** ;
 > la colonne « État » indique ce qui existe réellement. Décisions : [`decisions.md`](decisions.md).
 
 ## 1. Principes

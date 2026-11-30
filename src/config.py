@@ -36,6 +36,10 @@ MIN_THRESHOLD, MAX_THRESHOLD = 1, 10_000
 MIN_WINDOW_MINUTES, MAX_WINDOW_MINUTES = 1, 1_440  # 1 minute à 24 heures
 MIN_TIMEOUT_SECONDS, MAX_TIMEOUT_SECONDS = 0.1, 300.0
 MIN_YEAR, MAX_YEAR = 1970, 2100
+MAX_UTC_OFFSET_MINUTES = 14 * 60  # au plus ±14:00 (décalages réels : de -12:00 à +14:00)
+MAX_DISPLAYED_ANOMALIES = 10_000
+#: Nombre d'anomalies détaillées en console si ``display.max_anomalies`` est absent (INT-20).
+DEFAULT_MAX_ANOMALIES = 20
 
 _OFFSET_PATTERN = re.compile(r"^([+-])(\d{2}):(\d{2})$")
 
@@ -58,6 +62,7 @@ class AppConfig:
     incidents_path: Path
     alerts_path: Path
     reports_dir: Path
+    max_console_anomalies: int = DEFAULT_MAX_ANOMALIES  # présentation seulement (INT-20)
 
 
 # --------------------------------------------------------------------------
@@ -77,7 +82,9 @@ def load_config(path: str | Path) -> AppConfig:
     if not config_path.is_file():
         raise ConfigError(f"fichier de configuration introuvable : {config_path}")
     try:
-        text = config_path.read_text(encoding="utf-8")
+        # "utf-8-sig" accepte aussi un fichier enregistré avec une marque BOM
+        # (Bloc-notes Windows, PowerShell 5) : anomalie ANO-P0-002.
+        text = config_path.read_text(encoding="utf-8-sig")
     except (OSError, UnicodeDecodeError) as exc:
         raise ConfigError(f"lecture impossible de {config_path} : {exc}") from exc
     try:
@@ -122,6 +129,11 @@ def parse_config(data: Any, base_dir: Path, config_path: Path | None = None) -> 
     if default_year is not None:
         default_year = _require_int(default_year, "logs.default_year", MIN_YEAR, MAX_YEAR)
 
+    # Section facultative : absente -> valeurs par défaut.
+    display = _require_dict(root.get("display", {}), "display")
+    max_anomalies = display.get("max_anomalies", DEFAULT_MAX_ANOMALIES)
+    max_anomalies = _require_int(max_anomalies, "display.max_anomalies", 0, MAX_DISPLAYED_ANOMALIES)
+
     return AppConfig(
         config_path=config_path if config_path is not None else base_dir / "config.json",
         base_dir=base_dir,
@@ -151,6 +163,7 @@ def parse_config(data: Any, base_dir: Path, config_path: Path | None = None) -> 
         reports_dir=_resolve_path(
             _get(reports, "output_directory", "reports"), "reports.output_directory", base_dir
         ),
+        max_console_anomalies=max_anomalies,
     )
 
 
@@ -165,7 +178,7 @@ def parse_timezone(value: str, key: str = "fuseau") -> tzinfo:
     match = _OFFSET_PATTERN.match(value)
     if match:
         sign, hours, minutes = match.group(1), int(match.group(2)), int(match.group(3))
-        if hours <= 14 and minutes < 60:
+        if minutes < 60 and hours * 60 + minutes <= MAX_UTC_OFFSET_MINUTES:
             delta = timedelta(hours=hours, minutes=minutes)
             return timezone(-delta if sign == "-" else delta)
     raise ConfigError(
@@ -222,6 +235,10 @@ def _require_number(value: Any, key: str, minimum: float, maximum: float) -> flo
 
 def _resolve_path(value: Any, key: str, base_dir: Path) -> Path:
     raw = _require_str(value, key)
+    # Un caractère de contrôle (ex. NUL) ferait échouer plus tard l'ouverture du
+    # fichier avec une erreur non maîtrisée : on le refuse ici (ANO-P0-003).
+    if any(ord(char) < 32 for char in raw):
+        raise ConfigError(f"{key} : le chemin contient un caractère de contrôle interdit")
     candidate = Path(raw).expanduser()
     if not candidate.is_absolute():
         candidate = base_dir / candidate

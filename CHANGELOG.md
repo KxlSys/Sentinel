@@ -6,7 +6,30 @@ version effectivement qualifiée pour la livraison du 7 décembre 2026.
 
 ## [Non publié] — 1.0.0.dev0
 
-### Ajouté — P0-FINAL (consolidation), 2026-11-30
+### P0-GATE (qualification finale des fondations), 2026-11-30
+
+#### Ajouté
+- INT-20 : `display.max_anomalies` (facultatif, 20 par défaut) et `affichage.format_anomalies()`
+  (total, affichées, non affichées toujours indiqués).
+- `LogParseResult.ignored_lines` (lignes `Invalid user …` reconnues mais non comptées comme échecs).
+- Zones par lot dans `main.py` et fiches de mission `docs/missions/` (développement parallèle, INT-22).
+- Spécification des journaux SSH (INT-21) et lignes de démonstration associées dans `data/ssh.log`.
+- 18 tests (86 au total), dont 4 de non-régression.
+
+#### Modifié
+- Rapprochement des alertes R2 : clé (IP, compte, succès), ancrée sur le succès (INT-15 révisée).
+- INT-12 (codes de sortie) et INT-20 / INT-21 rendues définitives.
+- Tests de l'interface indépendants de l'état « non implémenté » (ANO-P0-006).
+
+#### Corrigé
+- ANO-P0-002 : configuration enregistrée avec BOM UTF-8 refusée.
+- ANO-P0-003 : chemin contenant un caractère de contrôle accepté.
+- ANO-P0-004 : décalage horaire supérieur à ±14:00 accepté.
+- ANO-P0-005 : trace Python brute sur exception imprévue en mode commande.
+
+### P0-FINAL (consolidation), 2026-11-30
+
+#### Ajouté
 
 - Mode **commandes** en complément du menu : `inventory [--environment]`, `supervision`, `analyze`,
   `incidents`, `report` ; option `--no-color` ; code de sortie 3 pour une fonctionnalité non implémentée.

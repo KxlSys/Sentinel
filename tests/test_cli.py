@@ -17,10 +17,12 @@ import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 from tests._helpers import ROOT
 import main as cli
 from src import __version__
+from src.exceptions import InventoryError
 
 
 def scripted_input(*answers: str):
@@ -33,6 +35,16 @@ def scripted_input(*answers: str):
         return queue.pop(0)
 
     return fake_input
+
+
+def unimplemented_features(test: unittest.TestCase) -> list:
+    """Fonctionnalités encore sans traitement. Ces tests restent valables quand un
+    lot implémente sa commande ; ils sont IGNORÉS (skip, jamais « réussis à vide »)
+    lorsque toutes les commandes sont implémentées."""
+    features = [f for f in cli.FEATURES if f.command not in cli.HANDLERS]
+    if not features:
+        test.skipTest("toutes les fonctionnalités sont implémentées")
+    return features
 
 
 def run_main(argv: list[str], *answers: str) -> tuple[int, str, str]:
@@ -75,10 +87,21 @@ class MenuTest(unittest.TestCase):
         self.assertIn('Choix invalide : ""', out)
 
     def test_unimplemented_features_are_explicitly_flagged(self):
-        code, out, _ = run_main([], "1", "2", "3", "4", "5", "0")
+        features = unimplemented_features(self)
+        code, out, _ = run_main([], *[f.menu_key for f in features], "0")
         self.assertEqual(code, cli.EXIT_OK)
-        self.assertEqual(out.count("[NON IMPLÉMENTÉ]"), 5)
-        self.assertEqual(out.count("Aucun traitement n'a été effectué."), 5)
+        self.assertEqual(out.count("[NON IMPLÉMENTÉ]"), len(features))
+        self.assertEqual(out.count("Aucun traitement n'a été effectué."), len(features))
+
+    def test_business_error_in_menu_is_reported_and_menu_continues(self):
+        def failing(config, options, out):
+            raise InventoryError("fichier d'inventaire introuvable : x.json")
+
+        with mock.patch.dict(cli.HANDLERS, {"inventory": failing}):
+            code, out, _ = run_main([], "1", "0")
+        self.assertEqual(code, cli.EXIT_OK)
+        self.assertIn("Erreur : fichier d'inventaire introuvable", out)
+        self.assertIn("Au revoir.", out)
 
     def test_end_of_input_exits_cleanly(self):
         code, out, _ = run_main([])  # aucune réponse : EOF immédiat
@@ -121,7 +144,7 @@ class ConfigErrorsTest(unittest.TestCase):
 
 class CommandModeTest(unittest.TestCase):
     def test_each_command_reports_not_implemented_with_exit_3(self):
-        for feature in cli.FEATURES:
+        for feature in unimplemented_features(self):
             with self.subTest(command=feature.command):
                 code, out, err = run_main([feature.command])
                 self.assertEqual(code, cli.EXIT_NOT_IMPLEMENTED)
@@ -129,9 +152,51 @@ class CommandModeTest(unittest.TestCase):
                 self.assertNotIn("ASSR SENTINEL", out)  # pas de menu en mode commande
 
     def test_inventory_accepts_environment_filter(self):
-        code, _, err = run_main(["inventory", "--environment", "production"])
-        self.assertEqual(code, cli.EXIT_NOT_IMPLEMENTED)
-        self.assertIn("inventaire", err)
+        args = cli.build_parser().parse_args(["inventory", "--environment", "production"])
+        self.assertEqual(args.command, "inventory")
+        self.assertEqual(cli._environment(args).value, "production")
+
+    def test_registered_handler_receives_options_and_its_code_is_returned(self):
+        received = {}
+
+        def handler(config, options, out):
+            received["environment"] = options.environment
+            print("traitement réel", file=out)
+            return cli.EXIT_OK
+
+        with mock.patch.dict(cli.HANDLERS, {"inventory": handler}):
+            code, out, _ = run_main(["--no-color", "inventory", "--environment", "test"])
+        self.assertEqual(code, cli.EXIT_OK)
+        self.assertEqual(received["environment"].value, "test")
+        self.assertIn("traitement réel", out)
+
+    def test_business_error_in_command_mode_gives_exit_1(self):
+        def failing(config, options, out):
+            raise InventoryError("JSON invalide dans inventory.json")
+
+        with mock.patch.dict(cli.HANDLERS, {"inventory": failing}):
+            code, _, err = run_main(["inventory"])
+        self.assertEqual(code, cli.EXIT_ERROR)
+        self.assertIn("Erreur : JSON invalide", err)
+
+    def test_unexpected_error_in_command_mode_does_not_crash(self):
+        """Non-régression ANO-P0-005 : pas de trace Python brute en mode commande."""
+        def buggy(config, options, out):
+            return 1 / 0
+
+        with mock.patch.dict(cli.HANDLERS, {"analyze": buggy}):
+            code, _, err = run_main(["analyze"])
+        self.assertEqual(code, cli.EXIT_ERROR)
+        self.assertIn("Erreur inattendue (ZeroDivisionError)", err)
+        self.assertNotIn("Traceback", err)
+
+    def test_keyboard_interrupt_in_command_mode_gives_130(self):
+        def interrupted(config, options, out):
+            raise KeyboardInterrupt
+
+        with mock.patch.dict(cli.HANDLERS, {"report": interrupted}):
+            code, _, _ = run_main(["report"])
+        self.assertEqual(code, cli.EXIT_INTERRUPTED)
 
     def test_invalid_environment_is_an_argument_error(self):
         code, _, err = run_main(["inventory", "--environment", "staging"])
@@ -162,10 +227,11 @@ class RealProcessTest(unittest.TestCase):
         self.assertEqual(proc.stdout.decode("utf-8").strip(), f"ASSR Sentinel {__version__}")
 
     def test_works_from_another_working_directory(self):
+        """La configuration par défaut est trouvée même si l'on lance depuis un autre dossier."""
         with tempfile.TemporaryDirectory() as tmp:
-            proc = run_process(["inventory"], cwd=Path(tmp))
-        self.assertEqual(proc.returncode, cli.EXIT_NOT_IMPLEMENTED, proc.stderr)
-        self.assertIn("NON IMPL", proc.stderr.decode("utf-8"))
+            proc = run_process([], stdin="0\n", cwd=Path(tmp))
+        self.assertEqual(proc.returncode, cli.EXIT_OK, proc.stderr)
+        self.assertIn("ASSR SENTINEL", proc.stdout.decode("utf-8"))
 
     def test_redirected_output_is_valid_utf8(self):
         """Non-régression ANO-P0-001 : accents corrects quand la sortie est redirigée.
@@ -173,11 +239,11 @@ class RealProcessTest(unittest.TestCase):
         Avant correction, sous Windows, « Exécuter » était écrit en cp1252
         (octet 0xE9), ce qui n'est pas de l'UTF-8 valide.
         """
-        proc = run_process([], stdin="2\n0\n")
+        proc = run_process([], stdin="9\n0\n")
         self.assertEqual(proc.returncode, 0, proc.stderr)
         text = proc.stdout.decode("utf-8")  # lève UnicodeDecodeError si l'anomalie revient
         self.assertIn("2. Exécuter la supervision simulée", text)
-        self.assertIn("[NON IMPLÉMENTÉ] Exécuter la supervision simulée", text)
+        self.assertIn("4. Consulter et gérer les incidents", text)
         self.assertNotIn("\033[", text)  # jamais de couleurs ANSI dans une sortie redirigée
 
 

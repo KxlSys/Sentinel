@@ -20,6 +20,9 @@ Branches de travail prévues :
 | C | Analyse SSH et détection | `feature/ssh-detection` |
 | D | Alertes, incidents, rapports | `feature/incidents-reports` |
 
+**Développement parallèle :** règles détaillées et fiche de chaque lot dans [`docs/missions/`](docs/missions/README.md)
+(zones de `main.py`, fichiers communs coordonnés par le responsable de l'intégration).
+
 **Ordre de démarrage.** Les branches `feature/*` ne sont créées **qu'après** la fusion de la PR de
 fondation (`chore/project-foundation` → `main`), à partir de `main` à jour. Ainsi tout le monde part des
 mêmes contrats. Chaque membre crée et pousse **lui-même** sa branche, avec son propre compte GitHub.

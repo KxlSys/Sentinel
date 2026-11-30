@@ -34,5 +34,8 @@
   },
   "reports": {
     "output_directory": "out"
+  },
+  "display": {
+    "max_anomalies": 20
   }
 }

@@ -73,6 +73,14 @@ class LoadConfigFileTest(unittest.TestCase):
         self.assertEqual(config.inventory_path, (sub / "data" / "inventory.json").resolve())
         self.assertEqual(config.reports_dir, (sub / "out").resolve())
 
+    def test_file_with_utf8_bom_is_accepted(self):
+        """Non-régression ANO-P0-002 : fichier enregistré avec BOM (Bloc-notes, PowerShell 5)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "config.json"
+            path.write_bytes(b"\xef\xbb\xbf" + json.dumps(VALID).encode("utf-8"))
+            config = load_config(path)
+        self.assertEqual(config.r1.failure_threshold, 5)
+
     def test_changed_threshold_is_taken_into_account(self):
         """Cahier des charges §11 : changer le seuil dans le JSON sans modifier le code."""
         config = parse_config(_with(["detection", "r1", "failure_threshold"], 3), base_dir=ROOT)
@@ -127,12 +135,51 @@ class ConfigValidationTest(unittest.TestCase):
         config = parse_config(_with(["logs", "default_year"], _DELETE), base_dir=ROOT)
         self.assertIsNone(config.default_year)
 
+    def test_path_with_control_character_rejected(self):
+        """Non-régression ANO-P0-003 : un caractère NUL faisait planter l'ouverture plus tard."""
+        self.assert_rejected(["inventory", "path"], "data/inv\x00.json", "inventory.path")
+
+    def test_nan_timeout_rejected(self):
+        self.assert_rejected(["supervision", "default_timeout_seconds"], float("nan"), "hors limites")
+
+
+class DisplayConfigTest(unittest.TestCase):
+    """INT-20 : nombre d'anomalies détaillées en console, configurable."""
+
+    def test_repository_value(self):
+        self.assertEqual(load_config(ROOT / "config.json").max_console_anomalies, 20)
+
+    def test_section_is_optional_with_default_20(self):
+        config = parse_config(_with(["display"], _DELETE), base_dir=ROOT)
+        self.assertEqual(config.max_console_anomalies, 20)
+
+    def test_custom_value_and_zero_accepted(self):
+        for value in (0, 5, 500):
+            with self.subTest(value=value):
+                config = parse_config(_with(["display", "max_anomalies"], value), base_dir=ROOT)
+                self.assertEqual(config.max_console_anomalies, value)
+
+    def test_invalid_values_rejected(self):
+        for value in (-1, True, "20", 2.5):
+            with self.subTest(value=value):
+                with self.assertRaises(ConfigError) as ctx:
+                    parse_config(_with(["display", "max_anomalies"], value), base_dir=ROOT)
+                self.assertIn("display.max_anomalies", str(ctx.exception))
+
 
 class TimezoneTest(unittest.TestCase):
     def test_utc_and_offsets(self):
         self.assertEqual(parse_timezone("UTC"), timezone.utc)
         self.assertEqual(parse_timezone("+01:00"), timezone(timedelta(hours=1)))
         self.assertEqual(parse_timezone("-05:30"), timezone(-timedelta(hours=5, minutes=30)))
+
+    def test_offset_limits(self):
+        """Non-régression ANO-P0-004 : les décalages réels vont de -12:00 à +14:00."""
+        self.assertEqual(parse_timezone("+14:00"), timezone(timedelta(hours=14)))
+        for value in ("+14:30", "+15:00", "+01:60"):
+            with self.subTest(value=value):
+                with self.assertRaises(ConfigError):
+                    parse_timezone(value)
 
     def test_iana_name_rejected_with_explanation(self):
         with self.assertRaises(ConfigError) as ctx:

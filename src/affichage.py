@@ -19,7 +19,7 @@ import os
 from collections.abc import Mapping, Sequence
 from typing import TextIO
 
-from .models import ServiceStatus
+from .models import Anomaly, ServiceStatus
 
 _ANSI = {
     "cyan": "\033[36m",
@@ -100,4 +100,26 @@ def format_table(headers: Sequence[str], rows: Sequence[Sequence[object]], empty
     if not cells:
         lines.append(empty_message)
     lines += [render(row) for row in cells]
+    return "\n".join(lines)
+
+
+def format_anomalies(anomalies: Sequence[Anomaly], limit: int) -> str:
+    """Récapitulatif des anomalies pour la console (décision INT-20).
+
+    La première ligne donne TOUJOURS le total, le nombre affiché et le nombre
+    non affiché. Au plus ``limit`` anomalies sont détaillées (``limit`` = 0 :
+    aucune). Cette limite ne concerne que l'affichage : la liste complète reste
+    disponible pour les exports.
+    """
+    if limit < 0:
+        raise ValueError("limit doit être positif ou nul")
+    total = len(anomalies)
+    shown = min(total, limit)
+    hidden = total - shown
+    lines = [f"Anomalies : {total} au total, {shown} affichée(s), {hidden} non affichée(s)"]
+    for anomaly in anomalies[:shown]:
+        code = f"[{anomaly.code}] " if anomaly.code else ""
+        lines.append(f"  - {code}{anomaly.source}, {anomaly.location} : {anomaly.reason}")
+    if hidden:
+        lines.append(f"  ... {hidden} anomalie(s) supplémentaire(s) : voir les rapports exportés.")
     return "\n".join(lines)

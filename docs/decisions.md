@@ -10,7 +10,7 @@ Trois sources d'exigences sont distinguées dans toute la documentation :
 
 Les documents pédagogiques originaux ne sont **pas** publiés dans le dépôt (exclus par `.gitignore`).
 
-État : **Validée** = arbitrage rendu (audit P0 du 30/11/2026, à confirmer par l'équipe) · **Ouverte** = à trancher.
+État : **Validée** = arbitrage rendu (audit P0 du 30/11/2026, à confirmer par l'équipe) · **Définitive** = arbitrage final P0-GATE · **Ouverte** = à trancher.
 
 | ID | Décision | Justification | Source liée | État |
 |---|---|---|---|---|
@@ -25,13 +25,15 @@ Les documents pédagogiques originaux ne sont **pas** publiés dans le dépôt (
 | INT-09 | Configuration : clés supplémentaires `logs.default_year`, `logs.default_timezone`, `detection.rX.severity` ; fuseaux limités à `UTC` et décalages fixes | journaux syslog sans année ; `zoneinfo` exige `tzdata` sous Windows | CDC F1, F3 | Validée |
 | INT-10 | Version **1.0.0.dev0** jusqu'à la qualification de livraison ; source unique `src/__init__.py`, `pyproject.toml` vérifié par test | ne pas annoncer 1.0.0 pour un logiciel non qualifié | — | Validée |
 | INT-11 | Interface par **commandes** en complément du menu : `inventory`, `supervision`, `analyze`, `incidents`, `report` ; `--environment` pour `inventory` | permettre un code de sortie non nul (CDC §6) et l'automatisation | CDC §5, §6 | Validée |
-| INT-12 | Codes de sortie : 0 succès, 1 erreur bloquante, 2 arguments invalides, **3 fonctionnalité non implémentée**, 130 Ctrl+C | le code 3 évite qu'une commande non implémentée passe pour une réussite ou pour une panne | CDC §6 | Validée (code 3 ajouté par Claude, à confirmer) |
+| INT-12 | Codes de sortie : 0 succès, 1 erreur métier bloquante (ou fichier), 2 arguments invalides, **3 fonctionnalité non implémentée**, 130 interruption. À la livraison, toutes les commandes obligatoires doivent être opérationnelles (plus aucun code 3) | le code 3 évite qu'une commande non implémentée passe pour une réussite ou pour une panne | CDC §6 | **Définitive** (P0-GATE) |
 | INT-13 | Rapports exemples versionnés dans `docs/exemples/` ; `out/` reste ignoré par Git | `out/` contient des données locales | CDC §10 | Validée |
 | INT-14 | Identifiant d'événement = empreinte de la ligne normalisée + rang d'occurrence dans son fichier (voir `contracts.md` §8.4) | réanalyse et fichiers renommés sans doublon, occurrences légitimes conservées | CDC F3 | Validée (limites documentées) |
-| INT-15 | Alerte considérée comme déjà connue si même `alert_id` **ou** même règle + même IP (+ compte pour R2) partageant au moins un événement avec une alerte existante | robustesse à l'ajout d'événements antérieurs et au changement de seuil | CDC F3 | Validée |
+| INT-15 | Rapprochement des alertes par **clé d'identité propre à la règle** : R1 = (IP) ancrée sur le premier échec, rapprochée aussi par événement commun ; R2 = (IP, **compte**, **succès**) ancrée sur le succès, sans rapprochement par recouvrement. Deux alertes R2 de comptes différents ne sont jamais fusionnées (`contracts.md` §8.5) | robustesse à l'ajout d'événements antérieurs et au changement de seuil, sans absorber des alertes distinctes | CDC F3 | **Définitive** (révisée en P0-GATE) |
 | INT-16 | Les alertes et incidents déjà enregistrés ne sont jamais supprimés lors d'un changement de seuil | conservation de l'historique | CDC F5 | Validée |
 | INT-17 | Persistance : écriture atomique, une seule instance écrivante supportée | simplicité du socle ; limite documentée | CDC F5 | Validée |
 | INT-18 | Couche de présentation `src/affichage.py` (texte, tableaux, couleurs ANSI facultatives, désactivées si sortie redirigée ou `NO_COLOR`) | direction visuelle sans dépendance externe | — | Validée |
 | INT-19 | Sortie console forcée en UTF-8 (`configure_output_encoding`) | correction de l'anomalie ANO-P0-001 | S3 §5 | Validée |
-| INT-20 | Nombre maximal de lignes d'anomalies affichées en console (le détail complet allant dans les rapports) | lisibilité | CDC F1 | **Ouverte** (Phase 1) |
-| INT-21 | Messages SSH supplémentaires (`Invalid user …`, `Connection closed by authenticating user …`) | non exigés par le CDC | CDC F3 | **Ouverte** (Phase 2) |
+| INT-20 | Console : au plus **20** anomalies détaillées par défaut, configurable (`display.max_anomalies`, 0 à 10 000, section facultative) ; toujours afficher total, affichées et non affichées (`affichage.format_anomalies`). Présentation seulement : toutes les anomalies restent exportables | lisibilité sans perte d'information | CDC F1 | **Définitive** (P0-GATE, implémentée) |
+| INT-21 | Journaux SSH : horodatages syslog (y compris jour sur un chiffre) et ISO 8601 ; messages M1 `Accepted`, M2 `Failed`, M3 `Failed … invalid user`, M4 `User … not allowed` (refus), M5 `Invalid user` reconnu mais non compté comme échec (évite le double comptage) ; IPv4 et IPv6 ; limites documentées (`formats-donnees.md` §5) | couverture des journaux OpenSSH classiques sans fausser R1 | CDC F3 | **Définitive** (P0-GATE ; moteur non implémenté) |
+| INT-22 | Intégration parallèle : une **zone par lot** dans `main.py` (traitement + enregistrement `HANDLERS` + imports du lot) ; `models.py`, `config.py`, `affichage.py`, `exceptions.py` et le reste de `main.py` modifiés seulement via le responsable de l'intégration (Membre A) ; chaque lot a ses propres fichiers de tests | éviter les conflits de fusion entre 4 branches | CDC §8 | **Définitive** (P0-GATE) |
+| INT-23 | Tous les fichiers d'entrée sont lus en `utf-8-sig` (BOM accepté) | fichiers modifiés avec le Bloc-notes ou PowerShell 5 (ANO-P0-002) | CDC §11 | **Définitive** (P0-GATE) |

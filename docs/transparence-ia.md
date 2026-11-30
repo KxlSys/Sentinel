@@ -78,7 +78,7 @@ Claude a produit **l'intégralité** du contenu initial du dépôt à partir d'u
 | Suite de tests complète | Claude | 68/68 réussis (Windows 11, Python 3.13.14) |
 | Reproduction d'ANO-P0-001 avec l'ancien code (copie isolée) et échec du test de non-régression sans correctif | Claude | prouvé (voir `journal-anomalies.md`) |
 | Recherche de secrets, données personnelles, chemins personnels dans tout l'historique publié | Claude | aucun trouvé |
-| CI GitHub Actions | GitHub | voir la PR (résultat consigné dans le rapport P0-FINAL) |
+| CI GitHub Actions | GitHub | 12/12 jobs réussis sur `fe10771` (push + PR) |
 | Audit indépendant du code publié | ChatGPT | à venir |
 | Relecture humaine du code | — | **toujours pas effectuée** |
 
@@ -88,7 +88,16 @@ Claude a produit **l'intégralité** du contenu initial du dépôt à partir d'u
 - Toutes les décisions marquées « Validée » doivent encore être **comprises et confirmées par l'équipe**.
 - La validation technique (tests, CI, audit IA) **ne remplace pas** la maîtrise individuelle exigée par l'enseignant (CDC §12).
 
-## 4. Phases suivantes
+## 4. P0-GATE — Qualification finale (30/11/2026)
+
+- **ChatGPT** : arbitrages définitifs INT-12, INT-20, INT-21 ; point de vigilance sur la déduplication R2.
+- **Claude** : audit ciblé du socle par sondage d'entrées limites, correction de 4 anomalies réelles
+  (ANO-P0-002 à 005) et d'un défaut de conception des tests (ANO-P0-006), révision de la clé des alertes R2,
+  spécification des journaux SSH, fiches de mission, 18 nouveaux tests. Chaque test de non-régression a été
+  exécuté contre une copie où la correction était retirée (échec constaté), puis contre la branche (succès).
+- **Vérifications humaines :** toujours **aucune** à ce jour.
+
+## 5. Phases suivantes
 
 Pour chaque phase, ajouter : outil, objet de l'aide, extrait de prompt, ce qui a été conservé/modifié,
 vérifications **réellement** faites et par qui. Ne jamais déclarer une vérification humaine qui n'a pas eu lieu.

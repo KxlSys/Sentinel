@@ -84,10 +84,43 @@ class RunOptions:
 
 
 #: Traitement de chaque commande : fonction(config, options, sortie) -> code de sortie.
-#: VIDE en P0-FINAL : chaque phase ajoutera ici le traitement de sa commande,
-#: par exemple HANDLERS["inventory"] = run_inventory (Phase 1).
+#: Chaque lot enregistre son traitement DANS SA ZONE (voir plus bas et docs/missions/).
 Handler = Callable[[AppConfig, RunOptions, TextIO], int]
 HANDLERS: dict[str, Handler] = {}
+
+
+# ==========================================================================
+# Traitements des commandes — UNE ZONE PAR LOT
+# Règle d'intégration parallèle : chaque lot ne modifie QUE sa propre zone.
+# Toute autre modification de main.py passe par le responsable de l'intégration.
+# Un traitement affiche via ``out`` (print(..., file=out)), met en forme avec
+# src/affichage.py et renvoie un code de sortie (EXIT_OK, EXIT_ERROR...).
+# ==========================================================================
+
+# --- ZONE LOT A — inventory (Membre A, feature/inventory-cli) -------------
+# À implémenter : def run_inventory(config, options, out) -> int
+#                 HANDLERS["inventory"] = run_inventory
+# --- FIN ZONE LOT A --------------------------------------------------------
+
+
+# --- ZONE LOT B — supervision (Membre B, feature/supervision) -------------
+# À implémenter : def run_supervision(config, options, out) -> int
+#                 HANDLERS["supervision"] = run_supervision
+# --- FIN ZONE LOT B --------------------------------------------------------
+
+
+# --- ZONE LOT C — analyze (Membre C, feature/ssh-detection) ---------------
+# À implémenter : def run_analyze(config, options, out) -> int
+#                 HANDLERS["analyze"] = run_analyze
+# --- FIN ZONE LOT C --------------------------------------------------------
+
+
+# --- ZONE LOT D — incidents, report (Membre D, feature/incidents-reports) --
+# À implémenter : def run_incidents(config, options, out) -> int
+#                 def run_report(config, options, out) -> int
+#                 HANDLERS["incidents"] = run_incidents
+#                 HANDLERS["report"] = run_report
+# --- FIN ZONE LOT D --------------------------------------------------------
 
 
 def run_feature(feature: Feature, config: AppConfig, options: RunOptions, out: TextIO) -> int:
@@ -202,24 +235,28 @@ def main(argv: list[str] | None = None, input_func: Callable[[str], str] = input
     args = build_parser().parse_args(argv)
     color = not args.no_color and color_supported(sys.stdout)
     try:
-        config = load_config(args.config)
-    except ConfigError as exc:
-        print(f"Erreur de configuration : {exc}", file=sys.stderr)
-        return EXIT_ERROR
+        try:
+            config = load_config(args.config)
+        except ConfigError as exc:
+            print(f"Erreur de configuration : {exc}", file=sys.stderr)
+            return EXIT_ERROR
 
-    try:
         if args.command is None:
             return run_menu(config, input_func, color)
         feature = next(f for f in FEATURES if f.command == args.command)
         options = RunOptions(environment=_environment(args), color=color)
-        code = run_feature(feature, config, options, sys.stdout if feature.command in HANDLERS else sys.stderr)
-        return code
-    except SentinelError as exc:
+        out = sys.stdout if feature.command in HANDLERS else sys.stderr
+        return run_feature(feature, config, options, out)
+    except SentinelError as exc:  # erreur métier prévue (mode commande)
         print(f"Erreur : {exc}", file=sys.stderr)
         return EXIT_ERROR
     except KeyboardInterrupt:
         print("\nInterruption clavier. Au revoir.")
         return EXIT_INTERRUPTED
+    except Exception as exc:  # filet de sécurité du mode commande (ANO-P0-005)
+        print(f"Erreur inattendue ({type(exc).__name__}) : {exc}", file=sys.stderr)
+        print("Merci de signaler ce problème avec les données utilisées.", file=sys.stderr)
+        return EXIT_ERROR
 
 
 def _environment(args: argparse.Namespace) -> Environment | None:

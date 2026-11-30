@@ -218,6 +218,10 @@ class LogParseResult:
 
     events: list[SshEvent] = field(default_factory=list)
     unrecognized: list[Anomaly] = field(default_factory=list)
+    #: lignes sshd reconnues mais volontairement non comptées comme tentatives
+    #: (ex. « Invalid user … » qui précède « Failed password for invalid user … »,
+    #: voir docs/formats-donnees.md §5) : comptées ici, jamais perdues en silence.
+    ignored_lines: int = 0
     total_lines: int = 0
     duplicates_ignored: int = 0
     files_read: list[str] = field(default_factory=list)

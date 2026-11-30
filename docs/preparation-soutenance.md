@@ -55,7 +55,7 @@ implémentés. Les colonnes « État » l'indiquent honnêtement.
 |---|---|
 | Module / fonction | `src/logs.py` — `parse_line` renvoie `None`, `parse_files` crée une anomalie `UNRECOGNIZED_LINE` |
 | Explication | la ligne est comptée et listée (fichier + numéro de ligne), jamais supprimée en silence ; l'analyse continue. |
-| Démonstration | `data/ssh.log` contient 4 lignes incorrectes (CRON, texte libre, ligne tronquée, date impossible) |
+| Démonstration | `data/ssh.log` contient 5 lignes incorrectes (CRON, texte libre, ligne tronquée, date impossible, `message repeated`) et 1 ligne `Invalid user` reconnue mais non comptée comme échec |
 | Tests | T13 |
 | État | **Données prêtes, non implémenté** (Phase 2) |
 

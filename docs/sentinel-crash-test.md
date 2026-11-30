@@ -17,7 +17,7 @@ Dernière mise à jour : 30/11/2026 (P0-FINAL). Les fonctionnalités métier ne 
 |---|---|---|---|---|---|---|
 | 1 | Logs vides | Aucune alerte | À compléter | Non testé | fichier de 0 octet dans `logs.paths` ; `python main.py analyze` | T14 |
 | 2 | Fichier absent | Erreur gérée | À compléter | Non testé | `inventory.path` vers un fichier inexistant ; `python main.py inventory` → message + code 1 | T07 |
-| 3 | Ligne incorrecte | Ignorée ou signalée | À compléter | Non testé | 4 lignes malformées de `data/ssh.log` → comptées comme non reconnues | T13 |
+| 3 | Ligne incorrecte | Ignorée ou signalée | À compléter | Non testé | 5 lignes malformées de `data/ssh.log` → comptées comme non reconnues | T13 |
 | 4 | JSON invalide | Erreur gérée | À compléter | Non testé | inventaire / scénario / incidents tronqués | T08 |
 | 5 | ID inexistant | Message approprié | À compléter | Non testé | `INC-9999` dans le menu 4 | T26 |
 | 6 | Seuil exact et seuil − 1 | Alerte / aucune alerte | À compléter | Non testé | `198.51.100.99` (5 échecs, fenêtre exacte) / `203.0.113.77` (4 par fenêtre) | T16a, T17, T18a |

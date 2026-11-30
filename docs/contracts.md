@@ -12,7 +12,7 @@ Les décisions référencées `INT-xx` sont décrites dans [`decisions.md`](deci
 3. Une **erreur bloquante** lève une exception de `src/exceptions.py`. Une **donnée invalide isolée** produit une `Anomaly` (avec un `code` stable) et le traitement continue.
 4. Aucun module de `src/` n'appelle `print()` ni `input()` (vérifié par test). L'affichage est le rôle de `main.py`, la mise en forme celui de `affichage.py`.
 
-> **État réel (P0-FINAL)** : seuls `config.py`, `models.py`, `exceptions.py` et `affichage.py` sont implémentés.
+> **État réel (P0-GATE)** : seuls `config.py`, `models.py`, `exceptions.py` et `affichage.py` sont implémentés.
 > Les fonctions des autres modules lèvent `NotImplementedError`. Les mécanismes décrits en §8
 > (déduplication, identifiants stables, écriture atomique…) sont des **stratégies prévues**,
 > pas des fonctionnalités opérationnelles.
@@ -29,8 +29,11 @@ Les décisions référencées `INT-xx` sont décrites dans [`decisions.md`](deci
 
 `AppConfig` (immuable) : `config_path`, `base_dir`, `inventory_path`, `supervision_mode`,
 `scenario_path`, `default_timeout_seconds`, `log_paths` (tuple), `default_timezone`,
-`default_year` (`int | None`), `r1`, `r2` (`RuleConfig`), `incidents_path`, `alerts_path`, `reports_dir`.
+`default_year` (`int | None`), `r1`, `r2` (`RuleConfig`), `incidents_path`, `alerts_path`, `reports_dir`,
+`max_console_anomalies` (`int`, défaut 20, INT-20).
 Tous les chemins sont **absolus**, résolus depuis le dossier de la configuration (INT-02).
+Le fichier est lu en `utf-8-sig` (BOM accepté) ; un chemin contenant un caractère de contrôle est refusé ;
+un fuseau doit rester dans ±14:00.
 
 ## 2. `inventory.py` — Membre A, Phase 1
 
@@ -83,7 +86,11 @@ service sans résultat → ERROR + `MISSING_SCENARIO` (INT-05) ; résultat hors 
 | `detect_r2(events, rule)` | événements, `RuleConfig` | `list[Alert]` | — |
 
 `default_year` : si la configuration ne le fournit pas (`None`), `main.py` passe l'année courante.
-Ligne non reconnue : anomalie `UNRECOGNIZED_LINE` ; ligne vide : ignorée sans anomalie.
+Formats et messages reconnus (M1 à M5) : [`formats-donnees.md`](formats-donnees.md) §5 (INT-21).
+Ligne non reconnue : anomalie `UNRECOGNIZED_LINE` ; ligne `Invalid user …` (M5) : comptée dans
+`LogParseResult.ignored_lines`, pas d'événement ; ligne vide : ignorée sans anomalie.
+`top_failing_ips` : à égalité, ordre **numérique** des adresses (`ipaddress`), IPv4 avant IPv6.
+Fichiers lus en `encoding="utf-8-sig"` (BOM accepté).
 
 ## 5. `incidents.py` — Membre D, Phase 3
 
@@ -121,6 +128,7 @@ Un identifiant inexistant ne crée **jamais** d'incident implicitement (CDC §6)
 | `banner(title, version, width=40, color=False) -> str` | bannière ASSR SENTINEL |
 | `format_status(status, color=False) -> str` | UP vert, DOWN rouge, ERROR jaune ; le texte reste lisible sans couleur |
 | `format_table(headers, rows, empty_message="(aucune donnée)") -> str` | tableau aligné ; `ValueError` si une ligne n'a pas le bon nombre de colonnes |
+| `format_anomalies(anomalies, limit) -> str` | INT-20 : première ligne `Anomalies : <total> au total, <n> affichée(s), <reste> non affichée(s)` puis au plus `limit` anomalies détaillées (`limit` = `config.max_console_anomalies`) ; présentation seulement, la liste complète reste exportable |
 
 ### 7.2 `main.py` (INT-11, INT-12)
 
@@ -140,10 +148,13 @@ python main.py --help | --version
 | 130 | interruption clavier |
 
 - Le menu et les commandes partagent le même catalogue `FEATURES` et la même fonction `run_feature`.
-- Chaque phase **enregistre** son traitement dans `HANDLERS[<commande>]` : signature
-  `handler(config: AppConfig, options: RunOptions, out: TextIO) -> int`. Tant qu'aucun traitement
-  n'est enregistré, la commande répond « NON IMPLÉMENTÉ » et renvoie 3.
+- Chaque lot **enregistre** son traitement dans `HANDLERS[<commande>]`, **dans sa zone** de `main.py`
+  (« ZONE LOT A » à « ZONE LOT D ») : signature `handler(config: AppConfig, options: RunOptions, out: TextIO) -> int`.
+  Les imports nécessaires au lot sont placés en tête de sa zone. Tant qu'aucun traitement n'est enregistré,
+  la commande répond « NON IMPLÉMENTÉ » et renvoie 3. À la livraison, **toutes** les commandes doivent être
+  opérationnelles (plus aucun code 3).
 - Dans le menu, une `SentinelError` est affichée et le menu continue ; en mode commande, elle produit le code 1.
+  Une exception inattendue est affichée sans trace Python (menu : le menu continue ; commande : code 1).
 
 ## 8. Stratégies techniques prévues (non encore implémentées)
 
@@ -187,11 +198,53 @@ Conséquence : chaque fichier est vu comme un **multiensemble** de lignes ; l'un
 **La déduplication n'est pas parfaite** : les journaux SSH ne contiennent pas d'identifiant unique. La méthode garantit qu'une **réanalyse** ne crée pas de doublon et qu'une **répétition légitime** n'est pas supprimée ; les limites ci-dessus sont assumées et seront présentées en soutenance.
 Les événements ne sont pas persistés : la déduplication d'une exécution à l'autre repose sur les identifiants d'alertes (§8.5).
 
-### 8.5 Identifiants stables des alertes (INT-15, INT-16)
-- `alert_id` = `R1-` ou `R2-` + 16 premiers caractères hexadécimaux du SHA-256 de « règle | IP | compte (R2) | `event_id` du premier événement de la fenêtre déclenchante ».
-- Mêmes événements → même `alert_id` → `merge_alerts` n'ajoute rien lors d'une seconde analyse.
-- **Ajout d'événements antérieurs** : la fenêtre déclenchante peut commencer plus tôt et produire un autre `alert_id` pour la même attaque. Règle complémentaire : une nouvelle alerte de **même règle et même IP** (et même compte pour R2) qui **partage au moins un `event_id`** avec une alerte existante est considérée comme déjà connue (non ajoutée).
-- **Changement de seuil** : le seuil n'entre pas dans `alert_id`. Une alerte déjà enregistrée n'est jamais supprimée ; les nouvelles alertes sont fusionnées avec la règle précédente. Pour démontrer l'effet d'un seuil, l'analyse affiche séparément « alertes détectées dans cette analyse » et « nouvelles alertes enregistrées ».
+### 8.5 Identifiants stables et rapprochement des alertes (INT-15, INT-16, révisé en P0-GATE)
+
+Une alerte a une **clé d'identité** propre à sa règle. Deux alertes ne sont jamais rapprochées si
+leurs règles diffèrent.
+
+| Règle | Clé d'identité | Ancre | `alert_id` |
+|---|---|---|---|
+| R1 | (règle, **IP**) | `event_id` du **premier échec** de la rafale | `R1-` + 16 hex du SHA-256 de `R1|ip|ancre` |
+| R2 | (règle, **IP**, **compte**) | `event_id` du **succès** déclencheur | `R2-` + 16 hex du SHA-256 de `R2|ip|compte|ancre` |
+
+**Rapprochement dans `merge_alerts`** — une nouvelle alerte est « déjà connue » si :
+- R1 : une alerte R1 existante a la **même IP** et **partage au moins un `event_id`** (même rafale vue
+  différemment) ; ou le même `alert_id` ;
+- R2 : une alerte R2 existante a la **même IP, le même compte et le même succès** (même ancre, donc même
+  `alert_id`). Il n'y a **pas** de rapprochement par recouvrement des échecs pour R2.
+
+Pourquoi R2 est ancré sur le succès (correction P0-GATE). La version P0-FINAL ancrait R2 sur le premier
+échec et rapprochait les alertes par événements communs. Deux défauts :
+1. ajouter des échecs **antérieurs** changeait l'ancre, donc l'identifiant, pour le même succès ;
+2. deux succès **distincts** (09:04 et 09:06) précédés des mêmes échecs partageaient des événements et la
+   seconde alerte aurait été absorbée à tort.
+Le succès est l'événement qui caractérise R2 et il ne change pas : l'ancrer dessus règle les deux cas.
+Le compte fait partie de la clé : **deux alertes R2 de comptes différents ne sont jamais fusionnées**, même
+si l'IP est la même.
+
+Cas à couvrir par les tests de non-régression (T22 à T22h) :
+
+| Cas | Résultat attendu |
+|---|---|
+| R2, même IP, **comptes différents** | 2 alertes distinctes |
+| R2, même compte, **IP différentes** | 2 alertes distinctes |
+| R1, même IP, comptes différents dans la rafale | 1 alerte (R1 ne dépend que de l'IP) |
+| R2, deux succès distincts après les mêmes échecs | 2 alertes |
+| Réanalyse du même fichier | 0 nouvelle alerte |
+| Fichiers partiellement redondants (rotation) | événements communs dédupliqués (§8.4), pas d'alerte en double |
+| Lignes identiques légitimes | comptées 2 fois : peuvent faire atteindre le seuil |
+| Ajout d'événements antérieurs | R2 : même `alert_id` ; R1 : rapprochée par recouvrement, pas de doublon |
+| Modification du seuil | alertes existantes conservées ; une rafale déjà alertée n'est pas recréée ; une rafale nouvellement détectée sans événement commun **est** ajoutée |
+
+**Limites de la déduplication des alertes :**
+- R1 : si l'ajout d'événements ou un nouveau seuil fait qu'une rafale recouvre **deux** alertes existantes,
+  elle est considérée comme connue (aucune alerte ajoutée) ; à l'inverse, deux rafales séparées par plus de
+  M minutes restent deux alertes.
+- Les alertes ne sont jamais supprimées ni modifiées a posteriori (INT-16) : après un changement de seuil,
+  l'historique contient des alertes produites avec l'ancien et le nouveau seuil. Pour démontrer l'effet d'un
+  seuil, l'analyse affiche séparément « alertes détectées dans cette analyse » et « nouvelles alertes enregistrées ».
+- La qualité du rapprochement dépend de celle des `event_id` (§8.4, limites comprises).
 
 ### 8.6 Incidents
 - Au plus **un incident par `alert_id`** (`DuplicateIncidentError`).

@@ -4,7 +4,7 @@ Sources : **CDC** = cahier des charges ASSR Sentinel v1.0 · **S3** = support p�
 **INT** = décision interne ([`decisions.md`](decisions.md)).
 États : **À faire** · **Préparé** (contrat, données ou structure prêts, sans code métier) · **En cours** · **Fait** (implémenté ET testé).
 
-Dernière mise à jour : 30/11/2026 (P0-FINAL).
+Dernière mise à jour : 30/11/2026 (P0-GATE).
 
 ## 1. Contraintes générales
 
@@ -30,6 +30,7 @@ Dernière mise à jour : 30/11/2026 (P0-FINAL).
 | F1.7 Ports hors 1-65535 | CDC F1, INT-08 | `inventory.py` | service rejeté ; machine rejetée si plus aucun service | T05, T05b, T05c | Préparé |
 | F1.8 Champs manquants | CDC F1, INT-07 | `inventory.py` | machine rejetée | T06 | Préparé |
 | F1.9 Invalides ignorés sans interruption + récapitulatif | CDC F1 | `inventory.py`, `main.py` | anomalies avec provenance et code | T03-T06 | Préparé |
+| F1.11 Récapitulatif console limité (20 par défaut, configurable), comptes toujours affichés | INT-20 | `config.py`, `affichage.py` | `display.max_anomalies` ; total / affichées / non affichées | `DisplayConfigTest`, `AnomalySummaryTest` | **Fait** (présentation) |
 | F1.10 Lister / filtrer par environnement | CDC F1, INT-11 | `inventory.py`, `main.py` | `inventory --environment` | T01 ; `test_inventory_accepts_environment_filter` (argument seulement) | Préparé |
 | §6 Inventaire vide | CDC §6 | `inventory.py`, `models.py` | bilan à zéro, pas de division par zéro | T02 ; `test_availability_rate_without_services…` | Préparé (calcul sûr fait) |
 | §6 Fichier introuvable / JSON invalide → code non nul | CDC §6, INT-11/12 | `config.py`, `inventory.py`, `main.py` | message + code 1 | T07, T08 ; `test_cli.ConfigErrorsTest` | Fait pour la configuration ; Préparé pour l'inventaire |
@@ -51,12 +52,12 @@ Dernière mise à jour : 30/11/2026 (P0-FINAL).
 |---|---|---|---|---|---|
 | F3.1 Un ou plusieurs fichiers | CDC F3 | `logs.py` | `logs.paths` liste | T12 | Préparé |
 | F3.2 Date, compte, IP, type | CDC F3 | `logs.py` | `SshEvent` | T12 | Préparé |
-| F3.3 Plusieurs formats | CDC F3 | `logs.py` | syslog + ISO 8601 | T12 | Préparé (données) |
+| F3.3 Plusieurs formats | CDC F3, INT-21 | `logs.py` | syslog (jour sur un chiffre compris), ISO 8601 ; messages M1 à M5 ; IPv4/IPv6 | T12 | Préparé (spécification et données) |
 | F3.4 Lignes non reconnues comptabilisées | CDC F3 | `logs.py` | `UNRECOGNIZED_LINE` | T13 | Préparé (données) |
 | F3.5 Échecs par IP / compte, top 3 | CDC F3 | `logs.py` | | T12 | Préparé |
 | F3.6 R1 configurable, fenêtre inclusive | CDC F3, INT-01 | `logs.py` | seuil exact, seuil − 1, fenêtre exacte, dépassement | T16, T16a, T17, T18a, T18b, T21 | Préparé (config faite) |
 | F3.7 R2 configurable | CDC F3 | `logs.py` | positif + contre-exemple | T19, T20, T21 | Préparé |
-| F3.8 Pas d'alertes dupliquées, méthode documentée | CDC F3, INT-14/15 | `logs.py`, `incidents.py` | `event_id` / `alert_id` stables, limites écrites | T22, T22b | Préparé (méthode documentée) |
+| F3.8 Pas d'alertes dupliquées, méthode documentée | CDC F3, INT-14/15 | `logs.py`, `incidents.py` | `event_id` / `alert_id` stables ; R2 jamais fusionnée entre comptes différents ; limites écrites | T22 à T22h | Préparé (méthode documentée) |
 | F3.9 Malformées, désordre, fichiers vides | CDC F3, §6 | `logs.py` | pas d'arrêt | T13, T14, T15 | Préparé |
 
 ## 5. F4 — Alertes et incidents
@@ -90,7 +91,9 @@ Dernière mise à jour : 30/11/2026 (P0-FINAL).
 | F6.2 Messages compréhensibles, pas de plantage | CDC F6 | `main.py` | saisie invalide, EOF, Ctrl+C, config absente | `test_cli` | Fait (socle) |
 | F6.3 Chemins configurables | CDC F6, INT-02 | `config.py`, `main.py` | `--config`, chemins JSON, autre répertoire courant | `test_relative_paths…`, `test_works_from_another_working_directory` | Fait |
 | F6.4 Code lisible et modulaire | CDC F6 | tous | dépendances contrôlées | `test_architecture` | Fait (socle) |
-| F6.5 Mode commandes, codes de sortie 0/1/2/3/130 | INT-11/12 | `main.py` | | `test_cli.CommandModeTest` | Fait (routage) |
+| F6.5 Mode commandes, codes de sortie 0/1/2/3/130 ; exception imprévue sans trace brute | INT-11/12 | `main.py` | | `test_cli.CommandModeTest` | Fait (routage) |
+| F6.7 Fichiers de configuration avec BOM acceptés ; chemins et fuseaux invalides refusés | INT-23, CDC §11 | `config.py` | | ANO-P0-002 à 004 | **Fait** |
+| F6.8 Intégration parallèle sans conflit (zones par lot, fichiers communs coordonnés) | INT-22, CDC §8 | `main.py`, `docs/missions/` | | `test_registered_handler_receives_options…` | Préparé |
 | F6.6 Affichage lisible (bannière, tableaux, statuts, couleurs facultatives, sortie redirigée correcte) | INT-18/19 | `affichage.py`, `main.py` | | `test_affichage`, ANO-P0-001 | Fait (socle) |
 
 ## 8. Exigences méthodologiques du support S3
@@ -105,7 +108,7 @@ Dernière mise à jour : 30/11/2026 (P0-FINAL).
 | Tests `unittest` nominaux, limites, erreurs ; pas d'`assert` en production | S3 §3 | `tests/`, `plan-de-tests.md` | revue | Fait (socle) ; À faire (métier) |
 | Débogueur VS Code, lecture de traceback | S3 §4 | `docs/guide-debug-python.md`, `.vscode/` | | Préparé |
 | Sentinel Crash Test (10 cas) | S3 §5 | `docs/sentinel-crash-test.md` | exécution réelle | Préparé (0/10 testé) |
-| Une anomalie réelle corrigée et retestée | S3 §5 | `docs/journal-anomalies.md` (ANO-P0-001) | test de non-régression, échec prouvé sans correctif | Fait (à expliquer par un membre) |
+| Une anomalie réelle corrigée et retestée | S3 §5 | `docs/journal-anomalies.md` (ANO-P0-001 à 006) | tests de non-régression, échec prouvé sans correctif | Fait (à expliquer par un membre) |
 | 10 questions de préparation, bilan | S3 §6 | `docs/preparation-soutenance.md` | | Préparé |
 | Démonstration sur un jeu de données différent | S3 §6, CDC §11 | T31 | | À faire |
 
