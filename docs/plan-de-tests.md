@@ -21,6 +21,8 @@ pages et chiffres réels, filtre, actions, CSRF, transitions, identifiants incon
 valides et invalides, fichier de réglages corrompu, pages d'erreur 400 / 403 / 404 / 405 / 500, en-têtes
 de sécurité, isolation des données web). Avec Flask : 189 réussis. Sans Flask : 174 réussis, 15 ignorés.
 
+**Version 1.2.0 (en préparation)** : 214 tests — les 15 tests web sont adaptés au nouveau fonctionnement (résultats rangés par jeu de données, analyse puis enregistrement en deux temps) et 25 sont ajoutés (détail en § 2 bis). Avec Flask : 214 réussis. Sans Flask : 174 réussis, 40 ignorés.
+
 | Fichier | Nb | Ce qui est testé |
 |---|---|---|
 | `test_inventory.py` | 20 | F1 : fichiers de démo JSON / CSV, inventaire vide, doublons, IP invalides, bornes de port, service rejeté seul, machine sans service, champ manquant, fichier absent, JSON invalide, BOM, CSV avec identifiant en double, CSV vide (en-tête seul), filtre |
