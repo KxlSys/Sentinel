@@ -1,38 +1,66 @@
 {% extends "base.html" %}
-{% from "_macros.html" import stat, badge, bar_chart, donut_chart, icon %}
+{% from "_macros.html" import stat, badge, bar_chart, donut_chart, column_chart, icon, obsolete_badge, when, action_button %}
 {% block title %}Tableau de bord{% endblock %}
 {% block heading %}Tableau de bord{% endblock %}
-{% block subtitle %}Vue d'ensemble calculée à partir des fichiers de données — aucune valeur saisie à la main{% endblock %}
+{% block subtitle %}Indicateurs du jeu actif, calculés par le moteur ou issus des exécutions enregistrées{% endblock %}
 {% block content %}
-<section class="grid stats">
-  {{ stat(inv.machines|length, "machines valides", "cyan", "server", inv.anomalies|length ~ " anomalie(s) d'inventaire") }}
-  {{ stat(report.overall.total, "services supervisés", "green", "activity",
-          ("disponibilité %.0f %%"|format((report.overall.availability_rate or 0) * 100)) if report.overall.total else "aucun service") }}
-  {{ stat(log.events|length, "événements SSH", "cyan", "terminal", log.unrecognized|length ~ " ligne(s) non reconnue(s)") }}
-  {{ stat(alerts|length, "alertes enregistrées", "orange", "bell", "R1 et R2") }}
-  {{ stat(incident_counts.OPEN + incident_counts.IN_PROGRESS, "incidents non résolus", "red", "shield",
-          incident_counts.RESOLVED ~ " résolu(s)") }}
+<section class="card quick" aria-label="Actions rapides">
+  <h2>{{ icon("play") }}Actions rapides</h2>
+  <div class="quick-actions">
+    <a class="btn" href="{{ url_for('sources') }}" title="Importer un inventaire, un scénario ou un journal SSH">{{ icon("upload") }}<span>Importer</span></a>
+    {{ action_button("lancer_supervision", "Lancer la supervision", "activity") }}
+    {{ action_button("analyser_et_enregistrer", "Analyser les journaux SSH", "terminal") }}
+    {{ action_button("generer_rapports", "Générer les rapports", "file") }}
+    {{ action_button("tout_actualiser", "Actualiser les résultats", "refresh", primary=true,
+                     confirm="Relancer la supervision et l'analyse SSH, puis enregistrer les nouvelles alertes du jeu actif ?") }}
+  </div>
 </section>
 
-<section class="grid two">
+<div data-zone="kpis">
+<section class="grid kpis" aria-label="Indicateurs">
+  {{ stat(ind.machines, "machines valides", "cyan", "server", ind.anomalies_inventaire ~ " anomalie(s) d'inventaire") }}
+  {{ stat(sup.total if sup else "—", "services supervisés", "green", "activity",
+          (sup.up ~ " UP · " ~ sup.down ~ " DOWN · " ~ sup.error ~ " ERROR") if sup else "supervision non lancée") }}
+  {{ stat(("%.0f %%"|format(sup.disponibilite * 100)) if sup and sup.disponibilite is not none else "—", "disponibilité", "green", "check",
+          "dernière supervision" if sup else "supervision non lancée") }}
+  {{ stat(ana.evenements if ana else "—", "événements SSH", "cyan", "terminal",
+          (ana.lignes ~ " ligne(s) lue(s)") if ana else "analyse non lancée") }}
+  {{ stat(ind.alertes|length, "alertes enregistrées", "orange", "bell", "R1 et R2, sans doublon") }}
+  {{ stat(ind.non_resolus, "incidents non résolus", "red", "shield", ind.incident_counts.RESOLVED ~ " résolu(s)") }}
+</section>
+<section class="card runs" aria-label="Dernières exécutions">
+  <dl class="runs-list">
+    <div><dt>Jeu actif</dt><dd>{{ jeu_entete().libelle }}</dd></div>
+    <div><dt>Dernière supervision</dt><dd>{{ when(sup) }} {{ obsolete_badge(sup) }}</dd></div>
+    <div><dt>Dernière analyse SSH</dt><dd>{{ when(ana) }} {{ obsolete_badge(ana) }}</dd></div>
+  </dl>
+</section>
+</div>
+
+<div data-zone="charts" class="grid three">
   <article class="card">
     <h2>{{ icon("activity") }}Disponibilité des services</h2>
-    {{ donut_chart(donut, "services") }}
+    {% if donut %}{{ donut_chart(donut, "services") }}
+    {% else %}<p class="empty">Aucune supervision pour ce jeu : cliquez sur « Lancer la supervision ».</p>{% endif %}
   </article>
   <article class="card">
-    <h2>{{ icon("terminal") }}Top 3 des IP en échec</h2>
-    {{ bar_chart(top, "Aucun échec SSH") }}
-    <p class="muted small">Calculé sur {{ log.total_lines }} lignes de journaux.</p>
+    <h2>{{ icon("terminal") }}IP en échec (dernière analyse)</h2>
+    {{ bar_chart(top, "Aucune analyse ou aucun échec SSH.") }}
   </article>
-</section>
+  <article class="card">
+    <h2>{{ icon("shield") }}Incidents par statut</h2>
+    {% if ind.incidents %}{{ bar_chart(incidents_bars) }}{% else %}<p class="empty">Aucun incident pour ce jeu.</p>{% endif %}
+  </article>
+</div>
 
-<section class="grid two">
+<div data-zone="details" class="grid three">
   <article class="card">
     <h2>{{ icon("alert") }}Services indisponibles</h2>
-    {% if down %}
-    <div class="table-wrap"><table>
-      <thead><tr><th>Machine</th><th>Service</th><th>Port</th><th>Statut</th></tr></thead>
-      <tbody>{% for r in down %}<tr><td>{{ r.machine_id }}</td><td>{{ r.service_name }}</td><td>{{ r.port }}</td><td>{{ badge(r.status.value, r.status.value) }}</td></tr>{% endfor %}</tbody>
+    {% if not sup %}<p class="empty">Supervision non lancée.</p>
+    {% elif down %}
+    <div class="table-wrap"><table class="compact">
+      <thead><tr><th>Machine</th><th>Service</th><th>Statut</th></tr></thead>
+      <tbody>{% for r in down %}<tr><td class="mono">{{ r.machine }}</td><td>{{ r.service or r.port }}</td><td>{{ badge(r.statut, r.statut) }}</td></tr>{% endfor %}</tbody>
     </table></div>
     {% else %}<p class="empty">Tous les services sont UP.</p>{% endif %}
   </article>
@@ -48,6 +76,23 @@
     </ul>
     {% else %}<p class="empty">Aucun incident ouvert. Convertissez une alerte depuis la page Alertes.</p>{% endif %}
   </article>
-</section>
-<p class="muted small">{{ anomaly_total }} anomalie(s) au total (inventaire, scénario, journaux) — détail dans les pages correspondantes.</p>
+  <article class="card">
+    <h2>{{ icon("clock") }}Dernières opérations</h2>
+    {% if operations %}
+    <ul class="ops">
+      {% for o in operations %}
+      <li class="{{ 'ok' if o.succes else 'ko' }}"><span class="dot dot-{{ 'up' if o.succes else 'down' }}"></span>
+        <span><strong>{{ o.action }}</strong> <span class="muted mono small">{{ o.date.strftime('%d/%m %H:%M:%S') }}</span><br>
+        <span class="muted small">{{ o.resultat }}</span></span></li>
+      {% endfor %}
+    </ul>
+    <p><a class="link small" href="{{ url_for('historique') }}">Tout l'historique →</a></p>
+    {% else %}<p class="empty">Aucune opération enregistrée.</p>{% endif %}
+  </article>
+</div>
+
+<article class="card" data-zone="evolution">
+  <h2>{{ icon("bell") }}Alertes détectées par analyse</h2>
+  {{ column_chart(colonnes_alertes, "Alertes détectées par analyse", "Aucune analyse enregistrée pour ce jeu.") }}
+</article>
 {% endblock %}

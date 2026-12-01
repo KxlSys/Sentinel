@@ -21,6 +21,8 @@ pages et chiffres réels, filtre, actions, CSRF, transitions, identifiants incon
 valides et invalides, fichier de réglages corrompu, pages d'erreur 400 / 403 / 404 / 405 / 500, en-têtes
 de sécurité, isolation des données web). Avec Flask : 189 réussis. Sans Flask : 174 réussis, 15 ignorés.
 
+**Version 1.2.0** : 214 tests — les 15 tests web sont adaptés au nouveau fonctionnement (résultats rangés par jeu de données, analyse puis enregistrement en deux temps) et 25 sont ajoutés (détail en § 2 bis). Avec Flask : 214 réussis. Sans Flask : 174 réussis, 40 ignorés.
+
 | Fichier | Nb | Ce qui est testé |
 |---|---|---|
 | `test_inventory.py` | 20 | F1 : fichiers de démo JSON / CSV, inventaire vide, doublons, IP invalides, bornes de port, service rejeté seul, machine sans service, champ manquant, fichier absent, JSON invalide, BOM, CSV avec identifiant en double, CSV vide (en-tête seul), filtre |
@@ -61,6 +63,18 @@ de sécurité, isolation des données web). Avec Flask : 189 réussis. Sans Flas
 | T29-T30 | Rapports CSV, JSON, TXT | fichiers cohérents | `test_t29_…`, `test_t30_…`, `test_report_creates_three_files` | ✅ |
 | T31 | **Données inédites** (`donnees_inedites/`, R2 = 3, fuseau +01:00, CSV) | fonctionne sans modifier le code | `UnseenDataTest.test_expected_results` | ✅ |
 
+## 2 bis. Interface web v1.2 (`tests/test_web.py`, 40 tests)
+
+| Domaine | Cas vérifiés | Classe |
+|---|---|---|
+| Pages et filtres | 10 pages avec chiffres du moteur, états vides, filtres et valeurs refusées (400), en-têtes de sécurité, affichage mobile déclaré | `PagesTest` |
+| Supervision / analyse | CSRF obligatoire, supervision horodatée + KPI, résultat déterministe, analyse puis enregistrement sans doublon, analyse absente ou obsolète refusée, supervision obsolète, action « tout actualiser » | `SupervisionAnalyseTest` |
+| Alertes / incidents | conversion unique, transitions, identifiants inconnus (404), rapports et téléchargement restreint, 4 créations **concurrentes** → INC-0001 à INC-0004 | `AlertesIncidentsTest` |
+| Imports | CSV / JSON / log valides avec aperçu, fichier invalide rejeté sans remplacer l'actif, extension / binaire / non UTF-8 / type inconnu / > 1 Mio refusés, limite 413, CSRF, traversée de chemin et balises dans le nom neutralisées, `data/` inchangé | `ImportTest` |
+| Jeux de données | changement → indicateurs différents, isolation des alertes, jeu importé incomplet refusé, traitement complet du jeu importé, persistance après redémarrage, reprise v1.1 | `JeuxTest` |
+| Historique | succès / échec réels, 50 dernières, écritures concurrentes | `HistoriqueTest` |
+| Erreurs et réglages | pages d'erreur 400 / 403 / 404 / 405 / 500, réglages valides / invalides / propres à chaque jeu / fichier corrompu | `ErrorPagesTest`, `SettingsTest` |
+
 ## 3. Recette manuelle
 
 Fiche officielle S3 : [`sentinel-crash-test.md`](sentinel-crash-test.md) — 10 cas exécutés, 10 OK.
@@ -73,5 +87,8 @@ Fiche officielle S3 : [`sentinel-crash-test.md`](sentinel-crash-test.md) — 10 
 | 30/11/2026 | `feature/core` (`640231a`) | Windows 11 / 3.13.14 et CI 12/12 | 164 OK, 2 ignorés | Claude (IA) |
 | 30/11/2026 | `feature/core` (`4ce0ed4`) | Windows 11 / 3.13.14 et CI 12/12 | 173 OK, 2 ignorés | Claude (IA) |
 | 30/11/2026 | **v1.0.0** | Windows 11 / 3.13.14 et CI | 174 OK | Claude (IA) |
+| 01/12/2026 | `feature/interactive-web` (v1.2.0.dev0) | Windows 11 / 3.13.14, avec et sans Flask | 214 OK (sans Flask : 174 OK, 40 ignorés) | Claude (IA) |
+| 01/12/2026 | **v1.2.0** (contrôles de livraison, `docs/audit-v1.2.md`) | Windows 11 / 3.13.14 et CI 6/6 | 214 OK, 32/32 contrôles | Claude (IA) |
+| 01/12/2026 | démonstration navigateur v1.2 (15 étapes) | Chrome sans interface + waitress, redémarrage réel | 15/15, aucune erreur JS ni CSP | Claude (IA) |
 
 Aucune exécution par un membre de l'équipe n'est encore consignée.

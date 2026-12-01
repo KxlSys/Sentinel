@@ -140,6 +140,17 @@ l'essai (`incidents --show 1` refusait le numéro court) a été corrigé avant 
 - Pas de vérification humaine consignée ; le déploiement sur le serveur est confié à un autre outil
   (Muse IA) après validation.
 
+## 8 bis. Interface web interactive v1.2 (01/12/2026)
+
+- **ChatGPT** (auditeur) : cahier des charges des six améliorations et validation du diagnostic.
+- **Claude** : développement (imports, jeux de données, exécutions, historique, tableau de bord, filtres,
+  JavaScript natif), 25 tests web supplémentaires, démonstration en 15 étapes dans Chrome sans interface avec
+  redémarrage réel du serveur, captures réelles, documentation. Défauts trouvés pendant la démonstration et
+  corrigés : requête favicon en 404, sélecteur de jeu non réinitialisé après actualisation ciblée, colonnes
+  de graphique démesurées avec une seule exécution, libellés « le inventaire » / « journal ssh ».
+- **Muse IA** : déploiement et recette sur le serveur de l'équipe, après validation de la publication (non réalisés au moment de la publication).
+- Pas de vérification humaine consignée.
+
 ## 9. Phases suivantes
 
 Pour chaque phase, ajouter : outil, objet de l'aide, extrait de prompt, ce qui a été conservé/modifié,

@@ -1,15 +1,25 @@
 {% extends "base.html" %}
-{% from "_macros.html" import stat, badge, donut_chart, anomalies_table, icon %}
+{% from "_macros.html" import stat, badge, donut_chart, column_chart, anomalies_table, icon, obsolete_badge, when, action_button %}
 {% block title %}Supervision{% endblock %}
 {% block heading %}Supervision simulée{% endblock %}
-{% block subtitle %}Statuts lus dans le fichier de scénarios — aucun accès réseau (F2){% endblock %}
+{% block subtitle %}Scénario {{ scenario }} — statuts lus dans le fichier, aucun accès réseau, aucune variation aléatoire (F2){% endblock %}
+{% block actions %}{{ action_button("lancer_supervision", "Lancer la supervision", "play", primary=true) }}{% endblock %}
 {% block content %}
-<section class="grid stats">
-  {{ stat(report.overall.up, "services UP", "green", "check") }}
-  {{ stat(report.overall.down, "services DOWN", "red", "alert") }}
-  {{ stat(report.overall.error, "services ERROR", "orange", "alert") }}
-  {{ stat(("%.0f %%"|format(report.overall.availability_rate * 100)) if report.overall.availability_rate is not none else "n/a",
-          "disponibilité globale", "cyan", "activity", report.overall.total ~ " service(s) contrôlé(s)") }}
+<div data-zone="supervision" class="stack">
+<section class="card runs">
+  <dl class="runs-list">
+    <div><dt>Dernière exécution</dt><dd>{{ when(sup, "jamais — cliquez sur « Lancer la supervision »") }} {{ obsolete_badge(sup) }}</dd></div>
+    <div><dt>Scénario utilisé</dt><dd class="mono">{{ scenario }}</dd></div>
+  </dl>
+</section>
+
+{% if sup %}
+<section class="grid kpis">
+  {{ stat(sup.up, "services UP", "green", "check") }}
+  {{ stat(sup.down, "services DOWN", "red", "alert") }}
+  {{ stat(sup.error, "services ERROR", "orange", "alert") }}
+  {{ stat(("%.0f %%"|format(sup.disponibilite * 100)) if sup.disponibilite is not none else "n/a",
+          "disponibilité globale", "cyan", "activity", sup.total ~ " service(s) contrôlé(s)") }}
 </section>
 
 <section class="grid two">
@@ -19,12 +29,12 @@
   </article>
   <article class="card">
     <h2>{{ icon("server") }}Bilan par machine</h2>
-    <div class="table-wrap"><table>
+    <div class="table-wrap"><table class="compact">
       <thead><tr><th>Machine</th><th>UP</th><th>DOWN</th><th>ERROR</th><th>Disponibilité</th></tr></thead>
       <tbody>
-      {% for machine_id, counts, d in per_machine %}
-        <tr><td class="mono">{{ machine_id }}</td><td>{{ counts.up }}</td><td>{{ counts.down }}</td><td>{{ counts.error }}</td>
-            <td>{{ ("%.0f %%"|format(counts.availability_rate * 100)) if counts.availability_rate is not none else "n/a" }}</td></tr>
+      {% for m, c in sup.par_machine|dictsort %}
+        <tr><td class="mono"><a class="link" href="{{ url_for('supervision', machine=m) }}">{{ m }}</a></td><td>{{ c.up }}</td><td>{{ c.down }}</td><td>{{ c.error }}</td>
+            <td>{{ ("%.0f %%"|format(c.disponibilite * 100)) if c.disponibilite is not none else "n/a" }}</td></tr>
       {% endfor %}
       </tbody>
     </table></div>
@@ -32,21 +42,49 @@
 </section>
 
 <article class="card">
-  <h2>{{ icon("activity") }}Services contrôlés</h2>
+  <div class="card-head">
+    <h2>{{ icon("activity") }}Services contrôlés ({{ resultats|length }} / {{ sup.total }})</h2>
+    <form class="filters" method="get" action="{{ url_for('supervision') }}">
+      <label class="sr-only" for="f-statut">Statut</label>
+      <select id="f-statut" name="statut">
+        <option value="">Tous les statuts</option>
+        {% for s in ["UP", "DOWN", "ERROR"] %}<option value="{{ s }}"{% if statut == s %} selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+      <label class="sr-only" for="f-machine">Machine</label>
+      <select id="f-machine" name="machine">
+        <option value="">Toutes les machines</option>
+        {% for m in machines %}<option value="{{ m }}"{% if machine == m %} selected{% endif %}>{{ m }}</option>{% endfor %}
+      </select>
+      <button class="btn btn-small" type="submit">{{ icon("search") }}Filtrer</button>
+      {% if statut or machine %}<a class="link small" href="{{ url_for('supervision') }}">Effacer</a>{% endif %}
+    </form>
+  </div>
+  {% if resultats %}
   <div class="table-wrap"><table>
-    <thead><tr><th>Machine</th><th>Service</th><th>Port</th><th>Statut</th><th>Date</th><th>Détail</th></tr></thead>
+    <thead><tr><th>Machine</th><th>Service</th><th>Port</th><th>Statut</th><th>Date du scénario</th><th>Détail</th></tr></thead>
     <tbody>
-    {% for r in report.results %}
-      <tr><td class="mono">{{ r.machine_id }}</td><td>{{ r.service_name }}</td><td class="mono">{{ r.port }}</td>
-          <td>{{ badge(r.status.value, r.status.value) }}</td>
-          <td class="mono">{{ r.timestamp.strftime('%Y-%m-%d %H:%M:%S') if r.timestamp else '—' }}</td><td class="muted">{{ r.detail }}</td></tr>
+    {% for r in resultats %}
+      <tr><td class="mono">{{ r.machine }}</td><td>{{ r.service or "—" }}</td><td class="mono">{{ r.port }}</td>
+          <td>{{ badge(r.statut, r.statut) }}</td>
+          <td class="mono">{{ r.date[:19]|replace('T', ' ') if r.date else '—' }}</td><td class="muted">{{ r.detail }}</td></tr>
     {% endfor %}
     </tbody>
   </table></div>
+  {% else %}<p class="empty">Aucun service pour ce filtre.</p>{% endif %}
 </article>
 
 <article class="card">
-  <h2>{{ icon("alert") }}Anomalies du scénario ({{ anomalies|length }})</h2>
-  {{ anomalies_table(anomalies) }}
+  <h2>{{ icon("alert") }}Anomalies du scénario ({{ sup.anomalies|length }})</h2>
+  {{ anomalies_table(sup.anomalies) }}
 </article>
+{% else %}
+<article class="card"><p class="empty">Aucune supervision enregistrée pour ce jeu. Le bouton « Lancer la supervision » exécute la
+  simulation avec le scénario actif et enregistre un résultat horodaté.</p></article>
+{% endif %}
+
+<article class="card">
+  <h2>{{ icon("clock") }}Évolution des exécutions (UP / DOWN / ERROR)</h2>
+  {{ column_chart(colonnes, "Évolution de la supervision") }}
+</article>
+</div>
 {% endblock %}

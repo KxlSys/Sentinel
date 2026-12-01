@@ -1,0 +1,151 @@
+
+Étape 1 — sélection du jeu de démonstration
+   [indicateurs au démarrage] jeu = Données de démonstration
+      machines valides = 3
+      services supervisés = —
+      disponibilité = —
+      événements SSH = —
+      alertes enregistrées = 0
+      incidents non résolus = 0
+      Jeu actif : Données de démonstration
+      Dernière supervision : jamais
+      Dernière analyse SSH : jamais
+   [capture] 01-tableau-de-bord-initial.png (1440×1064)
+
+Étape 2 — supervision à la demande (bouton du tableau de bord)
+   [message 1649 ms] Supervision terminée : 7 service(s) contrôlé(s) — 4 UP, 2 DOWN, 1 ERROR, disponibilité 57 %.
+   [indicateurs après supervision] jeu = Données de démonstration
+      machines valides = 3
+      services supervisés = 7
+      disponibilité = 57 %
+      événements SSH = —
+      alertes enregistrées = 0
+      incidents non résolus = 0
+      Jeu actif : Données de démonstration
+      Dernière supervision : 01/12/2026 00:21:01 UTC
+      Dernière analyse SSH : jamais
+   [capture] 02-supervision.png (1440×1687)
+   [capture] 02b-supervision-filtre-down.png (1440×900)
+
+Étape 3 — analyse SSH (page Analyse SSH)
+   [message 1797 ms] Analyse SSH : 41 ligne(s), 34 événement(s), 4 alerte(s) détectée(s) dont 4 non encore enregistrée(s).
+   [capture] 03-analyse-ssh.png (1440×3087)
+   [capture] 03b-analyse-filtre-ip.png (1440×900)
+
+Étape 4 — enregistrement des alertes
+   [message 1651 ms] Alertes enregistrées : 4 détectée(s), 4 nouvelle(s), 4 au total.
+   [message 1642 ms] Alertes enregistrées : 4 détectée(s), 0 nouvelle(s), 4 au total.
+   [capture] 04-alertes.png (1440×900)
+
+Étape 5 — création d'un incident
+   [confirmation] « Créer un incident OPEN à partir de cette alerte ? » → OK
+   page : /incidents/INC-0001
+   [capture] 05-incident-cree.png (1440×900)
+
+Étape 6 — changement de statut
+   [capture] 06-incident-statut.png (1440×900)
+   [capture] 06b-incidents.png (1440×900)
+   [indicateurs AVANT changement de jeu] jeu = Données de démonstration
+      machines valides = 3
+      services supervisés = 7
+      disponibilité = 57 %
+      événements SSH = 34
+      alertes enregistrées = 4
+      incidents non résolus = 1
+      Jeu actif : Données de démonstration
+      Dernière supervision : 01/12/2026 00:21:01 UTC
+      Dernière analyse SSH : 01/12/2026 00:21:05 UTC
+   [capture] 07-avant-changement-de-jeu.png (1440×1892)
+
+Étape 7 — sélection des données inédites (sélecteur de l'en-tête)
+   [indicateurs juste après le changement] jeu = Données inédites
+      machines valides = 4
+      services supervisés = —
+      disponibilité = —
+      événements SSH = —
+      alertes enregistrées = 0
+      incidents non résolus = 0
+      Jeu actif : Données inédites
+      Dernière supervision : jamais
+      Dernière analyse SSH : jamais
+   [capture] 08-jeu-inedit-avant-traitement.png (1440×900)
+
+Étape 8 — indicateurs du nouveau jeu (Actualiser les résultats)
+   [confirmation] « Relancer la supervision et l'analyse SSH, puis enregistrer les nouvelles alertes du jeu actif ? » → OK
+   [message 1635 ms] Résultats actualisés : 7 service(s) contrôlé(s) (3 UP, 2 DOWN, 2 ERROR) ; 21 événement(s) SSH, 2 alerte(s) détectée(s), 2 nouvelle(s).
+   [indicateurs APRÈS changement de jeu] jeu = Données inédites
+      machines valides = 4
+      services supervisés = 7
+      disponibilité = 43 %
+      événements SSH = 21
+      alertes enregistrées = 2
+      incidents non résolus = 0
+      Jeu actif : Données inédites
+      Dernière supervision : 01/12/2026 00:21:15 UTC
+      Dernière analyse SSH : 01/12/2026 00:21:15 UTC
+   sélecteur après actualisation ciblée : bouton « Activer » none, auto-envoi 1
+   [capture] 09-apres-changement-de-jeu.png (1440×2025)
+
+Étape 9 — import d'un nouveau jeu fictif (Sources de données)
+   [capture] 10-formulaire-import.png (1440×900)
+   [capture] 11-resultat-validation.png (1440×977)
+   [capture] 12-fichier-rejete.png (1440×900)
+
+Étape 10 — validation et activation
+   [confirmation] « Activer « inventaire-annexe.csv » comme inventaire du jeu importé ? » → OK
+   « inventaire-annexe.csv » activé (inventaire). Activez aussi les autres types pour compléter le jeu importé.
+   [confirmation] « Activer « scenario-annexe.json » comme scénario de supervision du jeu importé ? » → OK
+   « scenario-annexe.json » activé (scénario de supervision). Activez aussi les autres types pour compléter le jeu importé.
+   [confirmation] « Activer « auth-annexe.log » comme journal SSH du jeu importé ? » → OK
+   « auth-annexe.log » activé (journal SSH). Le jeu « Données importées » est complet : sélectionnez-le dans l'en-tête.
+   [capture] 13-sources-de-donnees.png (1440×1151)
+   [indicateurs jeu importé, avant traitement] jeu = Données importées (inventaire-annexe.csv, scenario-annexe.json, auth-annexe.log)
+      machines valides = 3
+      services supervisés = —
+      disponibilité = —
+      événements SSH = —
+      alertes enregistrées = 0
+      incidents non résolus = 0
+      Jeu actif : Données importées (inventaire-annexe.csv, scenario-annexe.json, auth-annexe.log)
+      Dernière supervision : jamais
+      Dernière analyse SSH : jamais
+
+Étape 11 — traitement du jeu importé
+   [confirmation] « Relancer la supervision et l'analyse SSH, puis enregistrer les nouvelles alertes du jeu actif ? » → OK
+   [message 1544 ms] Résultats actualisés : 5 service(s) contrôlé(s) (3 UP, 1 DOWN, 1 ERROR) ; 13 événement(s) SSH, 3 alerte(s) détectée(s), 3 nouvelle(s).
+   [indicateurs jeu importé, après traitement] jeu = Données importées (inventaire-annexe.csv, scenario-annexe.json, auth-annexe.log)
+      machines valides = 3
+      services supervisés = 5
+      disponibilité = 60 %
+      événements SSH = 13
+      alertes enregistrées = 3
+      incidents non résolus = 0
+      Jeu actif : Données importées (inventaire-annexe.csv, scenario-annexe.json, auth-annexe.log)
+      Dernière supervision : 01/12/2026 00:21:24 UTC
+      Dernière analyse SSH : 01/12/2026 00:21:24 UTC
+   [capture] 14-tableau-de-bord-import.png (1440×2089)
+
+Étape 12 — rapports
+   [message 1662 ms] 3 rapports générés : supervision.csv, alertes-incidents.json, resume.txt.
+   [capture] 15-rapports.png (1440×1017)
+
+Étape 13 — téléchargement
+   fichiers téléchargés : resume.txt
+   RÉSUMÉ ASSR SENTINEL
+   ========================================
+   
+   Services indisponibles
+     2 sur 5 services (disponibilité 60%)
+     - A02 smb :445 DOWN partage indisponible (simulé)
+     - A03 ssh :22 ERROR délai dépassé (simulé)
+   
+
+Étape 14 — historique
+   [capture] 16-historique.png (1440×2005)
+   [capture] 17-inventaire.png (1440×900)
+   [capture] 18-parametres.png (1440×900)
+   [capture] 19-mobile-tableau-de-bord.png (390×3395)
+   [capture] 20-mobile-sources.png (390×1835)
+   [capture] 21-mobile-menu.png (390×844)
+
+Erreurs navigateur (JS, CSP, console) : aucune

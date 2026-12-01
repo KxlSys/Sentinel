@@ -53,6 +53,40 @@
 </div>
 {%- endmacro %}
 
+{# Colonnes empilées : une colonne par exécution enregistrée (données issues de services.colonnes). #}
+{% macro column_chart(data, label, empty="Aucune exécution enregistrée pour ce jeu.") -%}
+{% if data.n %}
+<figure class="columns-chart">
+  <svg class="columns" viewBox="0 0 {{ data.places * 10 }} 100" preserveAspectRatio="none" role="img"
+       aria-label="{{ label }} : {{ data.n }} exécution(s), maximum {{ data.maximum }}">
+    {% for c in data.colonnes %}
+    <g><title>{{ c.date.strftime('%d/%m %H:%M:%S') }} UTC — {% for s in c.segments %}{{ s.cle }} {{ s.valeur }}{{ ", " if not loop.last }}{% endfor %}</title>
+      {% for s in c.segments if s.h %}
+      <rect class="col-{{ s.teinte }}" x="{{ c.x * 10 + 2 }}" y="{{ s.y }}" width="6" height="{{ s.h }}"/>
+      {% endfor %}
+    </g>
+    {% endfor %}
+  </svg>
+  <figcaption class="muted small">{{ data.n }} dernière(s) exécution(s) — de {{ data.colonnes[0].date.strftime('%d/%m %H:%M') }}
+    à {{ data.colonnes[-1].date.strftime('%d/%m %H:%M') }} UTC · maximum {{ data.maximum }} · survolez une colonne pour le détail</figcaption>
+</figure>
+{% else %}<p class="empty">{{ empty }}</p>{% endif %}
+{%- endmacro %}
+
+{% macro obsolete_badge(item) -%}
+{% if item and item.obsolete %}<span class="badge badge-warn" title="Les fichiers d'entrée (ou les seuils) ont changé depuis cette exécution : relancez-la">obsolète</span>{% endif %}
+{%- endmacro %}
+
+{% macro when(item, empty="jamais") -%}
+{% if item %}<span class="mono">{{ item.date.strftime('%d/%m/%Y %H:%M:%S') }} UTC</span>{% else %}<span class="muted">{{ empty }}</span>{% endif %}
+{%- endmacro %}
+
+{% macro action_button(endpoint, label, icon_name="play", primary=false, confirm="", kwargs={}) -%}
+<form method="post" action="{{ url_for(endpoint, **kwargs) }}" data-ajax{% if confirm %} data-confirm="{{ confirm }}"{% endif %}>{{ csrf() }}
+  <button class="btn{{ ' btn-primary' if primary }}" type="submit">{{ icon(icon_name) }}<span>{{ label }}</span></button>
+</form>
+{%- endmacro %}
+
 {% macro anomalies_table(items) -%}
 {% if items %}
 <div class="table-wrap"><table>

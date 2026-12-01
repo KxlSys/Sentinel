@@ -2,9 +2,9 @@
 {% from "_macros.html" import stat, badge, icon %}
 {% block title %}Incidents{% endblock %}
 {% block heading %}Incidents{% endblock %}
-{% block subtitle %}Cycle OPEN → IN_PROGRESS → RESOLVED, historique daté, sauvegarde JSON (F4, F5){% endblock %}
+{% block subtitle %}Cycle OPEN → IN_PROGRESS → RESOLVED, historique daté, sauvegarde JSON par jeu de données (F4, F5){% endblock %}
 {% block content %}
-<section class="grid stats">
+<section class="grid kpis">
   {{ stat(counts.OPEN, "ouverts", "red", "alert") }}
   {{ stat(counts.IN_PROGRESS, "en cours", "orange", "activity") }}
   {{ stat(counts.RESOLVED, "résolus", "green", "check") }}
@@ -13,12 +13,15 @@
 <article class="card">
   <div class="card-head">
     <h2>{{ icon("shield") }}Liste des incidents</h2>
-    <nav class="tabs" aria-label="Filtrer par statut">
-      <a class="tab{% if not wanted %} is-active{% endif %}" href="{{ url_for('incidents') }}">Tous</a>
-      {% for s in ["OPEN", "IN_PROGRESS", "RESOLVED"] %}
-      <a class="tab{% if wanted == s %} is-active{% endif %}" href="{{ url_for('incidents', statut=s) }}">{{ s }}</a>
-      {% endfor %}
-    </nav>
+    <form class="filters" method="get" action="{{ url_for('incidents') }}">
+      <label class="sr-only" for="f-q">Recherche</label>
+      <input id="f-q" type="search" name="q" value="{{ q }}" placeholder="Identifiant ou description" maxlength="80">
+      <label class="sr-only" for="f-statut">Statut</label>
+      <select id="f-statut" name="statut"><option value="">Tous les statuts</option>
+        {% for s in ["OPEN", "IN_PROGRESS", "RESOLVED"] %}<option value="{{ s }}"{% if wanted == s %} selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+      <button class="btn btn-small" type="submit">{{ icon("search") }}Filtrer</button>
+      {% if q or wanted %}<a class="link small" href="{{ url_for('incidents') }}">Effacer</a>{% endif %}
+    </form>
   </div>
   {% if incidents %}
   <div class="table-wrap"><table>
@@ -31,6 +34,6 @@
     {% endfor %}
     </tbody>
   </table></div>
-  {% else %}<p class="empty">Aucun incident{{ " avec ce statut" if wanted }}.</p>{% endif %}
+  {% else %}<p class="empty">Aucun incident{{ " pour ces filtres" if wanted or q }}.</p>{% endif %}
 </article>
 {% endblock %}

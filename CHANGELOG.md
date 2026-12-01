@@ -1,7 +1,52 @@
 # Journal des modifications
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
-Version actuelle : **1.1.0** (Web Edition : interface web facultative ; la CLI reste l'interface obligatoire).
+Version actuelle : **1.2.0** (Interactive Web Edition : interface web facultative et interactive ; la CLI reste l'interface obligatoire).
+
+## [1.2.0] — 2026-12-01 (Interactive Web Edition)
+
+### Ajouté
+- **Sources de données** : import sécurisé depuis le navigateur (zone de dépôt + sélecteur de fichier) d'un
+  inventaire CSV / JSON, d'un scénario JSON ou d'un journal SSH `.log` / `.txt` ; contrôle du type, de
+  l'extension, de la taille (1 Mio), de l'encodage ; enregistrement sous un nom généré dans
+  `out/web/imports/` ; validation par le moteur (erreur bloquante → rejet et suppression ; anomalies
+  partielles → listées) ; fiche détaillée avec aperçu ; activation explicite, impossible pour un fichier rejeté.
+- **Jeux de données** : sélecteur dans l'en-tête (démonstration, inédites, importées) ; jeu actif toujours
+  affiché ; résultats isolés par jeu (`out/web/jeux/<jeu>/`) ; réglages R1 / R2 propres à chaque jeu.
+- **Supervision et analyse à la demande** : exécutions horodatées et enregistrées, « dernière exécution »,
+  repérage des résultats **obsolètes** (fichier d'entrée ou seuils modifiés) ; analyse puis enregistrement
+  des alertes en deux temps (enregistrement refusé si l'analyse est obsolète).
+- **Tableau de bord** : 6 indicateurs, jeu actif, dernières exécutions, **actions rapides** (importer,
+  superviser, analyser, rapports, tout actualiser) avec actualisation ciblée des zones sans rechargement.
+- **Historique** des 50 dernières opérations (succès / échec, résultat réel) ; graphiques d'évolution SVG
+  calculés uniquement à partir des résultats enregistrés, avec états vides explicites.
+- Recherche et filtres : alertes (texte, règle, gravité, avec / sans incident), incidents (texte, statut),
+  supervision (statut, machine), événements SSH (IP, compte, résultat).
+- Confirmations avant les actions importantes, boutons « en cours », messages clairs ; JavaScript natif
+  facultatif (tout fonctionne aussi sans JavaScript).
+- `exemples_import/` : troisième jeu fictif (« site annexe ») et un fichier volontairement invalide.
+- `docs/guide-utilisateur-web.md` ; procédure de déploiement v1.2 pour Muse IA (`docs/deploiement-web.md`) ;
+  captures réelles et journaux de la démonstration en 15 étapes (`docs/captures/web-v12/`).
+- 25 tests web supplémentaires (40 au total, **214** pour le projet) : imports valides / invalides / trop
+  volumineux / binaires, CSRF, traversée de chemin, échappement, changement et isolation des jeux, KPI,
+  horodatage, obsolescence, historique (50, succès / échec, écritures concurrentes), créations d'incidents
+  concurrentes, persistance après redémarrage, reprise v1.1, `data/` inchangé, affichage mobile.
+
+### Modifié
+- Écritures web sérialisées par un verrou (plusieurs fils waitress) ; limite de requête de 16 Kio conservée,
+  sauf la route d'import (1 Mio + enveloppe).
+- Données web v1.1 (`out/web/*.json`) **copiées** une fois dans le jeu de démonstration ; originaux conservés.
+
+### Qualification avant publication
+- 214 tests réussis (sans Flask : 174 réussis, 40 ignorés) ; CI 6/6 (Ubuntu et Windows, Python 3.11 à 3.13).
+- Démonstration en 15 étapes dans Chrome avec redémarrage réel du serveur : 15/15, aucune erreur JS ni CSP.
+- 32 contrôles de livraison (migration v1.1 répétée, isolation, obsolescence, imports, persistance, liens et
+  boutons, libellés de formulaires, performance, sauvegarde / restauration) : voir `docs/audit-v1.2.md`.
+- OSV : aucune vulnérabilité connue sur les 8 paquets installés.
+
+### Inchangé
+- Moteur `src/` et ligne de commande : aucune modification fonctionnelle (seul le numéro de version change) ;
+  dossiers `data/` et `donnees_inedites/` intacts ; règles R1 / R2 et cycle OPEN → IN_PROGRESS → RESOLVED.
 
 ## [1.1.0] — 2026-11-30 (Web Edition)
 

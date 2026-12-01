@@ -1,0 +1,9 @@
+{
+  "results": [
+    {"machine_id": "A01", "port": 80, "timestamp": "2026-12-01T09:00:00", "status": "UP"},
+    {"machine_id": "A01", "port": 22, "timestamp": "2026-12-01T09:00:00", "status": "UP"},
+    {"machine_id": "A02", "port": 445, "timestamp": "2026-12-01T09:00:00", "status": "DOWN", "detail": "partage indisponible (simulé)"},
+    {"machine_id": "A02", "port": 22, "timestamp": "2026-12-01T09:00:00", "status": "UP"},
+    {"machine_id": "A03", "port": 22, "timestamp": "2026-12-01T09:00:00", "status": "ERROR", "detail": "délai dépassé (simulé)"}
+  ]
+}
