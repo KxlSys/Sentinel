@@ -84,7 +84,7 @@ def charger(config_web: Path, categorie: str, reglages: dict | None = None) -> J
     root = web_root(config_web)
     if categorie == IMPORT:
         actifs = imports.fichiers_actifs(root)
-        manquants = [imports.TYPES[t]["libelle"].lower() for t in imports.TYPES if t not in actifs]
+        manquants = [imports.libelle_minuscule(t) for t in imports.TYPES if t not in actifs]
         if manquants:
             raise ConfigError("jeu importé incomplet : activez d'abord " + ", ".join(manquants)
                               + " depuis « Sources de données »")

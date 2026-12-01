@@ -1,0 +1,27 @@
+
+Étape 15 — persistance après redémarrage du serveur
+   [indicateurs après redémarrage] jeu = Données importées (inventaire-annexe.csv, scenario-annexe.json, auth-annexe.log)
+      machines valides = 3
+      services supervisés = 5
+      disponibilité = 60 %
+      événements SSH = 13
+      alertes enregistrées = 3
+      incidents non résolus = 0
+      Jeu actif : Données importées (inventaire-annexe.csv, scenario-annexe.json, auth-annexe.log)
+      Dernière supervision : 01/12/2026 00:21:24 UTC
+      Dernière analyse SSH : 01/12/2026 00:21:24 UTC
+   [capture] 22-apres-redemarrage.png (1440×1892)
+   opérations dans l'historique : 18
+   [indicateurs retour au jeu de démonstration] jeu = Données de démonstration
+      machines valides = 3
+      services supervisés = 7
+      disponibilité = 57 %
+      événements SSH = 34
+      alertes enregistrées = 4
+      incidents non résolus = 1
+      Jeu actif : Données de démonstration
+      Dernière supervision : 01/12/2026 00:21:01 UTC
+      Dernière analyse SSH : 01/12/2026 00:21:05 UTC
+   INC-0001 : IN_PROGRESS, historique : 2 ligne(s)
+
+Erreurs navigateur (JS, CSP, console) : aucune

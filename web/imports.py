@@ -25,6 +25,12 @@ from .stockage import VERROU, ecrire_json, lire_json
 MAX_OCTETS = 1024 * 1024  # 1 Mio par fichier
 MAX_FICHIERS = 50          # entrées conservées dans le registre
 MAX_ANOMALIES = 100        # anomalies mémorisées par fichier
+def libelle_minuscule(type_fichier: str) -> str:
+    """« inventaire », « scénario de supervision », « journal SSH » (sigles conservés)."""
+    libelle = TYPES[type_fichier]["libelle"]
+    return libelle[0].lower() + libelle[1:]
+
+
 TYPES = {
     "inventory": {"libelle": "Inventaire", "extensions": (".csv", ".json")},
     "scenario": {"libelle": "Scénario de supervision", "extensions": (".json",)},

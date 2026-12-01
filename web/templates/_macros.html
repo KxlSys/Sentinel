@@ -57,7 +57,7 @@
 {% macro column_chart(data, label, empty="Aucune exécution enregistrée pour ce jeu.") -%}
 {% if data.n %}
 <figure class="columns-chart">
-  <svg class="columns" viewBox="0 0 {{ data.n * 10 }} 100" preserveAspectRatio="none" role="img"
+  <svg class="columns" viewBox="0 0 {{ data.places * 10 }} 100" preserveAspectRatio="none" role="img"
        aria-label="{{ label }} : {{ data.n }} exécution(s), maximum {{ data.maximum }}">
     {% for c in data.colonnes %}
     <g><title>{{ c.date.strftime('%d/%m %H:%M:%S') }} UTC — {% for s in c.segments %}{{ s.cle }} {{ s.valeur }}{{ ", " if not loop.last }}{% endfor %}</title>

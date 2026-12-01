@@ -95,6 +95,7 @@ async function refreshZones() {
       zone.replaceWith(document.importNode(fresh, true));
     }
   });
+  initAutoSubmit(); // les zones remplacées (dont le sélecteur de jeu) doivent être réinitialisées
   document.querySelectorAll("[data-zone]").forEach((zone) => {
     zone.classList.add("is-updated");
     window.setTimeout(() => zone.classList.remove("is-updated"), 1200);
@@ -114,7 +115,8 @@ function toast(message, categorie) {
 
 // ---------- Sélecteur de jeu : changement immédiat ----------
 function initAutoSubmit() {
-  document.querySelectorAll("form[data-auto-submit]").forEach((form) => {
+  document.querySelectorAll("form[data-auto-submit]:not([data-ready])").forEach((form) => {
+    form.dataset.ready = "1";
     const select = form.querySelector("select");
     const button = form.querySelector("button");
     if (button) button.classList.add("js-hidden");

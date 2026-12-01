@@ -401,7 +401,7 @@ class JeuxTest(WebTestCase):
         self.importer_et_activer("inventory", "inventaire-annexe.csv")
         page = self.post("/jeu", jeu="import")
         self.assertIn("jeu importé incomplet", page)
-        self.assertIn("scénario de supervision, journal ssh", page)
+        self.assertIn("scénario de supervision, journal SSH", page)
         self.assertRegex(self.get("/"), r'class="dataset-name"[^>]*>Données de démonstration<')
         self.assertEqual(self.client.post("/jeu", data={"csrf_token": TOKEN, "jeu": "autre"}).status_code, 400)
 

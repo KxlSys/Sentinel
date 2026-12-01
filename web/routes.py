@@ -126,13 +126,13 @@ def enregistrer_routes(app):  # noqa: C901 — une fonction par page, regroupée
         except SentinelError as exc:
             historique.ajouter(racine(), "Importation de fichier", "—", str(exc), False)
             return repondre(f"Importation refusée : {exc}", "error", url_for("sources"))
-        libelle = imports.TYPES[entree["type"]]["libelle"]
+        libelle = imports.libelle_minuscule(entree["type"])
         if entree["statut"] == "rejeté":
-            historique.ajouter(racine(), f"Importation : {libelle.lower()}", "—",
+            historique.ajouter(racine(), f"Importation : {libelle}", "—",
                                f"« {entree['nom']} » rejeté : {entree['erreur']}", False)
             return repondre(f"« {entree['nom']} » rejeté par le moteur : {entree['erreur']}", "error",
                             url_for("source", identifiant=entree["id"]))
-        historique.ajouter(racine(), f"Importation : {libelle.lower()}", "—",
+        historique.ajouter(racine(), f"Importation : {libelle}", "—",
                            f"« {entree['nom']} » validé : {entree['resume']}, {entree['nb_anomalies']} anomalie(s)")
         return repondre(f"« {entree['nom']} » validé : {entree['resume']}, {entree['nb_anomalies']} anomalie(s). "
                         "Vérifiez l'aperçu puis activez-le.", "success", url_for("source", identifiant=entree["id"]))
@@ -148,7 +148,8 @@ def enregistrer_routes(app):  # noqa: C901 — une fonction par page, regroupée
         entree = dict(entree, date=datetime.fromisoformat(entree["importe_le"]))
         actif = imports.registre(racine()).get("actifs", {}).get(entree["type"]) == identifiant
         return render_template("source.html", active="sources", entree=entree, apercu=imports.apercu(racine(), entree),
-                               libelle=imports.TYPES[entree["type"]]["libelle"], actif=actif)
+                               libelle=imports.TYPES[entree["type"]]["libelle"],
+                               libelle_min=imports.libelle_minuscule(entree["type"]), actif=actif)
 
     @app.post("/sources/<identifiant>/activer")
     @exclusif
@@ -160,11 +161,11 @@ def enregistrer_routes(app):  # noqa: C901 — une fonction par page, regroupée
         except SentinelError as exc:
             historique.ajouter(racine(), "Activation d'un fichier importé", "—", str(exc), False)
             return repondre(f"Activation impossible : {exc}", "error", url_for("source", identifiant=identifiant))
-        libelle = imports.TYPES[entree["type"]]["libelle"]
+        libelle = imports.libelle_minuscule(entree["type"])
         suite = ("Le jeu « Données importées » est complet : sélectionnez-le dans l'en-tête."
                  if imports.complet(racine()) else "Activez aussi les autres types pour compléter le jeu importé.")
-        historique.ajouter(racine(), f"Activation : {libelle.lower()}", jeux.LIBELLES[jeux.IMPORT], f"« {entree['nom']} » actif")
-        return repondre(f"« {entree['nom']} » est le {libelle.lower()} actif. {suite}", "success", url_for("sources"))
+        historique.ajouter(racine(), f"Activation : {libelle}", jeux.LIBELLES[jeux.IMPORT], f"« {entree['nom']} » actif")
+        return repondre(f"« {entree['nom']} » activé ({libelle}). {suite}", "success", url_for("sources"))
 
     # ======================= Inventaire et supervision =======================
 

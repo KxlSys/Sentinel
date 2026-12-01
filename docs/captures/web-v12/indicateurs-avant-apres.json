@@ -1,0 +1,34 @@
+{
+  "avant": {
+    "jeu": "Données de démonstration",
+    "kpi": [
+      "machines valides = 3",
+      "services supervisés = 7",
+      "disponibilité = 57 %",
+      "événements SSH = 34",
+      "alertes enregistrées = 4",
+      "incidents non résolus = 1"
+    ],
+    "runs": [
+      "Jeu actif : Données de démonstration",
+      "Dernière supervision : 01/12/2026 00:21:01 UTC",
+      "Dernière analyse SSH : 01/12/2026 00:21:05 UTC"
+    ]
+  },
+  "apres": {
+    "jeu": "Données inédites",
+    "kpi": [
+      "machines valides = 4",
+      "services supervisés = 7",
+      "disponibilité = 43 %",
+      "événements SSH = 21",
+      "alertes enregistrées = 2",
+      "incidents non résolus = 0"
+    ],
+    "runs": [
+      "Jeu actif : Données inédites",
+      "Dernière supervision : 01/12/2026 00:21:15 UTC",
+      "Dernière analyse SSH : 01/12/2026 00:21:15 UTC"
+    ]
+  }
+}

@@ -37,7 +37,8 @@ h2 .icon { color: var(--cyan); }
 .big { font-size: 2.4rem; font-weight: 700; color: var(--cyan); margin: .2rem 0; }
 
 /* ---------- Mise en page : menu latéral + contenu ---------- */
-.layout { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+.layout { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh;
+          background: linear-gradient(to right, #0e1628 247px, var(--border) 247px, var(--border) 248px, var(--bg) 248px); }
 .sidebar { background: #0e1628; border-right: 1px solid var(--border); padding: 1.25rem .9rem;
            display: flex; flex-direction: column; gap: 1.5rem; position: sticky; top: 0; height: 100vh; }
 .brand { display: flex; align-items: center; gap: .75rem; text-decoration: none; padding: 0 .4rem; }
@@ -173,15 +174,15 @@ input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--cyan); }
 .stack { display: flex; flex-direction: column; gap: 1.25rem; }
 .grid.kpis { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .9rem; }
 .grid.kpis .card { padding: .9rem 1rem; }
-.grid.kpis .stat { flex-direction: row; align-items: center; gap: .8rem; }
-.grid.kpis .stat-icon { width: 36px; height: 36px; }
+.grid.kpis .stat { flex-direction: column; align-items: flex-start; gap: .45rem; }
+.grid.kpis .stat-icon { width: 32px; height: 32px; border-radius: 9px; }
 .grid.kpis .stat-value { font-size: 1.55rem; }
 .grid.kpis .stat-label { font-size: .88rem; }
 .grid.three { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
 [data-zone] { transition: box-shadow .4s ease; border-radius: var(--radius); }
 [data-zone].is-updated { box-shadow: 0 0 0 2px rgba(57, 197, 207, .45); }
 div[data-zone] { display: grid; gap: 1.25rem; }
-div[data-zone].grid.three { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+div[data-zone].grid.three { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); align-items: start; }
 .topbar-actions[data-zone] { display: block; }
 .dataset-bar[data-zone] { display: flex; border-radius: 0; }
 
@@ -254,7 +255,7 @@ input[type=search], input[type=file] { background: var(--bg); color: var(--text)
 
 /* ---------- Écrans étroits (v1.1) ---------- */
 @media (max-width: 900px) {
-  .layout { grid-template-columns: 1fr; }
+  .layout { grid-template-columns: 1fr; background: none; }
   .sidebar { position: fixed; inset: 0 auto 0 0; width: 260px; z-index: 10; transform: translateX(-100%);
              transition: transform .2s ease; box-shadow: 0 0 40px rgba(0, 0, 0, .6); }
   .sidebar.is-open { transform: none; }

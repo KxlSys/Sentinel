@@ -26,12 +26,12 @@
     {% if entree.statut != 'valide' %}
     <p class="empty">Fichier rejeté : il n'a pas été conservé et ne peut pas être activé. Les données actives ne sont pas modifiées.</p>
     {% elif actif %}
-    <p>Ce fichier est le {{ libelle|lower }} actif du jeu « Données importées ».</p>
+    <p>Ce fichier est le {{ libelle_min }} actif du jeu « Données importées ».</p>
     {% else %}
-    <p class="muted small">Activer ce fichier le rend utilisable par le jeu « Données importées » (il remplace l'éventuel {{ libelle|lower }} actif).
+    <p class="muted small">Activer ce fichier le rend utilisable par le jeu « Données importées » (il remplace l'éventuel {{ libelle_min }} actif).
       Les jeux de démonstration et inédits ne changent pas.</p>
     <form method="post" action="{{ url_for('activer', identifiant=entree.id) }}"
-          data-confirm="Activer « {{ entree.nom }} » comme {{ libelle|lower }} du jeu importé ?">{{ csrf() }}
+          data-confirm="Activer « {{ entree.nom }} » comme {{ libelle_min }} du jeu importé ?">{{ csrf() }}
       <button class="btn btn-primary" type="submit">{{ icon("check") }}<span>Activer ce fichier</span></button>
     </form>
     {% endif %}

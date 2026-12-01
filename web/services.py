@@ -261,7 +261,7 @@ def colonnes(executions: list[dict], champs: list[tuple[str, str]], limite: int 
             segments.append({"y": round(y, 2), "h": round(hauteur, 2), "teinte": teinte, "valeur": e.get(cle, 0), "cle": cle})
         sortie.append({"x": i, "date": datetime.fromisoformat(e["date"]), "segments": segments,
                        "total": sum(e.get(c, 0) for c, _ in champs)})
-    return {"colonnes": sortie, "maximum": maximum, "n": len(dernieres)}
+    return {"colonnes": sortie, "maximum": maximum, "n": len(dernieres), "places": limite}
 
 
 def incident_counts(incidents) -> dict[str, int]:
