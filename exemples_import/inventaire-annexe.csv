@@ -1,0 +1,7 @@
+machine_id,name,ip,environment,service_name,port,timeout
+A01,srv-annexe-web,10.20.0.10,production,http,80,2
+A01,srv-annexe-web,10.20.0.10,production,ssh,22,3
+A02,srv-annexe-fichiers,10.20.0.20,production,smb,445,2
+A02,srv-annexe-fichiers,10.20.0.20,production,ssh,22,3
+A03,pc-annexe-01,10.20.1.5,test,ssh,22,3
+A04,ip-invalide,10.20.300.7,test,ssh,22,3

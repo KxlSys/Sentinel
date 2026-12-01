@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, bar_chart, column_chart, icon %}
+{% block title %}Historique{% endblock %}
+{% block heading %}Historique des opérations{% endblock %}
+{% block subtitle %}Les 50 dernières opérations (tous jeux confondus) et l'évolution des résultats enregistrés du jeu actif{% endblock %}
+{% block content %}
+<section class="grid two">
+  <article class="card">
+    <h2>{{ icon("activity") }}Évolution de la supervision (jeu actif)</h2>
+    {{ column_chart(colonnes_sup, "Évolution de la supervision") }}
+    <p class="legend-inline small"><span class="dot dot-up"></span>UP <span class="dot dot-down"></span>DOWN <span class="dot dot-error"></span>ERROR</p>
+  </article>
+  <article class="card">
+    <h2>{{ icon("bell") }}Alertes détectées par analyse (jeu actif)</h2>
+    {{ column_chart(colonnes_alertes, "Alertes détectées par analyse") }}
+  </article>
+</section>
+
+<article class="card">
+  <h2>{{ icon("shield") }}Incidents par statut (jeu actif)</h2>
+  {% if incidents_bars|sum(attribute='value') %}{{ bar_chart(incidents_bars) }}{% else %}<p class="empty">Aucun incident pour ce jeu.</p>{% endif %}
+</article>
+
+<article class="card">
+  <h2>{{ icon("clock") }}Opérations ({{ operations|length }})</h2>
+  {% if operations %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date (UTC)</th><th>Action</th><th>Jeu de données</th><th>Résultat</th><th>État</th></tr></thead>
+    <tbody>
+    {% for o in operations %}
+      <tr><td class="mono">{{ o.date.strftime('%d/%m/%Y %H:%M:%S') }}</td><td>{{ o.action }}</td><td class="small">{{ o.jeu }}</td>
+          <td class="muted small">{{ o.resultat }}</td>
+          <td>{% if o.succes %}{{ badge('succès', 'up') }}{% else %}{{ badge('échec', 'down') }}{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="empty">Aucune opération enregistrée pour l'instant.</p>{% endif %}
+</article>
+{% endblock %}

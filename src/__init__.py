@@ -4,4 +4,4 @@ Le numéro de version est défini ici et uniquement ici (source unique de vérit
 """
 
 APP_NAME = "ASSR Sentinel"
-__version__ = "1.1.0"
+__version__ = "1.2.0.dev0"

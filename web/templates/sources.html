@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, icon, csrf %}
+{% block title %}Sources de données{% endblock %}
+{% block heading %}Sources de données{% endblock %}
+{% block subtitle %}Importez vos propres fichiers fictifs : ils sont validés par le moteur avant de pouvoir être activés{% endblock %}
+{% block content %}
+<section class="grid two">
+  <article class="card">
+    <h2>{{ icon("upload") }}Importer un fichier</h2>
+    <form class="form" method="post" action="{{ url_for('importer') }}" enctype="multipart/form-data" data-upload>
+      {{ csrf() }}
+      <label>Type de fichier
+        <select name="type" required>
+          {% for cle, t in types.items() %}<option value="{{ cle }}">{{ t.libelle }} ({{ t.extensions|join(', ') }})</option>{% endfor %}
+        </select>
+      </label>
+      <label class="dropzone" data-dropzone>
+        {{ icon("upload") }}
+        <span class="dropzone-text"><strong>Déposez un fichier ici</strong> ou cliquez pour le choisir</span>
+        <span class="dropzone-file muted small" data-dropzone-name>Aucun fichier sélectionné</span>
+        <input type="file" name="fichier" required accept=".csv,.json,.log,.txt">
+      </label>
+      <p class="muted small">{{ max_octets // 1024 }} Kio au maximum, texte UTF-8. Le fichier est enregistré sous un nom généré dans
+        <span class="mono">out/web/imports/</span> ; il n'est jamais exécuté et le dossier <span class="mono">data/</span> n'est pas modifié.</p>
+      <button class="btn btn-primary" type="submit">{{ icon("check") }}<span>Importer et valider</span></button>
+    </form>
+  </article>
+  <article class="card">
+    <h2>{{ icon("database") }}Jeu « Données importées »</h2>
+    <p class="muted small">Ce jeu utilise les fichiers <strong>activés</strong> ci-dessous ; il faut un fichier de chaque type.
+      Ses résultats (alertes, incidents, rapports) sont rangés à part.</p>
+    <ul class="checklist">
+      {% for cle, t in types.items() %}
+      {% set actif = fichiers|selectattr("id", "equalto", actifs.get(cle))|first %}
+      <li class="{{ 'ok' if actif else 'ko' }}">
+        <span class="dot dot-{{ 'up' if actif else 'error' }}"></span>{{ t.libelle }} :
+        {% if actif %}<a class="link" href="{{ url_for('source', identifiant=actif.id) }}">{{ actif.nom }}</a>
+        {% else %}<span class="muted">aucun fichier actif</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% if complet %}
+    <form method="post" action="{{ url_for('choisir_jeu') }}">{{ csrf() }}
+      <input type="hidden" name="jeu" value="import">
+      <button class="btn btn-primary" type="submit">{{ icon("database") }}<span>Utiliser les données importées</span></button>
+    </form>
+    {% else %}<p class="empty">Jeu incomplet : importez puis activez les types manquants.</p>{% endif %}
+  </article>
+</section>
+
+<article class="card">
+  <div class="card-head">
+    <h2>{{ icon("file") }}Fichiers importés ({{ fichiers|length }})</h2>
+    <p class="muted small">Les 50 derniers sont conservés (les fichiers actifs ne sont jamais retirés).</p>
+  </div>
+  {% if fichiers %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Fichier</th><th>Type</th><th>Taille</th><th>Importé le</th><th>Validation</th><th>Valides</th><th>Anomalies</th><th></th></tr></thead>
+    <tbody>
+    {% for f in fichiers %}
+      <tr><td class="mono">{{ f.nom }}</td><td>{{ types[f.type].libelle }}</td><td>{{ f.taille }} o</td>
+          <td class="mono">{{ f.date.strftime('%d/%m/%Y %H:%M:%S') }}</td>
+          <td>{% if f.statut == 'valide' %}{{ badge('valide', 'up') }}{% else %}{{ badge('rejeté', 'down') }}{% endif %}
+              {% if actifs.get(f.type) == f.id %}{{ badge('actif', 'info') }}{% endif %}</td>
+          <td>{{ f.valides }}</td><td>{{ f.nb_anomalies }}</td>
+          <td><a class="btn btn-small" href="{{ url_for('source', identifiant=f.id) }}">Détail</a></td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="empty">Aucun fichier importé pour l'instant.</p>{% endif %}
+</article>
+{% endblock %}

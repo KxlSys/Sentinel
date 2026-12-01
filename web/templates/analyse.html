@@ -1,50 +1,100 @@
 {% extends "base.html" %}
-{% from "_macros.html" import stat, badge, bar_chart, anomalies_table, icon, csrf %}
+{% from "_macros.html" import stat, badge, bar_chart, anomalies_table, icon, obsolete_badge, when, action_button %}
 {% block title %}Analyse SSH{% endblock %}
 {% block heading %}Analyse des journaux SSH{% endblock %}
-{% block subtitle %}{{ files|join(", ") }} — règles R1 et R2 du moteur Sentinel (F3){% endblock %}
+{% block subtitle %}{{ fichiers|join(", ") }} — règles R1 et R2 du moteur Sentinel (F3){% endblock %}
 {% block actions %}
-<form method="post" action="{{ url_for('lancer_analyse') }}">{{ csrf() }}
-  <button class="btn btn-primary" type="submit">{{ icon("play") }}Enregistrer les alertes</button>
-</form>
+<div class="btn-row">
+  {{ action_button("lancer_analyse", "Lancer l'analyse", "play", primary=true) }}
+  {% if ana and not ana.obsolete and ana.detectees %}
+  {{ action_button("enregistrer_alertes", "Enregistrer les alertes", "save") }}
+  {% endif %}
+</div>
 {% endblock %}
 {% block content %}
-<section class="grid stats">
-  {{ stat(log.total_lines, "lignes lues", "cyan", "file") }}
-  {{ stat(log.events|length, "événements reconnus", "green", "check") }}
-  {{ stat(log.unrecognized|length, "lignes non reconnues", "orange", "alert", log.ignored_lines ~ " ligne(s) « Invalid user » ignorée(s)") }}
-  {{ stat(detected|length, "alertes détectées", "red", "bell", log.duplicates_ignored ~ " doublon(s) écarté(s)") }}
+<div data-zone="analyse" class="stack">
+<section class="card runs">
+  <dl class="runs-list">
+    <div><dt>Journal actif</dt><dd class="mono">{{ fichiers|join(", ") }}</dd></div>
+    <div><dt>Dernière analyse</dt><dd>{{ when(ana, "jamais — cliquez sur « Lancer l'analyse »") }} {{ obsolete_badge(ana) }}</dd></div>
+    <div><dt>Seuils</dt><dd class="small">R1 : {{ cfg.r1.failure_threshold }} échecs / {{ cfg.r1.window_minutes }} min{{ " (désactivée)" if not cfg.r1.enabled }}
+      · R2 : {{ cfg.r2.failure_threshold }} échecs / {{ cfg.r2.window_minutes }} min{{ " (désactivée)" if not cfg.r2.enabled }}</dd></div>
+  </dl>
+</section>
+
+{% if ana %}
+<section class="grid kpis">
+  {{ stat(ana.lignes, "lignes lues", "cyan", "file") }}
+  {{ stat(ana.evenements, "événements reconnus", "green", "check") }}
+  {{ stat(ana.non_reconnues, "lignes non reconnues", "orange", "alert", ana.ignorees ~ " ligne(s) « Invalid user » ignorée(s)") }}
+  {{ stat(ana.detectees, "alertes détectées", "red", "bell", ana.deja_enregistrees ~ " déjà enregistrée(s) · " ~ ana.doublons ~ " doublon(s) écarté(s)") }}
 </section>
 
 <section class="grid two">
   <article class="card">
-    <h2>{{ icon("alert") }}Top 3 des IP suspectes</h2>
+    <h2>{{ icon("alert") }}IP en échec (5 premières)</h2>
     {{ bar_chart(top, "Aucun échec") }}
   </article>
   <article class="card">
     <h2>{{ icon("terminal") }}Échecs par compte</h2>
-    {{ bar_chart(users, "Aucun échec") }}
+    {{ bar_chart(comptes, "Aucun échec") }}
   </article>
 </section>
 
 <article class="card">
-  <div class="card-head">
-    <h2>{{ icon("bell") }}Alertes détectées par cette analyse</h2>
-    <p class="muted small">R1 : {{ cfg.r1.failure_threshold }} échecs / {{ cfg.r1.window_minutes }} min{{ " (désactivée)" if not cfg.r1.enabled }}
-      · R2 : {{ cfg.r2.failure_threshold }} échecs / {{ cfg.r2.window_minutes }} min{{ " (désactivée)" if not cfg.r2.enabled }}</p>
-  </div>
-  {% if detected %}
+  <h2>{{ icon("bell") }}Alertes détectées par la dernière analyse ({{ detectees|length }})</h2>
+  {% if detectees %}
   <div class="table-wrap"><table>
     <thead><tr><th>Règle</th><th>Gravité</th><th>IP</th><th>Compte</th><th>Date</th><th>Description</th></tr></thead>
     <tbody>
-    {% for a in detected %}
+    {% for a in detectees %}
       <tr><td>{{ badge(a.rule, 'info') }}</td><td>{{ badge(a.severity.value, a.severity.value) }}</td><td class="mono">{{ a.ip }}</td>
           <td>{{ a.user or "—" }}</td><td class="mono">{{ a.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td><td class="muted">{{ a.description }}</td></tr>
     {% endfor %}
     </tbody>
   </table></div>
-  <p class="muted small">Ces alertes ne sont enregistrées (sans doublon) qu'après « Enregistrer les alertes ».</p>
+  <p class="muted small">Ces alertes ne rejoignent la liste des alertes (sans doublon) qu'après « Enregistrer les alertes ».</p>
   {% else %}<p class="empty">Aucune alerte avec les seuils actuels.</p>{% endif %}
+</article>
+{% else %}
+<article class="card"><p class="empty">Aucune analyse enregistrée pour ce jeu. « Lancer l'analyse » lit le journal actif,
+  applique R1 et R2 et enregistre un résultat horodaté.</p></article>
+{% endif %}
+</div>
+
+<article class="card">
+  <div class="card-head">
+    <h2>{{ icon("terminal") }}Événements du journal actif ({{ evenements|length }}{% if nb_evenements > evenements|length %} / {{ nb_evenements }}{% endif %})</h2>
+    <form class="filters" method="get" action="{{ url_for('analyse') }}">
+      <label class="sr-only" for="f-ip">Adresse IP</label>
+      <input id="f-ip" type="text" name="ip" value="{{ filtres.ip }}" placeholder="IP exacte" maxlength="45">
+      <label class="sr-only" for="f-compte">Compte</label>
+      <input id="f-compte" type="text" name="compte" value="{{ filtres.compte }}" placeholder="Compte" maxlength="64">
+      <label class="sr-only" for="f-resultat">Résultat</label>
+      <select id="f-resultat" name="resultat">
+        <option value="">Succès et échecs</option>
+        <option value="FAILURE"{% if filtres.resultat == 'FAILURE' %} selected{% endif %}>Échecs</option>
+        <option value="SUCCESS"{% if filtres.resultat == 'SUCCESS' %} selected{% endif %}>Succès</option>
+      </select>
+      <button class="btn btn-small" type="submit">{{ icon("search") }}Filtrer</button>
+      {% if filtres.ip or filtres.compte or filtres.resultat %}<a class="link small" href="{{ url_for('analyse') }}">Effacer</a>{% endif %}
+    </form>
+  </div>
+  {% if evenements %}
+  <div class="table-wrap"><table class="compact">
+    <thead><tr><th>Date</th><th>Résultat</th><th>Compte</th><th>IP</th><th>Fichier : ligne</th></tr></thead>
+    <tbody>
+    {% for e in evenements %}
+      <tr><td class="mono">{{ e.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+          <td>{{ badge(e.event_type.value, 'up' if e.event_type.value == 'SUCCESS' else 'down') }}</td>
+          <td><a class="link" href="{{ url_for('analyse', compte=e.user) }}">{{ e.user }}</a></td>
+          <td class="mono"><a class="link" href="{{ url_for('analyse', ip=e.ip) }}">{{ e.ip }}</a></td>
+          <td class="mono muted">{{ e.source_file.replace('\\', '/').split('/')[-1] }} : {{ e.line_number }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% if nb_evenements > evenements|length %}<p class="muted small">{{ evenements|length }} premiers événements affichés : affinez les filtres.</p>{% endif %}
+  {% else %}<p class="empty">Aucun événement pour ces filtres.</p>{% endif %}
 </article>
 
 <article class="card">

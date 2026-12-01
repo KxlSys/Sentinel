@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, icon, csrf %}
+{% block title %}{{ entree.nom }}{% endblock %}
+{% block heading %}{{ entree.nom }}{% endblock %}
+{% block subtitle %}{{ libelle }} importé le {{ entree.date.strftime('%d/%m/%Y %H:%M:%S') }} UTC{% endblock %}
+{% block actions %}<a class="btn" href="{{ url_for('sources') }}">← Sources de données</a>{% endblock %}
+{% block content %}
+<section class="grid two">
+  <article class="card">
+    <h2>{{ icon("check") }}Résultat de la validation</h2>
+    <dl class="details">
+      <dt>Statut</dt><dd>{% if entree.statut == 'valide' %}{{ badge('valide', 'up') }}{% else %}{{ badge('rejeté', 'down') }}{% endif %}
+        {% if actif %}{{ badge('actif', 'info') }}{% endif %}</dd>
+      <dt>Type</dt><dd>{{ libelle }}</dd>
+      <dt>Taille</dt><dd>{{ entree.taille }} octets</dd>
+      {% if entree.statut == 'valide' %}
+      <dt>Contenu</dt><dd>{{ entree.resume }}</dd>
+      <dt>Anomalies</dt><dd>{{ entree.nb_anomalies }} (enregistrements ignorés, le reste est utilisable)</dd>
+      {% else %}
+      <dt>Erreur bloquante</dt><dd class="text-error">{{ entree.erreur }}</dd>
+      {% endif %}
+    </dl>
+  </article>
+  <article class="card">
+    <h2>{{ icon("database") }}Activation</h2>
+    {% if entree.statut != 'valide' %}
+    <p class="empty">Fichier rejeté : il n'a pas été conservé et ne peut pas être activé. Les données actives ne sont pas modifiées.</p>
+    {% elif actif %}
+    <p>Ce fichier est le {{ libelle|lower }} actif du jeu « Données importées ».</p>
+    {% else %}
+    <p class="muted small">Activer ce fichier le rend utilisable par le jeu « Données importées » (il remplace l'éventuel {{ libelle|lower }} actif).
+      Les jeux de démonstration et inédits ne changent pas.</p>
+    <form method="post" action="{{ url_for('activer', identifiant=entree.id) }}"
+          data-confirm="Activer « {{ entree.nom }} » comme {{ libelle|lower }} du jeu importé ?">{{ csrf() }}
+      <button class="btn btn-primary" type="submit">{{ icon("check") }}<span>Activer ce fichier</span></button>
+    </form>
+    {% endif %}
+  </article>
+</section>
+
+{% if apercu %}
+<article class="card">
+  <h2>{{ icon("search") }}Aperçu</h2>
+  {% if apercu.machines is defined %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Identifiant</th><th>Nom</th><th>Adresse IP</th><th>Environnement</th><th>Services</th></tr></thead>
+    <tbody>{% for m in apercu.machines %}
+      <tr><td class="mono">{{ m.machine_id }}</td><td>{{ m.name }}</td><td class="mono">{{ m.ip }}</td><td>{{ m.environment.value }}</td>
+          <td>{% for s in m.services %}<span class="chip">{{ s.name }}:{{ s.port }}</span>{% endfor %}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% elif apercu.resultats is defined %}
+  <p class="muted small">{{ apercu.total }} résultat(s){{ " — 200 premiers affichés" if apercu.total > 200 }}.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Machine</th><th>Port</th><th>Statut</th><th>Date</th><th>Détail</th></tr></thead>
+    <tbody>{% for r in apercu.resultats %}
+      <tr><td class="mono">{{ r.machine_id }}</td><td class="mono">{{ r.port }}</td><td>{{ badge(r.status.value, r.status.value) }}</td>
+          <td class="mono">{{ r.timestamp.strftime('%Y-%m-%d %H:%M:%S') if r.timestamp else '—' }}</td><td class="muted">{{ r.detail }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}
+  <p class="muted small">{{ apercu.total }} événement(s){{ " — 200 premiers affichés" if apercu.total > 200 }}.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Résultat</th><th>Compte</th><th>IP</th><th>Ligne</th></tr></thead>
+    <tbody>{% for e in apercu.evenements %}
+      <tr><td class="mono">{{ e.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td><td>{{ badge(e.event_type.value, 'up' if e.event_type.value == 'SUCCESS' else 'down') }}</td>
+          <td>{{ e.user }}</td><td class="mono">{{ e.ip }}</td><td class="mono">{{ e.line_number }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% endif %}
+</article>
+{% endif %}
+
+{% if entree.anomalies %}
+<article class="card">
+  <h2>{{ icon("alert") }}Anomalies ({{ entree.nb_anomalies }}{{ ", 100 premières" if entree.nb_anomalies > 100 }})</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Code</th><th>Emplacement</th><th>Détail</th></tr></thead>
+    <tbody>{% for a in entree.anomalies %}
+      <tr><td>{{ badge(a.code or 'ANO', 'warn') }}</td><td class="mono">{{ a.location }}</td><td>{{ a.reason }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+</article>
+{% endif %}
+{% endblock %}

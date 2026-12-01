@@ -1,0 +1,15 @@
+Dec  1 09:00:10 srv-annexe-web sshd[4101]: Failed password for root from 203.0.113.77 port 40001 ssh2
+Dec  1 09:01:15 srv-annexe-web sshd[4102]: Failed password for root from 203.0.113.77 port 40002 ssh2
+Dec  1 09:02:20 srv-annexe-web sshd[4103]: Failed password for invalid user oracle from 203.0.113.77 port 40003 ssh2
+Dec  1 09:03:25 srv-annexe-web sshd[4104]: Failed password for root from 203.0.113.77 port 40004 ssh2
+Dec  1 09:04:30 srv-annexe-web sshd[4105]: Failed password for admin from 203.0.113.77 port 40005 ssh2
+Dec  1 09:05:35 srv-annexe-web sshd[4106]: Failed password for root from 203.0.113.77 port 40006 ssh2
+Dec  1 09:10:00 srv-annexe-fichiers sshd[4201]: Failed password for compta from 198.51.100.23 port 41001 ssh2
+Dec  1 09:11:00 srv-annexe-fichiers sshd[4202]: Failed password for compta from 198.51.100.23 port 41002 ssh2
+Dec  1 09:12:00 srv-annexe-fichiers sshd[4203]: Failed password for compta from 198.51.100.23 port 41003 ssh2
+Dec  1 09:13:00 srv-annexe-fichiers sshd[4204]: Failed password for compta from 198.51.100.23 port 41004 ssh2
+Dec  1 09:14:00 srv-annexe-fichiers sshd[4205]: Failed password for compta from 198.51.100.23 port 41005 ssh2
+Dec  1 09:15:30 srv-annexe-fichiers sshd[4206]: Accepted password for compta from 198.51.100.23 port 41006 ssh2
+Dec  1 09:20:00 srv-annexe-web sshd[4301]: Accepted publickey for alice from 10.20.1.5 port 42001 ssh2: ED25519 SHA256:FICTIF
+Dec  1 09:25:00 srv-annexe-web sshd[4302]: Connection closed by 10.20.1.5 port 42001
+ligne illisible : ce texte n'est pas un journal SSH

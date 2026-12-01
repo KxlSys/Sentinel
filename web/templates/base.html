@@ -20,6 +20,12 @@
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l4 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-2z"/><path d="M8 3v5h7M8 21v-7h8v7"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v4M12 17.5h.01"/></symbol>
@@ -43,6 +49,23 @@
   </aside>
 
   <div class="main">
+    {% set jeu = jeu_entete() %}
+    <div class="dataset-bar" data-zone="jeu">
+      <span class="dataset-label"><svg class="icon"><use href="#i-database"/></svg>Jeu actif</span>
+      <strong class="dataset-name" title="{{ jeu.libelle if jeu else '' }}">{{ jeu.libelle if jeu else "indisponible" }}</strong>
+      <form class="dataset-form" method="post" action="{{ url_for('choisir_jeu') }}" data-auto-submit>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="sr-only" for="jeu-select">Changer de jeu de données</label>
+        <select id="jeu-select" name="jeu" title="Changer de jeu de données : les résultats de chaque jeu sont conservés séparément">
+          {% for o in options_jeux() %}
+          <option value="{{ o.categorie }}"{% if jeu and jeu.categorie == o.categorie %} selected{% endif %}{% if not o.disponible %} disabled{% endif %}>
+            {{ o.libelle }}{% if not o.disponible %} (incomplet){% endif %}</option>
+          {% endfor %}
+        </select>
+        <button class="btn btn-small" type="submit">Activer</button>
+      </form>
+    </div>
+
     <header class="topbar">
       <button class="menu-toggle" type="button" id="menu-toggle" aria-controls="sidebar" aria-expanded="false">
         <svg class="icon"><use href="#i-menu"/></svg><span class="sr-only">Menu</span>
@@ -51,19 +74,21 @@
         <h1>{% block heading %}{% endblock %}</h1>
         <p class="subtitle">{% block subtitle %}{% endblock %}</p>
       </div>
-      <div class="topbar-actions">{% block actions %}{% endblock %}</div>
+      <div class="topbar-actions" data-zone="actions">{% block actions %}{% endblock %}</div>
     </header>
 
+    <div class="flashes" id="flashes" aria-live="polite">
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% for category, message in messages %}
       <div class="flash flash-{{ category }}" role="status">
-        <svg class="icon"><use href="#i-{{ 'check' if category == 'success' else 'alert' }}"/></svg>{{ message }}
+        <svg class="icon"><use href="#i-{{ 'check' if category == 'success' else 'alert' }}"/></svg><span>{{ message }}</span>
       </div>
       {% endfor %}
     {% endwith %}
+    </div>
 
     <main>{% block content %}{% endblock %}</main>
-    <footer class="footer">ASSR Sentinel {{ version }} — Licence professionnelle ASSR · moteur Python commun à la ligne de commande</footer>
+    <footer class="footer">ASSR Sentinel {{ version }} — Licence professionnelle ASSR · moteur Python commun à la ligne de commande · fonctionne sans Internet</footer>
   </div>
 </div>
 </body>

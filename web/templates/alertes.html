@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% from "_macros.html" import stat, badge, bar_chart, icon, csrf %}
+{% from "_macros.html" import badge, bar_chart, icon, csrf %}
 {% block title %}Alertes{% endblock %}
 {% block heading %}Alertes{% endblock %}
-{% block subtitle %}Alertes R1 / R2 enregistrées — une alerte peut devenir un incident (F4){% endblock %}
+{% block subtitle %}Alertes R1 / R2 enregistrées pour le jeu actif — une alerte peut devenir un incident (F4){% endblock %}
 {% block content %}
 <section class="grid two">
   <article class="card">
@@ -11,31 +11,52 @@
   </article>
   <article class="card">
     <h2>{{ icon("shield") }}Conversion en incidents</h2>
-    <p class="big">{{ converted|length }} / {{ alerts|length }}</p>
+    <p class="big">{{ converted|length }} / {{ total }}</p>
     <p class="muted">alerte(s) déjà convertie(s) en incident — au plus un incident par alerte.</p>
   </article>
 </section>
 
 <article class="card">
-  <h2>{{ icon("bell") }}Alertes enregistrées ({{ alerts|length }})</h2>
+  <div class="card-head">
+    <h2>{{ icon("bell") }}Alertes enregistrées ({{ alerts|length }}{% if alerts|length != total %} / {{ total }}{% endif %})</h2>
+    <form class="filters" method="get" action="{{ url_for('alertes') }}">
+      <label class="sr-only" for="f-q">Recherche</label>
+      <input id="f-q" type="search" name="q" value="{{ filtres.q }}" placeholder="IP, compte, description" maxlength="80">
+      <label class="sr-only" for="f-regle">Règle</label>
+      <select id="f-regle" name="regle"><option value="">R1 et R2</option>
+        {% for r in ["R1", "R2"] %}<option value="{{ r }}"{% if filtres.regle == r %} selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+      <label class="sr-only" for="f-gravite">Gravité</label>
+      <select id="f-gravite" name="gravite"><option value="">Toutes gravités</option>
+        {% for g in gravites %}<option value="{{ g }}"{% if filtres.gravite == g %} selected{% endif %}>{{ g }}</option>{% endfor %}</select>
+      <label class="sr-only" for="f-etat">État</label>
+      <select id="f-etat" name="etat"><option value="">Toutes</option>
+        <option value="a-traiter"{% if filtres.etat == 'a-traiter' %} selected{% endif %}>Sans incident</option>
+        <option value="converties"{% if filtres.etat == 'converties' %} selected{% endif %}>Avec incident</option></select>
+      <button class="btn btn-small" type="submit">{{ icon("search") }}Filtrer</button>
+      {% if filtres.values()|select|list %}<a class="link small" href="{{ url_for('alertes') }}">Effacer</a>{% endif %}
+    </form>
+  </div>
   {% if alerts %}
   <div class="table-wrap"><table>
     <thead><tr><th>Alerte</th><th>Règle</th><th>Gravité</th><th>IP</th><th>Compte</th><th>Date</th><th>Action</th></tr></thead>
     <tbody>
     {% for a in alerts %}
-      <tr><td class="mono small">{{ a.alert_id }}</td><td>{{ badge(a.rule, 'info') }}</td><td>{{ badge(a.severity.value, a.severity.value) }}</td>
+      <tr><td class="mono small" title="{{ a.description }}">{{ a.alert_id }}</td><td>{{ badge(a.rule, 'info') }}</td><td>{{ badge(a.severity.value, a.severity.value) }}</td>
           <td class="mono">{{ a.ip }}</td><td>{{ a.user or "—" }}</td><td class="mono">{{ a.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
           <td>{% if a.alert_id in converted %}
                 <a class="link" href="{{ url_for('incident', incident_id=converted[a.alert_id]) }}">{{ converted[a.alert_id] }}</a>
               {% else %}
-                <form method="post" action="{{ url_for('convertir', alert_id=a.alert_id) }}">{{ csrf() }}
+                <form method="post" action="{{ url_for('convertir', alert_id=a.alert_id) }}" data-confirm="Créer un incident OPEN à partir de cette alerte ?">{{ csrf() }}
                   <button class="btn btn-small" type="submit">Créer l'incident</button></form>
               {% endif %}</td></tr>
     {% endfor %}
     </tbody>
   </table></div>
+  {% elif total %}
+  <p class="empty">Aucune alerte ne correspond aux filtres.</p>
   {% else %}
-  <p class="empty">Aucune alerte enregistrée. Ouvrez <a class="link" href="{{ url_for('analyse') }}">Analyse SSH</a> puis « Enregistrer les alertes ».</p>
+  <p class="empty">Aucune alerte enregistrée pour ce jeu. Ouvrez <a class="link" href="{{ url_for('analyse') }}">Analyse SSH</a>,
+    lancez l'analyse puis « Enregistrer les alertes ».</p>
   {% endif %}
 </article>
 {% endblock %}
