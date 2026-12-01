@@ -1,0 +1,34 @@
+OK  migration v1.1 exécutée une seule fois (3 redémarrages, 6 requêtes) — 1 entrée(s)
+OK  alertes v1.1 conservées sans doublon
+OK  incident v1.1 conservé
+OK  fichiers v1.1 d'origine intacts
+OK  alertes v1.1 visibles dans l'interface
+OK  nouvelle analyse sur données migrées : 0 doublon — 0 nouvelle(s) enregistrée(s), 4 au total
+OK  alerte migrée toujours liée à INC-0001
+OK  isolation : jeu inédit sans incident de la démo
+OK  isolation : alertes disjointes démo / inédit — 4 / 2
+OK  remplacement → résultats précédents non présentés comme actuels
+OK  remplacement d'un fichier source → nouveau dossier de résultats, anciens conservés — ['import-4b2da967', 'import-895e8d93']
+OK  nouvelle analyse sur le fichier remplacé
+OK  retour au fichier d'origine → résultats d'origine retrouvés
+OK  analyse obsolète après modification du journal source
+OK  enregistrement refusé tant que l'analyse est obsolète
+OK  import refusé : a.log 1048577 o
+OK  import refusé : a.log 3145728 o
+OK  import refusé : a.php 8 o
+OK  import refusé : a.log 3 o
+OK  aucun fichier refusé conservé
+OK  import sans jeton CSRF → 400
+OK  route ordinaire > 16 Kio → 413
+OK  persistance après redémarrage : tableau de bord identique
+OK  30 pages parcourues : liens, boutons, actions POST, libellés de formulaire
+OK  performance : chaque page < 300 ms (client de test) — max 90 ms (/sources), médiane 40 ms
+OK  performance : actualisation complète < 1 s — 116 ms
+OK  formulaire jeu inconnu → 400
+OK  transition interdite refusée (formulaire)
+OK  erreurs HTTP : 404 page Sentinel
+OK  erreurs HTTP : 405 page Sentinel
+OK  après suppression de out/web : démarrage propre (jeu de démo, vide)
+OK  restauration de out/web : historique identique
+
+32 contrôle(s) réussi(s), 0 échec(s)

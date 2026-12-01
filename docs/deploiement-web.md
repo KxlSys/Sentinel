@@ -23,7 +23,7 @@ ressource externe : l'interface fonctionne hors ligne.
 ```bash
 cd ~/projects/Sentinel
 git fetch --tags origin
-git checkout v1.2.0            # après validation et publication ; avant : la branche feature/interactive-web
+git checkout v1.2.0            # version publiée
 python3 -m venv .venv          # si l'environnement n'existe pas encore
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m unittest discover -s tests   # attendu : 214 tests, tous réussis
@@ -139,6 +139,10 @@ uniquement) et `python3 main.py --version` (la ligne de commande fonctionne touj
 Arrêter (§ 5), `git checkout v1.1.0`, relancer (§ 4). La v1.1 relit `out/web/alerts.json`, `incidents.json` et
 `parametres.json`, conservés intacts par la reprise ; les données créées avec la v1.2 restent dans
 `out/web/jeux/`, `imports/` et `historique.json`, ignorées par la v1.1.
+
+La reprise des données v1.1 n'a lieu **qu'une fois** (c'est ce qui évite les doublons) : ce qui serait saisi
+dans la v1.1 après un retour arrière n'est pas recopié en revenant à la v1.2. Pour un essai de retour arrière,
+restaurer plutôt la sauvegarde de `out/web/` faite au § 2.
 
 ## 8. Limites
 

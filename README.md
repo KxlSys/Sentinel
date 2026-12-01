@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/KxlSys/Sentinel/actions/workflows/ci.yml/badge.svg)](https://github.com/KxlSys/Sentinel/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-39c5cf)
-![Version](https://img.shields.io/badge/version-1.1.0%20(1.2.0%20en%20pr%C3%A9paration)-39c5cf)
+![Version](https://img.shields.io/badge/version-1.2.0-39c5cf)
 ![Dépendances](https://img.shields.io/badge/d%C3%A9pendances-aucune-3fb950)
 
 **Outil de cybersécurité en ligne de commande** : supervision simulée d'un parc de serveurs, détection
@@ -178,7 +178,7 @@ web reprend les mêmes traitements : tableau de bord, inventaire, supervision, a
 rapports et réglages R1 / R2. Thème sombre, graphiques SVG, affichage adapté aux smartphones, aucune
 ressource externe. Ses données sont séparées de celles de la CLI (`out/web/`).
 
-**v1.2 (en préparation)** : import sécurisé de fichiers fictifs (inventaire, scénario, journal SSH) avec
+**v1.2** : import sécurisé de fichiers fictifs (inventaire, scénario, journal SSH) avec
 validation et aperçu, sélecteur de jeu de données (démonstration, inédites, importées) aux résultats isolés,
 supervision et analyse à la demande horodatées, actions rapides, historique des opérations, filtres et
 recherche. Démonstration complète possible **depuis le navigateur seul** : voir le

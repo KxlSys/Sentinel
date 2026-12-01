@@ -21,7 +21,7 @@ pages et chiffres réels, filtre, actions, CSRF, transitions, identifiants incon
 valides et invalides, fichier de réglages corrompu, pages d'erreur 400 / 403 / 404 / 405 / 500, en-têtes
 de sécurité, isolation des données web). Avec Flask : 189 réussis. Sans Flask : 174 réussis, 15 ignorés.
 
-**Version 1.2.0 (en préparation)** : 214 tests — les 15 tests web sont adaptés au nouveau fonctionnement (résultats rangés par jeu de données, analyse puis enregistrement en deux temps) et 25 sont ajoutés (détail en § 2 bis). Avec Flask : 214 réussis. Sans Flask : 174 réussis, 40 ignorés.
+**Version 1.2.0** : 214 tests — les 15 tests web sont adaptés au nouveau fonctionnement (résultats rangés par jeu de données, analyse puis enregistrement en deux temps) et 25 sont ajoutés (détail en § 2 bis). Avec Flask : 214 réussis. Sans Flask : 174 réussis, 40 ignorés.
 
 | Fichier | Nb | Ce qui est testé |
 |---|---|---|
@@ -88,6 +88,7 @@ Fiche officielle S3 : [`sentinel-crash-test.md`](sentinel-crash-test.md) — 10 
 | 30/11/2026 | `feature/core` (`4ce0ed4`) | Windows 11 / 3.13.14 et CI 12/12 | 173 OK, 2 ignorés | Claude (IA) |
 | 30/11/2026 | **v1.0.0** | Windows 11 / 3.13.14 et CI | 174 OK | Claude (IA) |
 | 01/12/2026 | `feature/interactive-web` (v1.2.0.dev0) | Windows 11 / 3.13.14, avec et sans Flask | 214 OK (sans Flask : 174 OK, 40 ignorés) | Claude (IA) |
+| 01/12/2026 | **v1.2.0** (contrôles de livraison, `docs/audit-v1.2.md`) | Windows 11 / 3.13.14 et CI 6/6 | 214 OK, 32/32 contrôles | Claude (IA) |
 | 01/12/2026 | démonstration navigateur v1.2 (15 étapes) | Chrome sans interface + waitress, redémarrage réel | 15/15, aucune erreur JS ni CSP | Claude (IA) |
 
 Aucune exécution par un membre de l'équipe n'est encore consignée.

@@ -148,7 +148,7 @@ l'essai (`incidents --show 1` refusait le numéro court) a été corrigé avant 
   redémarrage réel du serveur, captures réelles, documentation. Défauts trouvés pendant la démonstration et
   corrigés : requête favicon en 404, sélecteur de jeu non réinitialisé après actualisation ciblée, colonnes
   de graphique démesurées avec une seule exécution, libellés « le inventaire » / « journal ssh ».
-- **Muse IA** : déploiement et recette sur le serveur de l'équipe, après validation (non réalisés à ce jour).
+- **Muse IA** : déploiement et recette sur le serveur de l'équipe, après validation de la publication (non réalisés au moment de la publication).
 - Pas de vérification humaine consignée.
 
 ## 9. Phases suivantes

@@ -1,10 +1,9 @@
 # Journal des modifications
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
-Version actuelle : **1.1.0** (Web Edition : interface web facultative ; la CLI reste l'interface obligatoire).
-Version en préparation : **1.2.0** (Interactive Web Edition), branche `feature/interactive-web`, non publiée.
+Version actuelle : **1.2.0** (Interactive Web Edition : interface web facultative et interactive ; la CLI reste l'interface obligatoire).
 
-## [1.2.0] — non publiée (Interactive Web Edition)
+## [1.2.0] — 2026-12-01 (Interactive Web Edition)
 
 ### Ajouté
 - **Sources de données** : import sécurisé depuis le navigateur (zone de dépôt + sélecteur de fichier) d'un
@@ -37,6 +36,13 @@ Version en préparation : **1.2.0** (Interactive Web Edition), branche `feature/
 - Écritures web sérialisées par un verrou (plusieurs fils waitress) ; limite de requête de 16 Kio conservée,
   sauf la route d'import (1 Mio + enveloppe).
 - Données web v1.1 (`out/web/*.json`) **copiées** une fois dans le jeu de démonstration ; originaux conservés.
+
+### Qualification avant publication
+- 214 tests réussis (sans Flask : 174 réussis, 40 ignorés) ; CI 6/6 (Ubuntu et Windows, Python 3.11 à 3.13).
+- Démonstration en 15 étapes dans Chrome avec redémarrage réel du serveur : 15/15, aucune erreur JS ni CSP.
+- 32 contrôles de livraison (migration v1.1 répétée, isolation, obsolescence, imports, persistance, liens et
+  boutons, libellés de formulaires, performance, sauvegarde / restauration) : voir `docs/audit-v1.2.md`.
+- OSV : aucune vulnérabilité connue sur les 8 paquets installés.
 
 ### Inchangé
 - Moteur `src/` et ligne de commande : aucune modification fonctionnelle (seul le numéro de version change) ;
