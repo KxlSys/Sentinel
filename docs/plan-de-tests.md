@@ -92,5 +92,6 @@ Fiche officielle S3 : [`sentinel-crash-test.md`](sentinel-crash-test.md) — 10 
 | 01/12/2026 | `feature/interactive-web` (v1.2.0.dev0) | Windows 11 / 3.13.14, avec et sans Flask | 214 OK (sans Flask : 174 OK, 40 ignorés) | Claude (IA) |
 | 01/12/2026 | **v1.2.0** (contrôles de livraison, `docs/audit-v1.2.md`) | Windows 11 / 3.13.14 et CI 6/6 | 214 OK, 32/32 contrôles | Claude (IA) |
 | 01/12/2026 | démonstration navigateur v1.2 (15 étapes) | Chrome sans interface + waitress, redémarrage réel | 15/15, aucune erreur JS ni CSP | Claude (IA) |
+| 05/12/2026 | **v1.2.1** préparée (`b8a60e6`, PR #7) | Windows 11 / 3.13, avec et sans Flask, et CI 12/12 | 223 OK (sans Flask : 180 OK, 43 ignorés), avec `discover -s tests` et `python -m unittest` ; Crash Test 10/10 ; données inédites 6/6 ; corrections 12/12 ; contrôles de livraison 32/32 ; waitress 127.0.0.1 : pages 200, import « ² » → anomalie, `INC-ABC` → 400 | Claude (IA) |
 
 Aucune exécution par un membre de l'équipe n'est encore consignée.
