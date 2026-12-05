@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import tempfile
 import unittest
@@ -116,6 +117,23 @@ class PersistenceTest(TempTestCase):
         with self.assertRaises(PersistenceError):
             inc.load_incidents(path)
         self.assertEqual(path.read_text(encoding="utf-8"), '{"version": 1, "incidents": [')
+
+    def test_t27c_malformed_incident_id_is_reported_and_never_overwritten(self):
+        """ANO-AUDIT-003 : « INC-ABC » faisait planter la création suivante (int("ABC")).
+        Choix documenté : le fichier entier est signalé illisible, jamais modifié ni vidé."""
+        incidents = []
+        inc.create_incident_from_alert(incidents, alert(), NOW)
+        modele = inc.incident_to_dict(incidents[0])
+        for bad_id in ("INC-ABC", "INC-", "INC-²", "ABC-0001", "INC-0001 ", 1):
+            with self.subTest(incident_id=bad_id):
+                path = self.folder / "incidents.json"
+                path.write_text(json.dumps({"version": 1, "incidents": [{**modele, "incident_id": bad_id}]}),
+                                encoding="utf-8")
+                avant = path.read_bytes()
+                with self.assertRaises(PersistenceError) as ctx:
+                    inc.load_incidents(path)
+                self.assertIn("identifiant d'incident invalide", str(ctx.exception))
+                self.assertEqual(path.read_bytes(), avant)
 
     def test_failed_write_keeps_old_file_and_leaves_no_temp_file(self):
         path = self.folder / "data.json"

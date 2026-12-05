@@ -156,9 +156,15 @@ def incident_to_dict(incident: Incident) -> dict[str, Any]:
 
 
 def incident_from_dict(data: dict[str, Any]) -> Incident:
+    incident_id = data["incident_id"]
+    # Format attendu « INC-<chiffres 0-9> » : sinon le numéro suivant ne peut pas être calculé
+    # (int("ABC")). L'appelant (_load_list) signale alors le fichier, sans le modifier (ANO-AUDIT-003).
+    numero = incident_id[4:] if isinstance(incident_id, str) and incident_id.startswith("INC-") else ""
+    if not (numero.isascii() and numero.isdigit()):
+        raise ValueError(f"identifiant d'incident invalide : {incident_id!r} (format attendu : INC-0001)")
     history = [StatusChange(IncidentStatus(c["from"]) if c["from"] else None, IncidentStatus(c["to"]),
                             datetime.fromisoformat(c["at"]), c.get("comment", "")) for c in data["history"]]
-    return Incident(data["incident_id"], data["description"], Severity(data["severity"]),
+    return Incident(incident_id, data["description"], Severity(data["severity"]),
                     IncidentStatus(data["status"]), datetime.fromisoformat(data["created_at"]),
                     datetime.fromisoformat(data["updated_at"]), data.get("alert_id"), history)
 

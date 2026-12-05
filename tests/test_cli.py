@@ -288,6 +288,21 @@ class EndToEndTest(unittest.TestCase):
                 self.assertNotIn("inattendue", err)
                 self.assertRegex(err, "(alerte|incident) inconnue? : ²")
 
+    def test_malformed_incident_id_gives_clear_error_and_keeps_file(self):
+        """ANO-AUDIT-003 : identifiant « INC-ABC » dans incidents.json."""
+        self.cmd("analyze")
+        self.cmd("incidents", "--convert", "1")
+        path = self.folder / "out" / "incidents.json"
+        path.write_text(path.read_text(encoding="utf-8").replace("INC-0001", "INC-ABC"), encoding="utf-8")
+        avant = path.read_bytes()
+        for args in (("--convert", "2"), ("--show", "INC-ABC"), ()):
+            with self.subTest(args=args):
+                code, _, err = self.cmd("incidents", *args)
+                self.assertEqual(code, cli.EXIT_ERROR)
+                self.assertNotIn("inattendue", err)
+                self.assertIn("identifiant d'incident invalide", err)
+        self.assertEqual(path.read_bytes(), avant)  # rien n'est supprimé ni écrasé
+
     def test_report_creates_three_files(self):
         self.cmd("analyze")
         code, out, _ = self.cmd("report")

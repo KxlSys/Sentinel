@@ -539,6 +539,19 @@ class ErrorPagesTest(WebTestCase):
         self.assertNotIn("détail interne", body)
         self.assertNotIn("Traceback", body)
 
+    def test_malformed_incident_id_gives_clear_error(self):
+        """ANO-AUDIT-003 : pas d'erreur 500, fichier jamais modifié."""
+        fichier = self.resultats("demo", "incidents.json")
+        fichier.parent.mkdir(parents=True, exist_ok=True)
+        fichier.write_text(json.dumps({"version": 1, "incidents": [{
+            "incident_id": "INC-ABC", "alert_id": None, "description": "test", "severity": "HIGH",
+            "status": "OPEN", "created_at": "2026-12-01T10:00:00+01:00", "updated_at": "2026-12-01T10:00:00+01:00",
+            "history": [{"from": None, "to": "OPEN", "at": "2026-12-01T10:00:00+01:00", "comment": "création"}]}]}),
+            encoding="utf-8")
+        avant = fichier.read_bytes()
+        page = self.get("/incidents", code=400)
+        self.assertIn("identifiant d'incident invalide", page)
+        self.assertEqual(fichier.read_bytes(), avant)
 
 class SettingsTest(WebTestCase):
     FORM = {"r1_enabled": "on", "r1_threshold": "7", "r1_window": "10", "r1_severity": "HIGH",
@@ -571,6 +584,7 @@ class SettingsTest(WebTestCase):
         self.assertIn("illisible", page)
         self.assertIn("parametres.json", page)
         self.assertEqual(self.resultats("demo", "parametres.json").read_text(encoding="utf-8"), "{")  # jamais écrasé
+
 
 
 if __name__ == "__main__":
