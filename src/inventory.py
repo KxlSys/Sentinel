@@ -207,7 +207,9 @@ def _to_int(value: Any) -> int | None:
         return None
     if isinstance(value, int):
         return value
-    if isinstance(value, str) and value.strip().isdigit():
+    # isascii() : « ² » ou « ٣ » passent isdigit() mais ne sont pas des ports écrits en chiffres
+    # 0-9 ; int("²") lèverait ValueError et bloquerait tout l'inventaire (ANO-AUDIT-002).
+    if isinstance(value, str) and value.strip().isascii() and value.strip().isdigit():
         return int(value.strip())
     return None
 

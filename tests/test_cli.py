@@ -278,6 +278,16 @@ class EndToEndTest(unittest.TestCase):
         self.assertEqual(code, cli.EXIT_ERROR)
         self.assertIn("incident inconnu", err)
 
+    def test_unicode_digit_reference_gives_clear_error(self):
+        """ANO-AUDIT-002 : « ² » passe isdigit() mais int() le refuse ; erreur claire, code 1."""
+        self.cmd("analyze")
+        for args in (("--convert", "²"), ("--show", "²"), ("--status", "²", "IN_PROGRESS")):
+            with self.subTest(args=args):
+                code, _, err = self.cmd("incidents", *args)
+                self.assertEqual(code, cli.EXIT_ERROR)
+                self.assertNotIn("inattendue", err)
+                self.assertRegex(err, "(alerte|incident) inconnue? : ²")
+
     def test_report_creates_three_files(self):
         self.cmd("analyze")
         code, out, _ = self.cmd("report")
