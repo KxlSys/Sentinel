@@ -107,6 +107,23 @@ class ArchitectureTest(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertEqual((proc.stdout, proc.stderr), ("", ""))
 
+    def test_discovery_from_root_works_without_flask(self):
+        """ANO-AUDIT-001 : « python -m unittest » (découverte depuis la racine) ne doit pas
+        échouer à l'import du paquet web quand Flask est absent. Flask est masqué ici
+        (sys.modules['flask'] = None) pour simuler un poste sans l'interface web."""
+        script = (
+            "import sys, unittest\n"
+            "sys.modules['flask'] = None\n"
+            "import web\n"
+            "loader = unittest.TestLoader()\n"
+            "loader.discover('.', top_level_dir='.')\n"
+            "print(len(loader.errors))\n"
+            "for erreur in loader.errors: print(erreur)\n"
+        )
+        proc = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, cwd=ROOT, timeout=120)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(proc.stdout.strip(), "0", proc.stdout)
+
     def test_main_runs_only_under_name_guard(self):
         tree = ast.parse((ROOT / "main.py").read_text(encoding="utf-8"))
         top_level_calls = [node for node in tree.body if isinstance(node, ast.Expr) and isinstance(node.value, ast.Call)]
