@@ -23,7 +23,8 @@
 | **v1.0.0** | `v1.0.0` → `bcb2f15` (fusion PR #3, 30/11) | **CLI** complète : F1-F6, 174 tests | publiée (tag + release) |
 | **v1.1.0** | `v1.1.0` → `178d91e` (fusion PR #4, 30/11) | + **interface web** Flask (lecture et actions de base) ; 189 tests | publiée |
 | **v1.2.0** | `v1.2.0` → `60ff185` (fusion PR #5, 01/12) | + web **interactif** : import, jeux de données, exécutions à la demande, historique ; 214 tests | publiée ; **version actuelle de `main`** |
-| (travail en cours) | branche `docs/preparation-soutenance` | ces fiches pédagogiques, aucun code modifié | non fusionnée (PR à décider par l'équipe) |
+| (fiches) | branche `docs/preparation-soutenance` | ces fiches pédagogiques, aucun code modifié | fusionnée dans `main` (PR #6, `0a496c2`) |
+| **v1.2.1** (préparée) | branche `fix/pre-soutenance-robustness` | correctifs ANO-AUDIT-001 à 003, 223 tests ; aucune nouvelle fonctionnalité | PR ouverte, **non fusionnée** ; tag **non créé** (en attente de validation) |
 
 PR antérieures : #1 (fondations), #2 (fonctionnalités F1-F6). Les commits sont enregistrés sous l'identité Git du
 compte propriétaire du dépôt et ont été **produits par l'assistant IA** sur instruction de l'équipe (voir
@@ -33,7 +34,7 @@ des commits a posteriori : les contributions humaines se déclarent dans le jour
 ### 1.3 CI
 
 Matrice : `ubuntu-latest` et `windows-latest` × Python 3.11, 3.12, 3.13 = **6 jobs**. Chaque job : compilation
-(`compileall`), tests **sans** dépendance (40 tests web ignorés), installation de `requirements.txt`, tests **avec** Flask.
+(`compileall`), tests **sans** dépendance (43 tests web ignorés en v1.2.1), installation de `requirements.txt`, tests **avec** Flask.
 
 ### 1.4 Commandes utiles
 
@@ -63,17 +64,17 @@ publié, et ne jamais faire de `push --force`.
 
 ## Partie 2 — Tests
 
-### 2.1 Résultats réels (exécutés pendant l'audit, Windows 11, Python 3.13.14)
+### 2.1 Résultats réels (v1.2.1, Windows 11, Python 3.13)
 
 | Commande | Environnement | Résultat |
 |---|---|---|
-| `python -m unittest discover -s tests` | `.venv` avec Flask 3.1.3 | **Ran 214 tests — OK** |
-| `python -m unittest discover -s tests` | Python seul (sans Flask) | **Ran 214 tests — OK (skipped=40)** → 174 réussis |
-| `python -m unittest` (sans `discover -s tests`) | Python seul | **1 erreur** d'import du paquet `web` → ANO-AUDIT-001 (§6) |
+| `python -m unittest discover -s tests` | `.venv` avec Flask 3.1.3 | **Ran 223 tests — OK** |
+| `python -m unittest discover -s tests` | Python seul (sans Flask) | **Ran 223 tests — OK (skipped=43)** → 180 réussis |
+| `python -m unittest` (sans `discover -s tests`) | Python seul / `.venv` | **Ran 223 tests — OK (skipped=43)** / **OK** (en v1.2.0 : 1 erreur, ANO-AUDIT-001, §3) |
 
-Répartition (comptée avec le chargeur `unittest`) : `test_affichage` 20 · `test_architecture` 10 · `test_cli` 33 ·
-`test_config` 28 · `test_incidents` 16 · `test_inventory` 20 · `test_logs` 26 · `test_models` 4 · `test_rapports` 6 ·
-`test_supervision` 11 · `test_web` 40 = **214**.
+Répartition (comptée avec le chargeur `unittest`) : `test_affichage` 20 · `test_architecture` 11 · `test_cli` 35 ·
+`test_config` 28 · `test_incidents` 17 · `test_inventory` 22 · `test_logs` 26 · `test_models` 4 · `test_rapports` 6 ·
+`test_supervision` 11 · `test_web` 43 = **223** (v1.2.0 : 214).
 
 ### 2.2 Les 6 types de tests (support S3 §3 + intégration)
 
@@ -134,13 +135,15 @@ chaque membre doit refaire au moins les cas de son module et compléter la ligne
 
 Détail : `docs/journal-anomalies.md` (l. 164-183).
 
-### 2.7 Anomalies trouvées pendant cet audit (non corrigées, en attente de validation)
+### 2.7 Anomalies trouvées pendant cet audit (corrigées en v1.2.1)
 
-| Id | Reproduction | Correction proposée | Retest |
+| Id | Reproduction | Correction | Retest |
 |---|---|---|---|
-| ANO-AUDIT-002 | port CSV `²` → tout l'inventaire échoue | `isascii() and isdigit()` (fiche 02 §9) | **fait sur une copie du dépôt** : nouveau test en échec avant, réussi après ; 215 tests OK avec et sans Flask |
-| ANO-AUDIT-003 | `INC-ABC` dans `incidents.json` → conversion impossible | regex `INC-(\d+)` (fiche 05 §9) | à faire après validation |
-| ANO-AUDIT-001 | voir ci-dessous | — | — |
+| ANO-AUDIT-001 | `python -m unittest` sans Flask → 1 erreur | `web.create_app` importe Flask à l'appel (§3) | `test_discovery_from_root_works_without_flask` : échec avant, réussi après |
+| ANO-AUDIT-002 | port CSV `²` → tout l'inventaire échoue | `isascii() and isdigit()` (fiche 02 §9) | 5 tests : échec avant, réussis après |
+| ANO-AUDIT-003 | `INC-ABC` dans `incidents.json` → conversion impossible | format vérifié au chargement → fichier « illisible », jamais modifié (fiche 05 §9) | 3 tests : échec avant, réussis après |
+
+Suite complète après les trois corrections : 223 tests OK avec Flask ; 180 OK + 43 ignorés sans Flask.
 
 ## 3. ANO-AUDIT-001 — `python -m unittest` sans Flask
 
@@ -150,12 +153,13 @@ Détail : `docs/journal-anomalies.md` (l. 164-183).
 | Obtenu | `Ran 215 tests … FAILED (errors=1, skipped=40)` : `ImportError: Failed to import test module: web … No module named 'flask'` |
 | Cause | sans `-s tests`, la découverte parcourt aussi le paquet `web/` (il contient `__init__.py`) et l'importe |
 | Impact | faible : la commande **documentée** (`discover -s tests`, README l. 143, CI) fonctionne ; mais un enseignant qui tape la commande courte sur un PC sans Flask verrait « FAILED » |
-| Contournement immédiat | toujours taper `python -m unittest discover -s tests -v` |
-| Correction proposée (à valider) | soit documenter la commande longue partout (déjà le cas, sauf `docs/guide-demo-assr.md` qui cite `python -m unittest -v`) ; soit ajouter `pattern`/`load_tests` pour que la découverte racine ignore `web/` |
+| Correction (v1.2.1) | `web/__init__.py` : `create_app` importe Flask **au moment de l'appel**, plus à l'import du paquet. La CLI reste sans dépendance ; une vraie erreur d'import d'un module de test reste signalée (vérifié avec un module volontairement cassé) |
+| Test de non-régression | `test_architecture.ArchitectureTest.test_discovery_from_root_works_without_flask` (Flask masqué : 0 erreur de découverte) |
+| Résultat | `python -m unittest` : 223 tests, OK (43 ignorés sans Flask) ; `discover -s tests` reste la commande recommandée |
 
 ## 4. Check-list
 
-- [ ] Je sais dire ce qu'il y a dans v1.0.0, v1.1.0 et v1.2.0, et laquelle est sur `main`.
+- [ ] Je sais dire ce qu'il y a dans v1.0.0, v1.1.0, v1.2.0 et la v1.2.1 préparée, et laquelle est sur `main`.
 - [ ] Je sais restaurer une ancienne version sans toucher à `main`.
 - [ ] Je tape **toujours** `python -m unittest discover -s tests -v`.
 - [ ] Je sais lancer **un** test et l'expliquer (structure, données, assertion).
