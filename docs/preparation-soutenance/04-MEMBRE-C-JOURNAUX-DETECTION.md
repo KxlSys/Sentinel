@@ -20,7 +20,7 @@ C sait :
 | `src/logs.py` | lecture, statistiques, R1, R2 |
 | `src/models.py` | `SshEventType` (l. 42), `RuleConfig` (l. 186), `SshEvent` (l. 196), `LogParseResult` (l. 216), `FailureStats` (l. 231), `Alert` (l. 244) |
 | `src/commandes.py` | `run_analyze` (l. 124) : analyse, fusion et sauvegarde des alertes, affichage |
-| `src/incidents.py` | `merge_alerts` (l. 67), `_same_alert` (l. 189) : déduplication des alertes (partagé avec D) |
+| `src/incidents.py` | `merge_alerts` (l. 67), `_same_alert` (l. 195) : déduplication des alertes (partagé avec D) |
 | `data/ssh.log`, `donnees_inedites/auth.log`, `donnees_inedites/vide.log` | journaux fictifs |
 | `docs/formats-donnees.md` §5, `docs/contracts.md` §8 | formats reconnus, méthode de déduplication |
 | `tests/test_logs.py` | 26 tests |
@@ -42,7 +42,7 @@ C sait :
 
 ## 4. Extraits de code commentés
 
-> Extraits de code : copiés du dépôt (v1.2.0) ; `...` signale une partie coupée. Toujours relire le passage complet dans le fichier.
+> Extraits de code : copiés du dépôt (v1.2.1) ; `...` signale une partie coupée. Toujours relire le passage complet dans le fichier.
 
 ### 4.1 Les formats reconnus (`logs.py`, l. 28-38)
 
@@ -185,7 +185,7 @@ for success in (e for e in events if e.event_type is SshEventType.SUCCESS):
   11:12) → **pas d'alerte** = le contre-exemple du CDC §11. Avec N = 2 dans le JSON, `alice` déclenche R2
   (vérifié pendant l'audit : 3 alertes au lieu de 2), **sans modifier le code**.
 
-### 4.7 Pas de doublon à la 2e analyse (`incidents.py`, l. 67-80 et 189-193)
+### 4.7 Pas de doublon à la 2e analyse (`incidents.py`, l. 67-80 et 195-199)
 
 ```python
 def _same_alert(alert: Alert, known: Alert) -> bool:

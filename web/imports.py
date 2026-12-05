@@ -77,9 +77,14 @@ def importer(root: Path, type_fichier: str, nom_envoye: str, contenu: bytes) -> 
         dossier_fichiers.mkdir(parents=True, exist_ok=True)
         chemin = dossier_fichiers / nom_stocke
         chemin.write_bytes(contenu)
+        try:
+            validation = _valider(type_fichier, chemin, nom)
+        except Exception:  # erreur imprévue : ne pas laisser de fichier orphelin, puis la signaler
+            chemin.unlink(missing_ok=True)
+            raise
         entree = {"id": identifiant, "type": type_fichier, "nom": nom, "taille": len(contenu),
                   "importe_le": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                  "fichier": nom_stocke, **_valider(type_fichier, chemin, nom)}
+                  "fichier": nom_stocke, **validation}
         if entree["statut"] == "rejeté":
             chemin.unlink(missing_ok=True)  # un fichier invalide n'est pas conservé
             entree["fichier"] = None

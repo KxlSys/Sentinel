@@ -11,7 +11,7 @@ sur une copie de `donnees_inedites/`. Les dates « Créé le » dépendent du mo
 
 | Quand | Action | Qui |
 |---|---|---|
-| Veille | `git switch main && git pull` ; `python main.py --version` → `ASSR Sentinel 1.2.0` | A |
+| Veille | `git switch main && git pull` ; `python main.py --version` → la version présentée (`ASSR Sentinel 1.2.1` si la PR des correctifs est fusionnée, sinon `1.2.0`) | A |
 | Veille | `python -m unittest discover -s tests -v` → OK | chacun sur son PC |
 | Veille | répétition complète chronométrée (2 fois) | tous |
 | Veille | copie du projet sur clé USB **et** sur un 2e PC (secours) | D |
@@ -99,7 +99,7 @@ python -m unittest tests.test_inventory.ValidationTest.test_t03b_invalid_first_o
 python -m unittest tests.test_supervision.RulesTest.test_t11b_same_time_contradictory_results_keep_the_worst -v      # B
 python -m unittest tests.test_logs.R1Test.test_t18a_exact_window_is_included -v                                       # C
 python -m unittest tests.test_incidents.PersistenceTest.test_failed_write_keeps_old_file_and_leaves_no_temp_file -v  # D
-python -m unittest discover -s tests -v                                                                               # tous : 214 tests
+python -m unittest discover -s tests -v                                                                               # tous : 223 tests (v1.2.1)
 ```
 
 ## 3. Cas limites à montrer si le jury le demande
@@ -138,7 +138,7 @@ Dire : « C'est une extension facultative qui appelle le même moteur. »
 
 ## 7. Check-list juste avant de commencer
 
-- [ ] `python main.py --version` → 1.2.0
+- [ ] `python main.py --version` → version présentée (1.2.1 après fusion des correctifs)
 - [ ] `out/inedit/` supprimé ; `git status` propre
 - [ ] seuil R2 = 3
 - [ ] terminal à la racine du projet, police lisible

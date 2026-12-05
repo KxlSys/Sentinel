@@ -256,7 +256,7 @@ def _find_alert(alerts: list[Alert], incidents: list[Incident], ref: str) -> Ale
             return alert
     converted = {i.alert_id for i in incidents}
     pending = [a for a in alerts if a.alert_id not in converted]
-    if ref.isdigit() and 1 <= int(ref) <= len(pending):
+    if ref.isascii() and ref.isdigit() and 1 <= int(ref) <= len(pending):  # « ² » : ANO-AUDIT-002
         return pending[int(ref) - 1]
     raise AlertNotFoundError(f"alerte inconnue : {ref or '(vide)'}")
 
@@ -264,7 +264,7 @@ def _find_alert(alerts: list[Alert], incidents: list[Incident], ref: str) -> Ale
 def _incident_id(ref: str) -> str:
     """Accepte « INC-0003 », « inc-0003 » ou simplement « 3 »."""
     ref = ref.strip()
-    return f"INC-{int(ref):04d}" if ref.isdigit() else ref
+    return f"INC-{int(ref):04d}" if ref.isascii() and ref.isdigit() else ref
 
 
 def _incident_detail(incident: Incident, color: bool = False) -> str:

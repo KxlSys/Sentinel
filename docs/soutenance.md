@@ -36,11 +36,11 @@ main.py ─► src/commandes.py ─► inventory · supervision · logs · incid
 Règles : les modules métier **renvoient des données** (aucun `print`) ; seul `commandes.py` affiche ;
 tout se règle dans `config.json` ; une donnée invalide devient une **anomalie** sans arrêter le programme.
 
-## Diapositive 3 — Inventaire et supervision *(Membre B, 2 min)*
+## Diapositive 3 — Inventaire et supervision *(Membre A puis Membre B, 2 min)*
 
-- Inventaire de démonstration : **3 machines valides, 6 anomalies** (doublon, IP `192.0.2.300`, port 70000,
-  nom manquant, machine sans service).
-- Supervision : **7 services — 4 UP, 2 DOWN, 1 ERROR — disponibilité 57 %**.
+- **Membre A — inventaire** : démonstration **3 machines valides, 6 anomalies** (doublon, IP `192.0.2.300`,
+  port 70000, nom manquant, machine sans service).
+- **Membre B — supervision** : **7 services — 4 UP, 2 DOWN, 1 ERROR — disponibilité 57 %**.
 - Règles : résultat le plus récent ; à date égale, le pire (ERROR > DOWN > UP) ; service sans résultat = ERROR.
 
 *Images : `captures/02-inventaire.svg`, `captures/03-supervision.svg`*
@@ -61,7 +61,8 @@ tout se règle dans `config.json` ; une donnée invalide devient une **anomalie*
 - Une alerte → au plus **un** incident ; transitions interdites refusées ; historique daté ; sauvegarde JSON
   atomique, retrouvée après redémarrage.
 - Rapports : `supervision.csv`, `alertes-incidents.json`, `resume.txt` (exemples dans `docs/exemples/`).
-- **174 tests automatisés, tous réussis**, dont **83 tests métier** ; CI : Ubuntu et Windows, Python 3.11 à 3.13.
+- **223 tests automatisés**, dont **86 tests métier** : tous réussis avec Flask ; sans Flask, 180 réussis et
+  43 ignorés (tests de l'interface web facultative). CI : Ubuntu et Windows, Python 3.11 à 3.13.
 - **Sentinel Crash Test : 10 / 10 OK**, rejoué sur un **jeu de données inédit** (autres machines, seuil R2 = 3).
 
 *Images : `captures/06-incident-detail.svg`, `captures/07-rapports.svg`*
@@ -69,8 +70,9 @@ tout se règle dans `config.json` ; une donnée invalide devient une **anomalie*
 ## Diapositive 6 — Démonstration, bilan et limites *(tous, 1 min + démo)*
 
 - **Bilan** : les 6 fonctionnalités obligatoires fonctionnent, sur des données jamais vues pendant le développement.
-- **Anomalie corrigée** : ANO-DEV-001 — un doublon dans un inventaire CSV faisait aussi disparaître la machine valide ;
-  corrigé, test de non-régression ajouté.
+- **Anomalies corrigées** : ANO-DEV-001 — un doublon dans un inventaire CSV faisait aussi disparaître la machine
+  valide ; ANO-AUDIT-001 à 003 (v1.2.1) — tests sans Flask, port « ² », identifiant `INC-ABC`. Chacune a son
+  test de non-régression.
 - **Limites** : supervision seulement simulée ; déduplication imparfaite par nature ; une seule instance qui écrit.
 - **IA** : utilisée et déclarée (`docs/transparence-ia.md`) ; chaque membre explique son code.
 

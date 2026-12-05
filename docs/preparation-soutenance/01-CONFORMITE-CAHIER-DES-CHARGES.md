@@ -1,6 +1,6 @@
 # 01 — Conformité au cahier des charges
 
-Version auditée : **1.2.0**, commit `60ff185`. Statuts : **CONFORME** / **PARTIELLEMENT CONFORME** /
+Version auditée : **1.2.0**, commit `60ff185` ; **mise à jour v1.2.1** (anomalies d'audit corrigées, références de lignes revues). Statuts : **CONFORME** / **PARTIELLEMENT CONFORME** /
 **NON CONFORME** / **NON APPLICABLE** / **NON VÉRIFIÉ**.
 « Preuve d'exécution » = commande **rejouée pendant l'audit** (05/12/2026) sur une copie des données
 (les sorties complètes sont dans `12-SCENARIO-DEMONSTRATION.md`).
@@ -16,7 +16,7 @@ valorisée au détriment du socle. » Toutes les preuves ci-dessous sont donc fa
 | Identifiant, nom, IPv4 valide, environnement production/test, services (nom, port, délai) | dataclasses `Machine`, `Service` ; validation | `src/models.py` `Service` (103), `Machine` (112) ; `inventory._validate` (127) | `test_t04_…`, `test_unknown_environment` | anomalie `INVALID_ENVIRONMENT` pour `preprod` | CONFORME |
 | Configuration JSON : seuils, chemins de sortie, options | `config.json` validé clé par clé | `src/config.py` `load_config` (73), `parse_config` (99) | `tests/test_config.py` (28 tests) | `--config donnees_inedites/config.json` | CONFORME |
 | Signaler doublons, IP invalides, ports hors 1–65535, champs manquants | codes `DUPLICATE_ID`, `INVALID_IP`, `INVALID_SERVICE`, `MISSING_FIELD` | `_validate` (141-172), `_parse_service` (188) | `test_t03_…`, `test_t04_…`, `test_t05_port_bounds`, `test_t06_…` | 6 anomalies listées (jeu inédit) | CONFORME |
-| Ignorer proprement les enregistrements invalides **sans interrompre** le traitement ; récapitulatif | `continue` après chaque rejet ; `format_anomalies` | `_validate` (134-176) ; `src/affichage.py` `format_anomalies` (173) | `test_t06_missing_field_rejects_machine_and_processing_continues` | 4 machines gardées, 6 rejetées | **CONFORME, avec réserve** : ANO-AUDIT-002 (un port `²` interrompt tout le chargement) |
+| Ignorer proprement les enregistrements invalides **sans interrompre** le traitement ; récapitulatif | `continue` après chaque rejet ; `format_anomalies` | `_validate` (134-176) ; `src/affichage.py` `format_anomalies` (173) | `test_t06_missing_field_rejects_machine_and_processing_continues`, `test_t05d_port_written_as_text_csv` | 4 machines gardées, 6 rejetées | CONFORME (réserve ANO-AUDIT-002 levée en v1.2.1) |
 | Lister et filtrer par environnement | `filter_by_environment` ; option `--environment` | `inventory.py` (71) ; `main.py` (102-104) | `test_filter_by_environment`, `test_inventory_accepts_environment_filter` | `inventory --environment test` → 1 machine | CONFORME |
 
 ## F2 — Supervision simulée (obligatoire)
@@ -57,7 +57,7 @@ valorisée au détriment du socle. » Toutes les preuves ci-dessous sont donc fa
 
 | Exigence | Réalisation | Fichier / fonction | Test | Preuve | Statut |
 |---|---|---|---|---|---|
-| Sauvegarder / recharger les incidents en JSON ; ne rien perdre | écriture atomique ; fichier corrompu jamais écrasé | `write_json_atomic` (31-46), `_load_list` (169-186) | `test_t27_incidents_survive_a_restart`, `test_t27b_…`, `test_failed_write_keeps_old_file_and_leaves_no_temp_file` | relance : INC-0001 relu avec son historique | CONFORME |
+| Sauvegarder / recharger les incidents en JSON ; ne rien perdre | écriture atomique ; fichier corrompu jamais écrasé | `write_json_atomic` (31-46), `_load_list` (175-192) | `test_t27_incidents_survive_a_restart`, `test_t27b_…`, `test_failed_write_keeps_old_file_and_leaves_no_temp_file` | relance : INC-0001 relu avec son historique | CONFORME |
 | Rapport CSV de supervision + JSON alertes/incidents | | `rapports.py` (18-48) | `test_t29_supervision_csv`, `test_t30_json_report` | `report` : 3 fichiers | CONFORME |
 | Résumé texte console : services indisponibles, IP suspectes, incidents ouverts, anomalies | `build_text_summary` | `rapports.py` (51-92) | `test_t30_text_summary` | résumé affiché (4 sur 7, 2 IP, 1 incident non résolu, 14 anomalies) | CONFORME |
 | Lancement répété : pas de doublon d'incidents | 1 incident max par alerte | `create_incident_from_alert` (102-104) | `test_t28_…` | 2e conversion refusée | CONFORME |
@@ -81,7 +81,7 @@ valorisée au détriment du socle. » Toutes les preuves ci-dessous sont donc fa
 | §3 | Données fictives, aucun secret | plages RFC 5737 / privées ; `test_demo_data_uses_documentation_ip_ranges_only` | CONFORME |
 | §3 | Fonctionne sans Internet | analyse, incidents, rapports : 100 % locaux | CONFORME |
 | §6 | Règles métier et cas limites (9 cas) | tous couverts : voir `docs/sentinel-crash-test.md` et tests T02-T28 | CONFORME |
-| §7 | Architecture minimale, ≥ 5 tests | arborescence respectée ; 214 tests | CONFORME |
+| §7 | Architecture minimale, ≥ 5 tests | arborescence respectée ; 223 tests (v1.2.1) | CONFORME |
 | §10 | Code, configuration d'exemple, données fictives | oui | CONFORME |
 | §10 | README (installation, commandes, scénarios, limites) | `README.md` (« Limites connues », l. 166) | CONFORME |
 | §10 | Documentation technique courte | `docs/documentation-technique.md` (99 lignes) | CONFORME |
@@ -105,5 +105,5 @@ valorisée au détriment du socle. » Toutes les preuves ci-dessous sont donc fa
 1. « La supervision est simulée, comme l'exige F2 ; le contrôle TCP réel est une extension facultative que
    nous n'avons pas faite. » (ne **jamais** dire qu'il existe).
 2. « Le web est une extension : la démonstration principale se fait en ligne de commande. »
-3. La réserve F1 (ANO-AUDIT-002) peut être présentée comme **anomalie trouvée en recette**, avec sa correction
-   proposée et le test qui la prouve (exigence du support S3 §5).
+3. ANO-AUDIT-002 (ancienne réserve F1) se présente comme **anomalie trouvée en recette puis corrigée**, avec le
+   test qui échouait avant et réussit après (exigence du support S3 §5).

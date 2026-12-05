@@ -1,7 +1,33 @@
 # Journal des modifications
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
-Version actuelle : **1.2.0** (Interactive Web Edition : interface web facultative et interactive ; la CLI reste l'interface obligatoire).
+Version actuelle : **1.2.1** (correctifs de robustesse avant soutenance ; la CLI reste l'interface obligatoire).
+
+## [1.2.1] — 2026-12-05 (correctifs avant soutenance — tag en attente de validation)
+
+Aucune nouvelle fonctionnalité ; aucune règle métier modifiée. Détail : `docs/journal-anomalies.md`.
+
+### Corrigé
+- **ANO-AUDIT-001** — `python -m unittest` lancé depuis la racine échouait sans Flask (import du paquet `web`).
+  `web.create_app` importe désormais Flask à l'appel ; la CLI reste sans dépendance. Les vraies erreurs
+  d'import de tests restent signalées.
+- **ANO-AUDIT-002** — un port écrit « ² » (chiffre Unicode accepté par `str.isdigit()` mais refusé par `int()`)
+  arrêtait tout l'inventaire (CLI : « erreur inattendue » ; web : erreur 500 et fichier importé orphelin).
+  Seuls les chiffres 0-9 sont acceptés : le service est rejeté avec l'anomalie `INVALID_SERVICE`, les autres
+  machines restent chargées. Même garde pour les références d'alerte / d'incident saisies (`--convert ²`) ;
+  l'import web supprime le fichier si une validation échoue de façon imprévue.
+- **ANO-AUDIT-003** — un identifiant d'incident mal formé (`INC-ABC`) dans `incidents.json` faisait échouer la
+  création suivante. Le fichier est désormais signalé illisible au chargement (format attendu `INC-<chiffres>`) :
+  rien n'est supprimé, écrasé ni renuméroté ; CLI : message clair et code 1 ; web : page d'erreur 400.
+
+### Tests
+- 9 tests de non-régression : **223 tests** (avec Flask : 223 réussis ; sans Flask : 180 réussis, 43 ignorés),
+  avec `python -m unittest` comme avec `python -m unittest discover -s tests`.
+
+### Documentation
+- Soutenance (`docs/soutenance.md`, PowerPoint) : diapositive 3 partagée entre les membres A (inventaire) et
+  B (supervision) ; nombres de tests mis à jour. README : macOS indiqué comme non vérifié.
+- Fiches de préparation `docs/preparation-soutenance/` alignées sur la v1.2.1.
 
 ## [1.2.0] — 2026-12-01 (Interactive Web Edition)
 

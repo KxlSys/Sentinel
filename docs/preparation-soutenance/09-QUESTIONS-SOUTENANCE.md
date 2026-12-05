@@ -61,7 +61,7 @@ dans le code » est une bonne réponse.
 **A10. Comment le programme évite-t-il les plantages non maîtrisés ?**
 - Oral : erreurs prévues = `SentinelError` avec message ; tout le reste est attrapé par un filet `except Exception` qui affiche un message sans trace.
 - Code : `main.py` l. 157-164 (menu) et 203-212 (commandes).
-- Exemple honnête : ANO-AUDIT-002 (`²`) est attrapée par ce filet → pas de trace, mais le chargement est interrompu : c'est une anomalie documentée.
+- Exemple honnête : en v1.2.0, ANO-AUDIT-002 (`²`) était attrapée par ce filet (pas de trace, mais chargement interrompu) ; corrigée en v1.2.1, elle donne maintenant une simple anomalie `INVALID_SERVICE`.
 
 ## B — Supervision
 
@@ -149,7 +149,7 @@ dans le code » est une bonne réponse.
 
 **C9. Une 2e analyse crée-t-elle des alertes en double ?**
 - Oral : non : identifiant d'alerte stable + fusion ; pour R1, une rafale qui partage un événement est reconnue.
-- Code : `logs._alert_id` l. 247 ; `incidents.merge_alerts` l. 67 et `_same_alert` l. 189.
+- Code : `logs._alert_id` l. 247 ; `incidents.merge_alerts` l. 67 et `_same_alert` l. 195.
 - Exemple : 2e `analyze` → « nouvelles alertes enregistrées : 0 ».
 
 **C10. Que fait l'analyse d'un fichier vide ?**
@@ -177,7 +177,7 @@ dans le code » est une bonne réponse.
 
 **D5. Montrez comment les données sont sauvegardées et rechargées.** ★
 - Oral : `save_incidents` écrit un JSON de façon atomique ; `load_incidents` le relit au lancement suivant.
-- Code : `incidents.py` l. 31-64, 147-163.
+- Code : `incidents.py` l. 31-64, 147-169.
 - Exemple : créer INC-0001, passer IN_PROGRESS, relancer, `--show 1`.
 
 **D6. Qu'est-ce qu'une écriture atomique ?**
@@ -186,11 +186,11 @@ dans le code » est une bonne réponse.
 
 **D7. Le fichier `incidents.json` est corrompu : que se passe-t-il ?**
 - Oral : `PersistenceError` avec un message, et le fichier n'est jamais écrasé.
-- Code : `incidents._load_list` l. 169-186 ; test `test_t27b_…`.
+- Code : `incidents._load_list` l. 175-192 ; test `test_t27b_…`.
 
 **D8. Comment les dates sont-elles stockées en JSON ?**
 - Oral : en texte ISO 8601 avec fuseau (`isoformat`), reconverties avec `fromisoformat`.
-- Code : `incidents.py` l. 147-163.
+- Code : `incidents.py` l. 147-169.
 
 **D9. Que contiennent les rapports ?**
 - Oral : `supervision.csv` (une ligne par service), `alertes-incidents.json` (résumé + listes), `resume.txt` (services indisponibles, IP suspectes, incidents non résolus, anomalies).
@@ -230,14 +230,14 @@ dans le code » est une bonne réponse.
 - Oral : oui, entièrement, CLI comme web local.
 
 **Q8. Combien de tests et comment les lancer ?**
-- Oral : 214 (174 moteur et CLI + 40 web) ; `python -m unittest discover -s tests -v` ; sans Flask, les 40 tests web sont ignorés.
+- Oral : 223 (180 moteur et CLI + 43 web) ; `python -m unittest discover -s tests -v` ; sans Flask, les 43 tests web sont ignorés.
 
 **Q9. Quelle anomalie avez-vous trouvée et corrigée ?**
-- Oral : ANO-DEV-001, le doublon d'identifiant en CSV : cause, correction (regroupement par 4 champs), test de non-régression.
+- Oral : ANO-DEV-001, le doublon d'identifiant en CSV : cause, correction (regroupement par 4 champs), test de non-régression. Puis, en v1.2.1, ANO-AUDIT-001 à 003 (tests sans Flask, port `²`, identifiant `INC-ABC`), chacune avec un test en échec avant la correction.
 - Code : `inventory.py` l. 100-107 ; `docs/journal-anomalies.md`.
 
 **Q10. Quel risque reste-t-il ?**
-- Oral : déduplication imparfaite par nature, supervision seulement simulée, une seule instance qui écrit ; et les anomalies d'audit 002/003 en attente de correction.
+- Oral : déduplication imparfaite par nature, supervision seulement simulée, une seule instance qui écrit ; un port écrit en chiffres non latins est désormais refusé.
 
 **Q11. Expliquez une portion de code produite avec l'aide de l'IA et le test qui la valide.** ★
 - Oral : (à préparer par chacun) par exemple `detect_r1` et `test_t18a` / `test_t18b`. L'IA a été utilisée et déclarée (`docs/transparence-ia.md`) ; nous avons relu, exécuté et testé.
