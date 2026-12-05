@@ -42,11 +42,16 @@ C sait :
 
 ## 4. Extraits de code commentés
 
+> Extraits de code : copiés du dépôt (v1.2.0) ; `...` signale une partie coupée. Toujours relire le passage complet dans le fichier.
+
 ### 4.1 Les formats reconnus (`logs.py`, l. 28-38)
 
 ```python
-SYSLOG_LINE = re.compile(r"^(?P<month>[A-Za-z]{3}) +(?P<day>\d{1,2}) (?P<time>\d{2}:\d{2}:\d{2}) \S+ (?P<program>[\w.-]+)(?:\[\d+\])?: (?P<message>.*)$")
-ISO_LINE = re.compile(r"^(?P<timestamp>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?) \S+ (?P<program>[\w.-]+)(?:\[\d+\])?: (?P<message>.*)$")
+SYSLOG_LINE = re.compile(
+    r"^(?P<month>[A-Za-z]{3}) +(?P<day>\d{1,2}) (?P<time>\d{2}:\d{2}:\d{2}) \S+ (?P<program>[\w.-]+)(?:\[\d+\])?: (?P<message>.*)$")
+ISO_LINE = re.compile(
+    r"^(?P<timestamp>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?) \S+ "
+    r"(?P<program>[\w.-]+)(?:\[\d+\])?: (?P<message>.*)$")
 ACCEPTED = re.compile(r"^Accepted \S+ for (?P<user>\S+) from (?P<ip>\S+)(?: port \d+)?(?: .*)?$")          # M1
 FAILED = re.compile(r"^Failed \S+ for (?:invalid user )?(?P<user>\S+) from (?P<ip>\S+)(?: port \d+)?(?: .*)?$")  # M2, M3
 NOT_ALLOWED = re.compile(r"^User (?P<user>\S+) from (?P<ip>\S+) not allowed because .*$")                   # M4
@@ -136,8 +141,12 @@ for ip, failures in _group(events, SshEventType.FAILURE, key=lambda e: e.ip).ite
             end += 1
         burst = failures[start:end + 1]
         if len(burst) >= rule.failure_threshold:
-            alerts.append(Alert(alert_id=_alert_id("R1", ip, "", burst[0].event_id), rule="R1",
-                                timestamp=burst[rule.failure_threshold - 1].timestamp, ...))
+            alerts.append(Alert(
+                alert_id=_alert_id("R1", ip, "", burst[0].event_id),
+                rule="R1",
+                timestamp=burst[rule.failure_threshold - 1].timestamp,  # moment où le seuil est atteint
+                ...
+            ))
             start = end + 1
         else:
             start += 1
@@ -179,7 +188,7 @@ for success in (e for e in events if e.event_type is SshEventType.SUCCESS):
 ### 4.7 Pas de doublon à la 2e analyse (`incidents.py`, l. 67-80 et 189-193)
 
 ```python
-def _same_alert(alert, known):
+def _same_alert(alert: Alert, known: Alert) -> bool:
     if alert.alert_id == known.alert_id:
         return True
     return (alert.rule == known.rule == "R1" and alert.ip == known.ip

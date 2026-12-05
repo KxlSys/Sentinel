@@ -43,6 +43,8 @@ D sait :
 
 ## 4. Extraits de code commentés
 
+> Extraits de code : copiés du dépôt (v1.2.0) ; `...` signale une partie coupée. Toujours relire le passage complet dans le fichier.
+
 ### 4.1 La table des transitions (`models.py`, l. 68-72)
 
 ```python
@@ -63,7 +65,9 @@ incident = get_incident(incidents, incident_id)
 allowed = ALLOWED_TRANSITIONS[incident.status]
 if new_status not in allowed:
     possible = ", ".join(s.value for s in allowed) or "aucune (incident résolu)"
-    raise InvalidTransitionError(f"{incident.incident_id} : transition {incident.status.value} -> {new_status.value} interdite (possible : {possible})")
+    raise InvalidTransitionError(
+        f"{incident.incident_id} : transition {incident.status.value} -> {new_status.value} interdite "
+        f"(possible : {possible})")
 incident.history.append(StatusChange(incident.status, new_status, now, comment))
 incident.status = new_status
 incident.updated_at = now
@@ -81,9 +85,12 @@ return incident
 
 ```python
 numbers = [int(i.incident_id.split("-")[1]) for i in incidents if i.incident_id.startswith("INC-")]
-incident = Incident(incident_id=f"INC-{max(numbers, default=0) + 1:04d}", ..., status=IncidentStatus.OPEN,
-                    created_at=now, updated_at=now, alert_id=alert_id,
-                    history=[StatusChange(None, IncidentStatus.OPEN, now, "création")])
+incident = Incident(
+    incident_id=f"INC-{max(numbers, default=0) + 1:04d}",
+    description=description, severity=severity, status=IncidentStatus.OPEN,
+    created_at=now, updated_at=now, alert_id=alert_id,
+    history=[StatusChange(None, IncidentStatus.OPEN, now, "création")],
+)
 ...
 for incident in incidents:
     if incident.alert_id == alert.alert_id:

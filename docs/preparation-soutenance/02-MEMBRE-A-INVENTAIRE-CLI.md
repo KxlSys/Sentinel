@@ -45,6 +45,8 @@ pas écrit (CDC §12).
 
 ## 4. Extraits de code commentés
 
+> Extraits de code : copiés du dépôt (v1.2.0) ; `...` signale une partie coupée. Toujours relire le passage complet dans le fichier.
+
 ### 4.1 Lire le fichier : JSON et CSV convergent (`src/inventory.py`, l. 42-57)
 
 ```python
@@ -81,10 +83,16 @@ for line_number, row in enumerate(reader, start=2):  # ligne 1 = en-tête
     row = {key: (value or "").strip() for key, value in row.items() if key is not None}
     key = (row["machine_id"], row["name"], row["ip"], row["environment"])
     if key not in machines:
-        machines[key] = {"id": row["machine_id"], ..., "services": [], "_line": line_number}
+        machines[key] = {
+            "id": row["machine_id"], "name": row["name"], "ip": row["ip"],
+            "environment": row["environment"], "services": [], "_line": line_number,
+        }
     machine = machines[key]
+    # Ligne sans service (machine déclarée sans service) : les trois colonnes sont vides.
     if row["service_name"] or row["port"] or row["timeout"]:
-        machine["services"].append({"name": row["service_name"], "port": row["port"], "timeout": row["timeout"] or None})
+        machine["services"].append(
+            {"name": row["service_name"], "port": row["port"], "timeout": row["timeout"] or None}
+        )
 ```
 
 - Un CSV est « plat » : une machine à 3 services occupe 3 lignes. On **regroupe** les lignes de la même machine.
@@ -164,7 +172,7 @@ Un chemin relatif est résolu par rapport au **dossier du fichier de configurati
 ### 4.6 Le point d'entrée et les codes de sortie (`main.py`, l. 188-217)
 
 ```python
-def main(argv=None, input_func=input) -> int:
+def main(argv: list[str] | None = None, input_func: Callable[[str], str] = input) -> int:
     args = build_parser().parse_args(argv)          # arguments invalides → argparse sort avec le code 2
     ...
     try:
