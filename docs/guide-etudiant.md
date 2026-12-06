@@ -9,7 +9,7 @@ n'importe quelle partie du code (CDC §12).
 python main.py                                   # menu (Python 3.11+ ; « python3 » sous Linux)
 python main.py analyze                           # une commande directement
 python main.py --config donnees_inedites/config.json   # autre jeu de données, sans toucher au code
-python -m unittest discover -s tests -v          # les 174 tests
+python -m unittest discover -s tests -v          # 223 tests (sans Flask : 180 + 43 ignorés)
 ```
 
 Repartir de zéro : supprimer `out/alerts.json` et `out/incidents.json`.

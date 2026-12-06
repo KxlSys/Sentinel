@@ -181,3 +181,75 @@ devient une autre machine, rejetée comme `DUPLICATE_ID`. Le code `INCONSISTENT_
 (la première machine est conservée avec ses 2 services ; une seule anomalie `DUPLICATE_ID`).
 **Limite :** deux lignes du même identifiant qui diffèrent seulement par une faute de frappe (ex. nom mal
 orthographié) sont vues comme un doublon, pas comme une seule machine.
+
+---
+
+## ANO-AUDIT-001 — `python -m unittest` échouait sans Flask
+
+| Champ | Valeur |
+|---|---|
+| Détectée le / par | 05/12/2026, par Claude (assistant IA), lors de l'audit pédagogique (v1.2.0) |
+| Environnement | Windows 11, Python 3.13, sans Flask ; v1.2.0 (`60ff185`) |
+| Priorité | basse (la commande documentée `discover -s tests` fonctionnait) |
+| Statut | corrigée et vérifiée (v1.2.1) |
+
+**Étapes de reproduction :** sans Flask, depuis la racine : `python -m unittest`.
+**Résultat attendu :** tests CLI réussis, tests web ignorés.
+**Résultat obtenu :** `Ran 215 tests … FAILED (errors=1, skipped=40)` — `ModuleNotFoundError: No module named 'flask'`
+à l'import du paquet `web` (la découverte depuis la racine importe tous les paquets).
+**Cause :** `web/__init__.py` importait `create_app`, donc Flask, dès l'import du paquet.
+**Correction :** `web/__init__.py` — `create_app` importe Flask au moment de l'appel. Flask reste facultatif
+pour la CLI ; une vraie erreur d'import de test reste signalée (vérifié avec un module de test volontairement cassé).
+**Test de non-régression :** `tests/test_architecture.py::ArchitectureTest::test_discovery_from_root_works_without_flask`
+(Flask masqué : 0 erreur de découverte ; échouait avant la correction).
+
+---
+
+## ANO-AUDIT-002 — Port « ² » : exception au lieu d'une anomalie
+
+| Champ | Valeur |
+|---|---|
+| Détectée le / par | 05/12/2026, par Claude (assistant IA), lors de l'audit pédagogique (v1.2.0) |
+| Environnement | Windows 11, Python 3.13 ; v1.2.0 (`60ff185`) |
+| Priorité | moyenne (une seule valeur bloquait tout l'inventaire ; erreur 500 côté web) |
+| Statut | corrigée et vérifiée (v1.2.1) |
+
+**Étapes de reproduction :** inventaire CSV avec `m1,web,192.0.2.1,test,ssh,²,3`, puis `python main.py inventory`
+(ou import web du fichier) ; ou `python main.py incidents --convert ²`.
+**Résultat attendu :** service rejeté (`INVALID_SERVICE`), autres machines chargées ; référence inconnue.
+**Résultat obtenu :** `Erreur inattendue (ValueError) : invalid literal for int() with base 10: '²'` ; côté web,
+erreur 500 et fichier laissé dans `out/web/imports/fichiers/` sans entrée de registre.
+**Cause :** `str.isdigit()` accepte les chiffres Unicode (« ² », « ٣ ») que `int()` refuse ou convertit.
+**Correction :** `src/inventory.py::_to_int` et `src/commandes.py` (`_find_alert`, `_incident_id`) : `isascii()`
+**et** `isdigit()` — seuls les chiffres 0-9 sont des nombres. `web/imports.py::importer` : en cas d'erreur
+imprévue pendant la validation, le fichier est supprimé puis l'erreur est signalée.
+**Tests de non-régression :** `tests/test_inventory.py::ValidationTest::test_t05d_port_written_as_text_csv` et
+`test_t05e_port_written_as_text_json` (22, 443 valides ; 70000, 0, -1, ², vide, `abc` invalides ; l'autre machine
+reste chargée), `tests/test_cli.py::EndToEndTest::test_unicode_digit_reference_gives_clear_error`,
+`tests/test_web.py::ImportTest::test_unicode_digit_port_gives_anomaly_not_error_500` et
+`test_unexpected_validation_error_leaves_no_orphan_file`. Tous échouaient avant la correction.
+**Limite :** un port écrit en chiffres non latins (« ٣ ») est désormais refusé, alors qu'il était accepté.
+
+---
+
+## ANO-AUDIT-003 — Identifiant d'incident mal formé (`INC-ABC`)
+
+| Champ | Valeur |
+|---|---|
+| Détectée le / par | 05/12/2026, par Claude (assistant IA), lors de l'audit pédagogique (v1.2.0) |
+| Environnement | Windows 11, Python 3.13 ; v1.2.0 (`60ff185`) |
+| Priorité | moyenne (fichier modifié à la main ou corrompu) |
+| Statut | corrigée et vérifiée (v1.2.1) |
+
+**Étapes de reproduction :** créer un incident, remplacer `INC-0001` par `INC-ABC` dans `out/incidents.json`,
+puis `python main.py incidents --convert 2`.
+**Résultat obtenu :** `Erreur inattendue (ValueError) : invalid literal for int() with base 10: 'ABC'`
+(calcul du numéro suivant dans `create_incident`).
+**Comportement choisi :** le fichier entier est traité comme **illisible**, exactement comme un JSON corrompu :
+message clair, code de sortie 1 (page d'erreur 400 côté web), fichier **jamais** modifié, aucun incident
+supprimé, aucun identifiant généré (donc aucun doublon possible). L'utilisateur corrige ou déplace le fichier.
+**Correction :** `src/incidents.py::incident_from_dict` vérifie le format `INC-<chiffres 0-9>` ; l'erreur est
+transformée en `PersistenceError` par `_load_list` (mécanisme existant).
+**Tests de non-régression :** `tests/test_incidents.py::PersistenceTest::test_t27c_malformed_incident_id_is_reported_and_never_overwritten`
+(6 identifiants invalides, fichier identique octet pour octet), `tests/test_cli.py::EndToEndTest::test_malformed_incident_id_gives_clear_error_and_keeps_file`,
+`tests/test_web.py::ErrorPagesTest::test_malformed_incident_id_gives_clear_error`. Tous échouaient avant la correction.

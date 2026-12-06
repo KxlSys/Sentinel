@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/KxlSys/Sentinel/actions/workflows/ci.yml/badge.svg)](https://github.com/KxlSys/Sentinel/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-39c5cf)
-![Version](https://img.shields.io/badge/version-1.2.0-39c5cf)
+![Version](https://img.shields.io/badge/version-1.2.1-39c5cf)
 ![Dépendances](https://img.shields.io/badge/d%C3%A9pendances-aucune-3fb950)
 
 **Outil de cybersécurité en ligne de commande** : supervision simulée d'un parc de serveurs, détection
@@ -30,7 +30,7 @@ terminal compatible : en sortie redirigée, avec `--no-color` ou la variable `NO
 
 ## Prérequis
 
-- **Python 3.11 ou plus** (Windows, Linux, macOS) : `python --version` (ou `python3`).
+- **Python 3.11 ou plus** (Windows et Linux, vérifiés par la CI ; macOS non vérifié) : `python --version` (ou `python3`).
 - Aucune bibliothèque externe, aucun accès Internet.
 
 ## Installation
@@ -143,7 +143,7 @@ Résultats attendus et obtenus : [`donnees_inedites/README.md`](donnees_inedites
 python -m unittest discover -s tests -v
 ```
 
-À lancer depuis la racine du dépôt : **214 tests, tous réussis** (174 pour la CLI et le moteur, dont 83 tests métier, et 40 pour l'interface web) ; sans Flask, les 174 tests de la CLI passent et les tests web sont ignorés. CI sur Ubuntu et Windows, Python 3.11 à 3.13.
+À lancer depuis la racine du dépôt : **223 tests, tous réussis** (180 pour la CLI et le moteur, dont 86 tests métier, et 43 pour l'interface web) ; sans Flask, les 180 tests de la CLI passent et les 43 tests web sont ignorés (`python -m unittest` seul fonctionne aussi). CI sur Ubuntu et Windows, Python 3.11 à 3.13.
 Plan de tests : [`docs/plan-de-tests.md`](docs/plan-de-tests.md) · Sentinel Crash Test (10/10 OK) :
 [`docs/sentinel-crash-test.md`](docs/sentinel-crash-test.md).
 

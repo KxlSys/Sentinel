@@ -85,6 +85,28 @@ class ValidationTest(InventoryTestCase):
                 result = self.load([machine(services=[{"name": "s", "port": port}])])
                 self.assertEqual(len(result.machines), 1 if valid else 0)
 
+    def test_t05d_port_written_as_text_csv(self):
+        """ANO-AUDIT-002 : « ² » est un chiffre Unicode que int() refuse ; il doit donner une
+        anomalie, pas une exception, et les autres machines restent chargées."""
+        cases = (("22", True), ("443", True), ("70000", False), ("0", False), ("-1", False),
+                 ("²", False), ("", False), ("abc", False))
+        for port, valid in cases:
+            with self.subTest(port=port):
+                path = self.folder / "inv.csv"
+                path.write_text("machine_id,name,ip,environment,service_name,port,timeout\n"
+                                f"m1,web,192.0.2.1,test,s,{port},3\n"
+                                "m2,db,192.0.2.2,test,ssh,22,3\n", encoding="utf-8")
+                result = inventory.load_inventory(path, 3.0)
+                self.assertEqual([m.machine_id for m in result.machines], ["m1", "m2"] if valid else ["m2"])
+                if not valid:
+                    self.assertIn("INVALID_SERVICE", self.codes(result))
+
+    def test_t05e_port_written_as_text_json(self):
+        for port, valid in (("22", True), ("443", True), ("70000", False), ("²", False), ("", False), ("abc", False)):
+            with self.subTest(port=port):
+                result = self.load([machine("m1", services=[{"name": "s", "port": port}]), machine("m2")])
+                self.assertEqual([m.machine_id for m in result.machines], ["m1", "m2"] if valid else ["m2"])
+
     def test_t05b_invalid_service_is_rejected_alone(self):
         result = self.load([machine(services=[{"name": "ssh", "port": 22}, {"name": "bad", "port": 70000}])])
         self.assertEqual([s.name for s in result.machines[0].services], ["ssh"])

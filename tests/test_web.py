@@ -321,6 +321,30 @@ class ImportTest(WebTestCase):
         self.assertEqual(len(list(self.web("imports", "fichiers").iterdir())), 1)  # le fichier rejeté est supprimé
         self.assertFalse(self.historique()["operations"][-2]["succes"])
 
+    def test_unicode_digit_port_gives_anomaly_not_error_500(self):
+        """ANO-AUDIT-002 : un port « ² » donnait une erreur 500 et laissait un fichier orphelin."""
+        actif = self.importer_et_activer("inventory", "inventaire-annexe.csv")
+        contenu = ("machine_id,name,ip,environment,service_name,port,timeout\n"
+                   "m1,web,192.0.2.1,test,ssh,²,3\nm2,db,192.0.2.2,test,ssh,22,3\n").encode("utf-8")
+        response = self.importer("inventory", "port-exposant.csv", contenu)
+        self.assertEqual(response.status_code, 302)
+        page = self.get(response.headers["Location"])
+        for texte in ("1 machine(s) valide(s)", "INVALID_SERVICE", "port invalide : ²"):
+            self.assertIn(texte, page)
+        registre = json.loads(self.web("imports", "registre.json").read_text(encoding="utf-8"))
+        self.assertEqual(registre["actifs"]["inventory"], actif)  # données actives conservées
+        stockes = {e["fichier"] for e in registre["fichiers"]}
+        self.assertEqual({p.name for p in self.web("imports", "fichiers").iterdir()}, stockes)  # aucun orphelin
+
+    def test_unexpected_validation_error_leaves_no_orphan_file(self):
+        from unittest import mock
+
+        with mock.patch("src.inventory.load_inventory", side_effect=RuntimeError("panne simulée")):
+            with self.assertRaises(RuntimeError):  # l'erreur reste signalée (mode test : non convertie en 500)
+                self.importer("inventory", "inventaire-annexe.csv")
+        self.assertEqual(list(self.web("imports", "fichiers").iterdir()), [])
+        self.assertFalse(self.web("imports", "registre.json").exists())
+
     def test_refused_before_validation(self):
         cas = [("scenario", "programme.exe", b"MZ", "extension non autorisée"),
                ("log", "journal.log", b"\x00\x01\xff\xfe", "non textuel"),
@@ -515,6 +539,19 @@ class ErrorPagesTest(WebTestCase):
         self.assertNotIn("détail interne", body)
         self.assertNotIn("Traceback", body)
 
+    def test_malformed_incident_id_gives_clear_error(self):
+        """ANO-AUDIT-003 : pas d'erreur 500, fichier jamais modifié."""
+        fichier = self.resultats("demo", "incidents.json")
+        fichier.parent.mkdir(parents=True, exist_ok=True)
+        fichier.write_text(json.dumps({"version": 1, "incidents": [{
+            "incident_id": "INC-ABC", "alert_id": None, "description": "test", "severity": "HIGH",
+            "status": "OPEN", "created_at": "2026-12-01T10:00:00+01:00", "updated_at": "2026-12-01T10:00:00+01:00",
+            "history": [{"from": None, "to": "OPEN", "at": "2026-12-01T10:00:00+01:00", "comment": "création"}]}]}),
+            encoding="utf-8")
+        avant = fichier.read_bytes()
+        page = self.get("/incidents", code=400)
+        self.assertIn("identifiant d'incident invalide", page)
+        self.assertEqual(fichier.read_bytes(), avant)
 
 class SettingsTest(WebTestCase):
     FORM = {"r1_enabled": "on", "r1_threshold": "7", "r1_window": "10", "r1_severity": "HIGH",
@@ -547,6 +584,7 @@ class SettingsTest(WebTestCase):
         self.assertIn("illisible", page)
         self.assertIn("parametres.json", page)
         self.assertEqual(self.resultats("demo", "parametres.json").read_text(encoding="utf-8"), "{")  # jamais écrasé
+
 
 
 if __name__ == "__main__":

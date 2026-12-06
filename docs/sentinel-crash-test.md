@@ -36,3 +36,4 @@ Détail : [`../donnees_inedites/README.md`](../donnees_inedites/README.md).
 | 30/11/2026 | P0 (`598df77`) | — | 0 | 0 | 10 | (fonctionnalités non implémentées) |
 | 30/11/2026 | `feature/core` | démonstration | 10 | 0 | 0 | Claude (assistant IA) |
 | 30/11/2026 | `feature/core` | **inédites** | 9 | 0 | 1 (cas 10, indépendant des données) | Claude (assistant IA) |
+| 05/12/2026 | v1.2.1 préparée (`b8a60e6`) | démonstration, avec et sans Flask | 10 | 0 | 0 | Claude (assistant IA) |

@@ -73,7 +73,7 @@ B sait :
 
 ## 4. Extraits de code commentés
 
-> Extraits de code : copiés du dépôt (v1.2.0) ; `...` signale une partie coupée. Toujours relire le passage complet dans le fichier.
+> Extraits de code : copiés du dépôt (v1.2.1) ; `...` signale une partie coupée. Toujours relire le passage complet dans le fichier.
 
 ### 4.1 Format du scénario (`data/scenarios.json`)
 

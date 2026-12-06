@@ -1,8 +1,9 @@
 # 11 — Corrections des exercices
 
 > À lire **après** avoir cherché. Les extraits de code ci-dessous ont été **appliqués et exécutés** sur une copie
-> du dépôt le 05/12/2026 (A1, A2, A3, B1, B2, C2, D1, D2, D3, E1 et ANO-AUDIT-002 ensemble : 220 tests, tous verts
-> avec et sans Flask) ; ils ne sont **pas** intégrés au projet.
+> du dépôt le 05/12/2026 : sur la v1.2.0 (A1, A2, A3, B1, B2, C2, D1, D2, D3, E1 et ANO-AUDIT-002 ensemble : 220 tests)
+> puis sur la **v1.2.1** (A1 à E1 ensemble : **228 tests**, tous verts avec et sans Flask) ; ils ne sont **pas**
+> intégrés au projet.
 > Une correction n'est qu'**une** solution possible : l'important est de savoir la justifier.
 
 ## A1 — Compter par environnement
@@ -228,9 +229,13 @@ l'**exigence** avant de corriger.
 Pas de correction unique : comparer vos sorties à celles de `12-SCENARIO-DEMONSTRATION.md` et au parcours de la
 fiche 06 §2.
 
-## Correction proposée pour ANO-AUDIT-002 (pour l'équipe, si elle décide de corriger)
+## ANO-AUDIT-002 — correction appliquée en v1.2.1
 
-`src/inventory.py` l. 210 :
+> La correction ci-dessous est **intégrée** au dépôt en v1.2.1 (branche `fix/pre-soutenance-robustness`), avec des
+> tests plus complets : `ValidationTest.test_t05d_port_written_as_text_csv` et `test_t05e_port_written_as_text_json`.
+> Le test proposé ci-dessous reste un bon exercice de lecture.
+
+`src/inventory.py` `_to_int` :
 
 ```python
 if isinstance(value, str) and value.strip().isascii() and value.strip().isdigit():

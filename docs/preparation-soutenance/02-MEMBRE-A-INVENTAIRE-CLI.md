@@ -45,7 +45,7 @@ pas écrit (CDC §12).
 
 ## 4. Extraits de code commentés
 
-> Extraits de code : copiés du dépôt (v1.2.0) ; `...` signale une partie coupée. Toujours relire le passage complet dans le fichier.
+> Extraits de code : copiés du dépôt (v1.2.1) ; `...` signale une partie coupée. Toujours relire le passage complet dans le fichier.
 
 ### 4.1 Lire le fichier : JSON et CSV convergent (`src/inventory.py`, l. 42-57)
 
@@ -257,22 +257,23 @@ Lancer un test seul : `python -m unittest tests.test_inventory.ValidationTest.te
 3. Montrer **dans le code** la ligne du `continue` (`inventory.py` l. 146) et expliquer pourquoi le programme continue.
 4. Montrer `config.json` → `detection.r1.failure_threshold`, et dire : « le code ne contient aucun seuil ».
 
-## 9. Anomalie relevée pendant l'audit : ANO-AUDIT-002 (non corrigée)
+## 9. Anomalie relevée pendant l'audit : ANO-AUDIT-002 (corrigée en v1.2.1)
 
 | Champ | Valeur |
 |---|---|
 | Titre | un port CSV écrit avec un chiffre Unicode (`²`) arrête tout l'inventaire |
-| Fichier / lignes | `src/inventory.py` l. 210-211 (`_to_int`) ; même cause : `src/commandes.py` l. 259 et 267 |
+| Fichier / lignes | `src/inventory.py` `_to_int` (l. 212-213 en v1.2.1) ; même cause : `src/commandes.py` l. 259 et 267 |
 | Entrée | `inv.csv` : `m1,web,192.0.2.1,production,http,80,` puis `m2,db,192.0.2.2,test,sql,²,` |
 | Attendu (F1) | `m2` rejetée (`INVALID_SERVICE`), `m1` conservée, code 0 |
 | Obtenu | `Erreur inattendue (ValueError) : invalid literal for int() with base 10: '²'`, code 1, **aucune** machine |
 | Cause | `"²".isdigit()` vaut `True` (caractère « chiffre » Unicode) mais `int("²")` lève `ValueError` |
 | Impact | CLI : pas de trace (filet de sécurité), mais traitement interrompu ; web : erreur 500 générique et un fichier importé reste orphelin dans `out/web/imports/fichiers/` |
 | Gravité | moyenne (entrée exotique ; aucune donnée perdue) |
-| Correction proposée | `value.strip().isascii() and value.strip().isdigit()` (et `ref.isascii() and ref.isdigit()` dans `commandes.py`) |
-| Test proposé | `test_csv_non_ascii_digit_port_is_rejected_alone` (code dans `11-CORRECTIONS-EXERCICES.md`) |
-| Vérification faite | sur une **copie** du dépôt : test en échec avant, réussi après ; 215 tests OK avec et sans Flask |
-| État | **en attente de validation de l'équipe** — le dépôt n'est pas modifié |
+| Correction (v1.2.1) | `value.strip().isascii() and value.strip().isdigit()` ; `ref.isascii() and ref.isdigit()` dans `commandes.py` ; côté web, `imports.importer` supprime le fichier si la validation échoue de façon imprévue |
+| Tests de non-régression | `ValidationTest.test_t05d_port_written_as_text_csv` et `test_t05e_port_written_as_text_json` (22, 443 valides ; 70000, 0, -1, `²`, vide, `abc` invalides ; l'autre machine reste chargée) ; `test_cli` : `test_unicode_digit_reference_gives_clear_error` ; `test_web` : `test_unicode_digit_port_gives_anomaly_not_error_500`, `test_unexpected_validation_error_leaves_no_orphan_file` |
+| Vérification | chaque test **échouait avant** la correction et **réussit après** ; 223 tests OK avec Flask, 180 + 43 ignorés sans Flask |
+| Résultat après correction | `Machines valides : 1` + anomalie `INVALID_SERVICE` « port invalide : ² », code 0 |
+| Limite | un port écrit en chiffres non latins (« ٣ ») est désormais refusé, alors qu'il était accepté |
 
 C'est un très bon exemple de « ticket d'anomalie » (support S3 §5) à présenter à l'oral.
 
@@ -286,7 +287,7 @@ C'est un très bon exemple de « ticket d'anomalie » (support S3 §5) à prése
 - [ ] Je sais lancer le menu, chaque commande et `--config`.
 - [ ] Je sais dire ce que fait chaque ligne de `load_inventory` (l. 42-57).
 - [ ] Je sais expliquer `continue` dans `_validate` et la règle des doublons (1re occurrence **valide**).
-- [ ] Je sais expliquer ANO-DEV-001 (cause, correction, test) et ANO-AUDIT-002 (ticket).
+- [ ] Je sais expliquer ANO-DEV-001 et ANO-AUDIT-002 (cause, correction, test avant / après).
 - [ ] Je sais expliquer les codes de sortie 0 / 1 / 2 / 3 / 130.
 - [ ] Je sais expliquer pourquoi `bool` est exclu dans `_require_int`.
 - [ ] Je sais lancer et **expliquer** un test de `test_inventory.py`.

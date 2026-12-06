@@ -80,7 +80,7 @@ OPEN → IN_PROGRESS → RESOLVED n'est écrite **qu'une fois**, dans `src/`.
 | Taille max 16 Kio (1 Mio + 64 Kio pour l'import) | `app.py` l. 28-29, 70-74 | limite les envois abusifs |
 | En-têtes : CSP sans script/style en ligne, `X-Frame-Options: DENY`, `nosniff` | `app.py` l. 83-91 | limite les injections et l'intégration dans une autre page |
 | Erreur imprévue → page 500 générique, aucun détail | `app.py` l. 128-133 | ne pas divulguer de chemin ou de trace |
-| Fichiers importés : extension contrôlée, UTF-8, pas de NUL, **nom généré** (uuid), jamais exécutés | `imports.py` l. 55-91 | aucune traversée de chemin, `data/` jamais modifié |
+| Fichiers importés : extension contrôlée, UTF-8, pas de NUL, **nom généré** (uuid), jamais exécutés | `imports.py` l. 55-95 | aucune traversée de chemin, `data/` jamais modifié |
 | Identifiants vérifiés par regex avant usage | `routes.py` l. 27-29 | 404 propre au lieu d'erreurs |
 
 ## 5. Les jeux de données et l'isolation
@@ -144,4 +144,5 @@ Aucun accès Internet n'est nécessaire une fois les paquets installés (CSS, JS
    une modification.
 4. « Que voit l'utilisateur si un fichier importé est invalide ? » → il est **rejeté**, supprimé, et les données
    actives ne changent pas (test `test_invalid_file_is_rejected_and_never_replaces_active_data`).
-   Exception connue : ANO-AUDIT-002 (fiche 02 §9).
+   Depuis la v1.2.1, un port `²` donne une anomalie et non une erreur 500 ; une erreur imprévue de validation ne
+   laisse aucun fichier orphelin (ANO-AUDIT-002, fiche 02 §9).

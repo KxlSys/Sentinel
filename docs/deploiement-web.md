@@ -1,4 +1,4 @@
-# Déploiement de l'interface web (v1.2) — procédure
+# Déploiement de l'interface web (v1.2.1) — procédure
 
 Interface web **facultative** : la ligne de commande (`python3 main.py`) reste l'interface obligatoire et
 n'a besoin d'aucune dépendance. Ce document décrit une installation simple, sans privilège administrateur,
@@ -23,10 +23,10 @@ ressource externe : l'interface fonctionne hors ligne.
 ```bash
 cd ~/projects/Sentinel
 git fetch --tags origin
-git checkout v1.2.0            # version publiée
+git checkout v1.2.1            # version publiée
 python3 -m venv .venv          # si l'environnement n'existe pas encore
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m unittest discover -s tests   # attendu : 214 tests, tous réussis
+.venv/bin/python -m unittest discover -s tests   # attendu : 223 tests, tous réussis (180 sans Flask)
 ```
 
 Si `python3 -m venv` échoue (paquet `python3-venv` absent sur Debian / Ubuntu) **et sans droit administrateur** :
@@ -132,11 +132,11 @@ manuellement. Le jeu actif, les imports, les résultats et l'historique sont rel
 
 Les fichiers à importer se trouvent dans le dépôt (`exemples_import/`) ; les télécharger depuis GitHub sur le
 poste du navigateur si nécessaire. Contrôles complémentaires : `ss -lnt | grep 8765` (écoute sur `127.0.0.1`
-uniquement) et `python3 main.py --version` (la ligne de commande fonctionne toujours, `1.2.0`).
+uniquement) et `python3 main.py --version` (la ligne de commande fonctionne toujours, `ASSR Sentinel 1.2.1`).
 
 ## 7. Retour arrière
 
-Arrêter (§ 5), `git checkout v1.1.0`, relancer (§ 4). La v1.1 relit `out/web/alerts.json`, `incidents.json` et
+Arrêter (§ 5), `git checkout v1.2.0` (ou `v1.1.0`), relancer (§ 4). En cas de retour vers la v1.1.0, celle-ci relit `out/web/alerts.json`, `incidents.json` et
 `parametres.json`, conservés intacts par la reprise ; les données créées avec la v1.2 restent dans
 `out/web/jeux/`, `imports/` et `historique.json`, ignorées par la v1.1.
 

@@ -22,7 +22,7 @@ D sait :
 | `src/commandes.py` | `run_incidents` (l. 172), sous-menu (l. 188), `_convert` (l. 231), `_change` (l. 239), `run_report` (l. 294) |
 | `out/alerts.json`, `out/incidents.json`, `out/*.csv/json/txt` | fichiers produits (non versionnés) |
 | `docs/exemples/` | rapports exemples versionnés (livrable CDC §10) |
-| `tests/test_incidents.py` (16), `tests/test_rapports.py` (6) | tests |
+| `tests/test_incidents.py` (17), `tests/test_rapports.py` (6) | tests |
 
 ## 3. Fonctions principales
 
@@ -43,7 +43,7 @@ D sait :
 
 ## 4. Extraits de code commentés
 
-> Extraits de code : copiés du dépôt (v1.2.0) ; `...` signale une partie coupée. Toujours relire le passage complet dans le fichier.
+> Extraits de code : copiés du dépôt (v1.2.1) ; `...` signale une partie coupée. Toujours relire le passage complet dans le fichier.
 
 ### 4.1 La table des transitions (`models.py`, l. 68-72)
 
@@ -118,7 +118,7 @@ os.replace(temp_name, path)  # remplacement atomique
 - En cas d'erreur, le fichier temporaire est supprimé (l. 43-46) : test `test_failed_write_keeps_old_file_and_leaves_no_temp_file`.
 - `ensure_ascii=False` : les accents restent lisibles dans le JSON.
 
-### 4.5 Relire sans jamais écraser un fichier corrompu (`incidents.py`, l. 169-186)
+### 4.5 Relire sans jamais écraser un fichier corrompu (`incidents.py`, l. 175-192)
 
 ```python
 if not path.exists():
@@ -137,7 +137,7 @@ except (OSError, ValueError, KeyError, TypeError) as exc:
 Fichier absent = premier lancement (liste vide). Fichier présent mais illisible = **erreur**, et le programme
 s'arrête **avant** toute réécriture : on ne remplace jamais des données qu'on n'a pas su lire.
 
-### 4.6 Dates et JSON (`incidents.py`, l. 147-163)
+### 4.6 Dates et JSON (`incidents.py`, l. 147-169)
 
 ```python
 "created_at": incident.created_at.isoformat(),          # objet → texte "2026-12-05T18:58:40+00:00"
@@ -207,7 +207,7 @@ python -m unittest tests.test_incidents tests.test_rapports -v
 4. `incidents --status INC-0001 OPEN` → refus clair.
 5. `report` → résumé + `supervision.csv`, `alertes-incidents.json`, `resume.txt`. Ouvrir le JSON.
 
-## 9. Anomalie relevée pendant l'audit : ANO-AUDIT-003 (non corrigée)
+## 9. Anomalie relevée pendant l'audit : ANO-AUDIT-003 (corrigée en v1.2.1)
 
 | Champ | Valeur |
 |---|---|
@@ -217,8 +217,10 @@ python -m unittest tests.test_incidents tests.test_rapports -v
 | Obtenu | `Erreur inattendue (ValueError) : invalid literal for int() with base 10: 'ABC'`, code 1 (pas de trace, rien n'est écrit) |
 | Attendu | soit un message métier clair au chargement (« identifiant d'incident invalide »), soit l'identifiant ignoré dans la numérotation |
 | Impact | faible : nécessite une modification manuelle du fichier ; aucune donnée perdue |
-| Correction proposée | ne retenir que les identifiants conformes : `re.fullmatch(r"INC-(\d+)", i.incident_id)` ; ou valider le format dans `incident_from_dict` et lever `PersistenceError` |
-| État | **en attente de validation** — non corrigé |
+| Comportement choisi (v1.2.1) | `incident_from_dict` vérifie le format `INC-<chiffres 0-9>` ; sinon `ValueError`, que `_load_list` transforme en `PersistenceError` : le fichier est signalé **illisible**, comme un JSON corrompu. Rien n'est supprimé, écrasé ni renuméroté ; aucun identifiant n'est généré, donc aucun doublon |
+| Résultat après correction | CLI : `Erreur : fichier de sauvegarde illisible : … (ValueError: identifiant d'incident invalide : 'INC-ABC' (format attendu : INC-0001)). Il n'a pas été modifié : corrigez-le ou déplacez-le.`, code 1 ; web : page d'erreur 400 |
+| Tests de non-régression | `PersistenceTest.test_t27c_malformed_incident_id_is_reported_and_never_overwritten` (6 identifiants invalides, fichier identique octet pour octet) ; `test_cli` : `test_malformed_incident_id_gives_clear_error_and_keeps_file` ; `test_web` : `ErrorPagesTest.test_malformed_incident_id_gives_clear_error` — tous en échec avant, réussis après |
+| Pourquoi ce choix | ignorer l'identifiant dans la numérotation aurait pu produire un doublon ; supprimer l'incident aurait perdu une donnée. Refuser le fichier sans le toucher est la règle déjà appliquée aux fichiers corrompus |
 
 ## 10. Questions et exercices
 

@@ -32,15 +32,15 @@ L'interface web n'est montrée **qu'en option** (1 min, fiche 12 §5), après la
 | Contrôle | Constat (05/12/2026) | Action |
 |---|---|---|
 | Nombre de diapositives | **6** | conforme (CDC §10) |
-| Chiffres | 214 tests (dont 40 web), Crash Test 10/10, CI 6/6, 9/9 sur données inédites, 57 %, 41 lignes / 34 événements / 5 non reconnues | conformes aux exécutions réelles |
+| Chiffres | 223 tests (dont 43 web, 180 sans Flask), Crash Test 10/10, qualification 28/28, livraison 32/32, CI 6/6 (12/12 push+PR), 9/9 sur données inédites, 57 %, 41 lignes / 34 événements / 5 non reconnues | conformes aux exécutions réelles |
 | Noms | « Membre A … D — **Prénom NOM** » (diapo 1) | **à remplacer par les étudiants** |
-| Diapo 3 (notes) | « Membre B — 2 min. Inventaire : … Supervision : … » : l'inventaire est présenté par **B** | **écart** avec le CDC §8 (inventaire = A). Proposition : A présente la moitié « F1 inventaire » de la diapo 3, B la moitié « F2 supervision » |
-| Temps dans les notes | A 1 + 3 min, B 2 min, C 3 min, D 2 min | déséquilibré (A 4 min) : appliquer le tableau §2 |
+| Diapo 3 (notes) | v1.2.0 : « Membre B — 2 min. Inventaire : … » (écart avec le CDC §8) | **corrigé en v1.2.1** : « Membre A puis Membre B — 2 min (1 min chacun) » : A présente F1 inventaire, B présente F2 supervision |
+| Temps dans les notes | A 1 min (D1), Tous 3 min / 45 s chacun (D2), diapos 3-5 en appui de la démo (2 min chacun), 6 min questions (~1 min 30 chacun), Tous 2 min / 30 s chacun (D6) | **corrigé en v1.2.1** : total **20 min** conforme au tableau §2 |
 | Web | présenté comme « extension facultative » (diapos 2 et 6) | conforme (CDC §3, §15) |
 | Limites | « supervision simulée · déduplication imparfaite · une instance en écriture » | conforme au README |
 
-Le fichier `docs/soutenance.md` (texte de la soutenance) indique encore « 174 tests » sur la diapo 5 ; le PowerPoint
-indique 214. Aligner le texte si l'équipe le valide. Cet audit **ne modifie pas** le PowerPoint ni `soutenance.md`.
+En v1.2.1, `docs/soutenance.md` et le PowerPoint sont alignés : 223 tests (dont 43 web), diapositive 3 partagée A / B,
+6 diapositives. Les noms « Prénom NOM » restent **à remplacer par les étudiants**.
 
 ## 4. Démonstration obligatoire puis extension
 
@@ -97,10 +97,10 @@ membres lors de la répétition (A interroge C, B interroge D, etc.).
 
 ## 7. Check-list collective (J-1)
 
-- [ ] Noms complétés (journal, PowerPoint) ; écart de la diapo 3 réglé
+- [ ] Noms complétés (journal, PowerPoint)
 - [ ] Deux répétitions chronométrées (≤ 20 min), chacun ≈ 5 min
 - [ ] Démonstration CLI rejouée sur un PC sans réseau
 - [ ] `.venv` installé si l'on veut montrer le web en local
 - [ ] Chacun a lancé et expliqué son test (fiche 12 §2 étape 5)
-- [ ] Décision prise sur ANO-AUDIT-001/002/003 (corriger ou présenter comme anomalies connues)
+- [ ] Chacun sait présenter ANO-AUDIT-001/002/003 (corrigées en v1.2.1) : symptôme, cause, test
 - [ ] Journal d'équipe et bilan S3 complétés **par les étudiants**
