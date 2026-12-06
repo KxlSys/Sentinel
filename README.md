@@ -196,8 +196,9 @@ Captures réelles (ordinateur et smartphone) : v1.2 [`docs/captures/web-v12/`](d
 
 ## Soutenance
 
-Contenu des 6 diapositives, scénario de démonstration à 4 et test présenté par chaque membre :
-[`docs/soutenance.md`](docs/soutenance.md).
+Le support de six diapositives est conservé dans
+[`docs/soutenance/ASSR-Sentinel-Soutenance.pptx`](docs/soutenance/ASSR-Sentinel-Soutenance.pptx).
+Les notes de préparation internes sont distribuées séparément à l'équipe.
 
 ## Équipe et IA
 
