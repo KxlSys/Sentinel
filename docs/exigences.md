@@ -57,7 +57,7 @@ Sources : **CDC** = cahier des charges · **S3** = support pédagogique Séance 
 | Plan de tests ≥ 10 cas, ≥ 5 automatisés | `docs/plan-de-tests.md` | ✅ |
 | Rapports exemples CSV / JSON / TXT générés | `docs/exemples/` | ✅ |
 | Journal d'équipe, usage de l'IA | `docs/journal-equipe.md`, `docs/transparence-ia.md` | ⏳ à compléter par l'équipe |
-| Soutenance ≤ 6 diapositives | `docs/soutenance.md`, `docs/soutenance/ASSR-Sentinel-Soutenance.pptx` (6 diapositives) | ✅ support prêt (noms à compléter par l'équipe) |
+| Soutenance ≤ 6 diapositives | `docs/soutenance/ASSR-Sentinel-Soutenance.pptx` (6 diapositives) | ✅ support prêt (noms à compléter par l'équipe) |
 | S3 Sentinel Crash Test | `docs/sentinel-crash-test.md` | ✅ (10/10 OK) |
 | S3 Anomalie corrigée et retestée | `docs/journal-anomalies.md` | ✅ |
 | S3 / CDC §11 Démonstration sur données inédites | `donnees_inedites/`, T31 | ✅ |

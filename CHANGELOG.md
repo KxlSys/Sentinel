@@ -26,9 +26,9 @@ Aucune nouvelle fonctionnalité ; aucune règle métier modifiée. Détail : `do
   contrôles de qualification 28/28, contrôles de livraison 32/32, CI 12/12.
 
 ### Documentation
-- Soutenance (`docs/soutenance.md`, PowerPoint) : diapositive 3 partagée entre les membres A (inventaire) et
+- Soutenance (PowerPoint) : diapositive 3 partagée entre les membres A (inventaire) et
   B (supervision) ; nombres de tests mis à jour. README : macOS indiqué comme non vérifié.
-- Fiches de préparation `docs/preparation-soutenance/` alignées sur la v1.2.1.
+- Fiches de préparation internes alignées sur la v1.2.1.
 
 ## [1.2.0] — 2026-12-01 (Interactive Web Edition)
 
@@ -68,7 +68,7 @@ Aucune nouvelle fonctionnalité ; aucune règle métier modifiée. Détail : `do
 - 214 tests réussis (sans Flask : 174 réussis, 40 ignorés) ; CI 6/6 (Ubuntu et Windows, Python 3.11 à 3.13).
 - Démonstration en 15 étapes dans Chrome avec redémarrage réel du serveur : 15/15, aucune erreur JS ni CSP.
 - 32 contrôles de livraison (migration v1.1 répétée, isolation, obsolescence, imports, persistance, liens et
-  boutons, libellés de formulaires, performance, sauvegarde / restauration) : voir `docs/audit-v1.2.md`.
+  boutons, libellés de formulaires, performance, sauvegarde / restauration).
 - OSV : aucune vulnérabilité connue sur les 8 paquets installés.
 
 ### Inchangé
@@ -130,7 +130,7 @@ Première version livrée : les six fonctionnalités obligatoires du cahier des 
   messages [OK] ; variable `FORCE_COLOR` ; captures réelles dans `docs/captures/`.
 - Jeu de données inédit `donnees_inedites/` (issu des données d'un membre de l'équipe), test T31.
 - Corrigé ANO-DEV-001 : en CSV, un identifiant en double rejetait aussi la machine valide.
-- 175 tests ; documentation finale ; contenu de la soutenance (`docs/soutenance.md`).
+- 175 tests ; documentation finale ; contenu de la soutenance.
 
 ### Implémentation complète (`feature/core`), 2026-11-30
 
@@ -154,7 +154,7 @@ Première version livrée : les six fonctionnalités obligatoires du cahier des 
 - INT-20 : `display.max_anomalies` (facultatif, 20 par défaut) et `affichage.format_anomalies()`
   (total, affichées, non affichées toujours indiqués).
 - `LogParseResult.ignored_lines` (lignes `Invalid user …` reconnues mais non comptées comme échecs).
-- Zones par lot dans `main.py` et fiches de mission `docs/missions/` (développement parallèle, INT-22).
+- Répartition par lot pour le développement parallèle (INT-22).
 - Spécification des journaux SSH (INT-21) et lignes de démonstration associées dans `data/ssh.log`.
 - 18 tests (86 au total), dont 4 de non-régression.
 

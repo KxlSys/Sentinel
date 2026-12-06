@@ -20,8 +20,9 @@ Branches de travail prévues :
 | C | Analyse SSH et détection | `feature/ssh-detection` |
 | D | Alertes, incidents, rapports | `feature/incidents-reports` |
 
-**Développement parallèle :** règles détaillées et fiche de chaque lot dans [`docs/missions/`](docs/missions/README.md)
-(zones de `main.py`, fichiers communs coordonnés par le responsable de l'intégration).
+**Développement parallèle :** l'organisation historique est consignée dans le
+[`journal d'équipe`](docs/journal-equipe.md). Les contributions au projet livré doivent suivre les
+contrats et la documentation technique publiés.
 
 **Ordre de démarrage.** Les branches `feature/*` ne sont créées **qu'après** la fusion de la PR de
 fondation (`chore/project-foundation` → `main`), à partir de `main` à jour. Ainsi tout le monde part des

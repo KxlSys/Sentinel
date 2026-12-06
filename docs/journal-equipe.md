@@ -79,7 +79,7 @@ instruction de l'équipe, après audit de ChatGPT. **Aucune relecture humaine** 
 ### 2026-11-30 — P0-GATE (qualification finale)
 
 **Réalisé :** arbitrages définitifs, 5 anomalies corrigées avec tests de non-régression, préparation du
-développement parallèle (`docs/missions/`). Travail **généré par Claude (assistant IA)**. **Aucune relecture humaine** à ce jour.
+développement parallèle. Travail **généré par Claude (assistant IA)**. **Aucune relecture humaine** à ce jour.
 
 **Tests :** 86 tests exécutés par l'assistant IA — tous réussis.
 
@@ -116,8 +116,8 @@ usage de l'IA).*
 
 ## 4. Bilan final (à rédiger le 6/12)
 
-Modèle détaillé : [`preparation-soutenance.md`](preparation-soutenance.md) §4 (membres, contributions réelles,
-anomalie trouvée, correction, résultat du nouveau test, risque restant).
+Le bilan doit indiquer les membres, leurs contributions réelles, une anomalie trouvée, sa correction,
+le résultat du nouveau test et le risque restant.
 
 - Répartition effective du travail :
 - Principales difficultés :
