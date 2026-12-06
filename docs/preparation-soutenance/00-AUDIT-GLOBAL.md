@@ -4,7 +4,7 @@
 > Il ne modifie **aucune** logique métier : il décrit le code tel qu'il est, avec ses limites.
 > **Mise à jour v1.2.1 (05/12/2026)** : les trois anomalies relevées (§5) sont corrigées sur la branche
 > `fix/pre-soutenance-robustness` ; les chiffres, lignes et statuts de ces fiches correspondent à la v1.2.1.
-> Les noms des étudiants et leurs contributions historiques ne sont **pas** connus de l'auteur et ne sont donc pas
+> Les noms des étudiants et leurs contributions historiques ne sont **pas** connus de l'assistant IA et ne sont donc pas
 > indiqués ici : chaque membre complète lui-même ce qui le concerne.
 
 ## 1. Sources utilisées
@@ -74,7 +74,7 @@ Répartition selon le CDC §8 : **A** Inventaire et CLI · **B** Supervision · 
 | `src/rapports.py` | F5 : exports CSV / JSON / TXT | `export_supervision_csv` (l. 18), `export_alerts_incidents_json` (l. 34), `build_text_summary` (l. 51), `export_text_summary` (l. 95) | `csv`, `src.incidents` | `commandes.py`, web | F5 | `tests/test_rapports.py` | D |
 | `src/models.py` | structures de données communes | énumérations (l. 27-72), `ALLOWED_TRANSITIONS` (l. 68), `Anomaly` (l. 81), `Machine` (l. 112), `SupervisionReport` (l. 171), `SshEvent` (l. 196), `Alert` (l. 244), `Incident` (l. 268) | `dataclasses`, `enum` | tous | F1-F5 | `tests/test_models.py` | Commun |
 | `src/exceptions.py` | erreurs métier | `SentinelError` et 10 sous-classes | — | tous | F6 | indirectement partout | Commun |
-| `src/__init__.py` | version, nom | `__version__ = "1.2.0"` | — | `main.py`, web | — | `test_architecture.py` | Commun |
+| `src/__init__.py` | version, nom | `__version__ = "1.2.1"` | — | `main.py`, web | — | `test_architecture.py` | Commun |
 
 ### 4.2 Données fictives
 

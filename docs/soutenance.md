@@ -3,13 +3,13 @@
 Support PowerPoint : [`soutenance/ASSR-Sentinel-Soutenance.pptx`](soutenance/ASSR-Sentinel-Soutenance.pptx)
 (6 diapositives, notes de présentation incluses ; remplacer « Prénom NOM » par les noms réels).
 
-Durée (CDC §14) : 20 min — 4 min architecture, 8 min démonstration, 6 min questions et modification en direct,
-2 min bilan. **Chaque membre parle.** Tous les chiffres ci-dessous viennent de l'exécution réelle du programme
-(données `data/` et `donnees_inedites/`, 30/11/2026). Images : [`captures/`](captures/).
+Durée (CDC §14) : 20 min — 4 min architecture (diapos 1-2), 8 min démonstration (diapos 3-5 en appui), 6 min questions et modification en direct,
+2 min bilan (diapo 6). **Chaque membre parle (~5 min chacun).** Tous les chiffres ci-dessous viennent de l'exécution réelle du programme
+(données `data/` et `donnees_inedites/`, v1.2.1). Images : [`captures/`](captures/).
 
 ---
 
-## Diapositive 1 — Le projet et ses objectifs *(Membre A, 1 min)*
+## Diapositive 1 — Le projet et ses objectifs *(Membre A, 1 min — 0:00 à 1:00)*
 
 **ASSR Sentinel** : outil Python en ligne de commande pour un petit parc de serveurs.
 - Contrôler la disponibilité des services (supervision **simulée**, sans réseau).
@@ -19,7 +19,7 @@ Durée (CDC §14) : 20 min — 4 min architecture, 8 min démonstration, 6 min q
 
 *Image : `captures/01-accueil.svg`*
 
-## Diapositive 2 — Architecture et équipe *(Membre A, 3 min)*
+## Diapositive 2 — Architecture et équipe *(Tous, 3 min — 45 s par membre, 1:00 à 4:00)*
 
 ```text
 main.py ─► src/commandes.py ─► inventory · supervision · logs · incidents · rapports
@@ -36,7 +36,7 @@ main.py ─► src/commandes.py ─► inventory · supervision · logs · incid
 Règles : les modules métier **renvoient des données** (aucun `print`) ; seul `commandes.py` affiche ;
 tout se règle dans `config.json` ; une donnée invalide devient une **anomalie** sans arrêter le programme.
 
-## Diapositive 3 — Inventaire et supervision *(Membre A puis Membre B, 2 min)*
+## Diapositive 3 — Inventaire et supervision *(en appui de la démo : Membre A 2 min, Membre B 2 min — 4:00 à 8:00)*
 
 - **Membre A — inventaire** : démonstration **3 machines valides, 6 anomalies** (doublon, IP `192.0.2.300`,
   port 70000, nom manquant, machine sans service).
@@ -45,7 +45,7 @@ tout se règle dans `config.json` ; une donnée invalide devient une **anomalie*
 
 *Images : `captures/02-inventaire.svg`, `captures/03-supervision.svg`*
 
-## Diapositive 4 — Analyse SSH et règles R1 / R2 *(Membre C, 3 min)*
+## Diapositive 4 — Analyse SSH et règles R1 / R2 *(en appui de la démo : Membre C, 2 min — 8:00 à 10:00)*
 
 - `ssh.log` : **41 lignes → 34 événements, 5 lignes non reconnues** (comptées, jamais supprimées).
 - Événements **triés par date** : l'ordre du fichier ne change rien.
@@ -56,25 +56,26 @@ tout se règle dans `config.json` ; une donnée invalide devient une **anomalie*
 
 *Image : `captures/04-analyse-ssh.svg`*
 
-## Diapositive 5 — Incidents, rapports et tests *(Membre D, 2 min)*
+## Diapositive 5 — Incidents, rapports et tests *(en appui de la démo : Membre D, 2 min — 10:00 à 12:00)*
 
 - Une alerte → au plus **un** incident ; transitions interdites refusées ; historique daté ; sauvegarde JSON
   atomique, retrouvée après redémarrage.
 - Rapports : `supervision.csv`, `alertes-incidents.json`, `resume.txt` (exemples dans `docs/exemples/`).
 - **223 tests automatisés**, dont **86 tests métier** : tous réussis avec Flask ; sans Flask, 180 réussis et
-  43 ignorés (tests de l'interface web facultative). CI : Ubuntu et Windows, Python 3.11 à 3.13.
-- **Sentinel Crash Test : 10 / 10 OK**, rejoué sur un **jeu de données inédit** (autres machines, seuil R2 = 3).
+  43 ignorés (tests de l'interface web facultative). CI : Ubuntu et Windows, Python 3.11 à 3.13 (12/12 sur push + PR).
+- **Sentinel Crash Test : 10 / 10 OK**, rejoué sur un **jeu de données inédit** (autres machines, seuil R2 = 3) ;
+  contrôles de qualification **28/28** et contrôles de livraison **32/32**.
 
 *Images : `captures/06-incident-detail.svg`, `captures/07-rapports.svg`*
 
-## Diapositive 6 — Démonstration, bilan et limites *(tous, 1 min + démo)*
+## Diapositive 6 — Démonstration, bilan et limites *(Tous, 2 min de bilan — 30 s par membre, 18:00 à 20:00 ; après les 6 min de questions)*
 
 - **Bilan** : les 6 fonctionnalités obligatoires fonctionnent, sur des données jamais vues pendant le développement.
 - **Anomalies corrigées** : ANO-DEV-001 — un doublon dans un inventaire CSV faisait aussi disparaître la machine
   valide ; ANO-AUDIT-001 à 003 (v1.2.1) — tests sans Flask, port « ² », identifiant `INC-ABC`. Chacune a son
   test de non-régression.
 - **Limites** : supervision seulement simulée ; déduplication imparfaite par nature ; une seule instance qui écrit.
-- **IA** : utilisée et déclarée (`docs/transparence-ia.md`) ; chaque membre explique son code.
+- **IA** : outil d'assistance utilisé et déclaré (`docs/transparence-ia.md`) ; chaque membre explique son code.
 
 ---
 

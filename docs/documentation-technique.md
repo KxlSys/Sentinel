@@ -1,6 +1,6 @@
 # ASSR Sentinel — Documentation technique
 
-*Livrable du cahier des charges §10 (2 à 3 pages). Version 1.0.0.*
+*Livrable du cahier des charges §10 (2 à 3 pages). Version 1.2.1.*
 
 ## 1. Architecture
 

@@ -3,7 +3,7 @@
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 Version actuelle : **1.2.1** (correctifs de robustesse avant soutenance ; la CLI reste l'interface obligatoire).
 
-## [1.2.1] — 2026-12-05 (correctifs avant soutenance — tag en attente de validation)
+## [1.2.1] — 2026-12-06 (correctifs de robustesse avant soutenance)
 
 Aucune nouvelle fonctionnalité ; aucune règle métier modifiée. Détail : `docs/journal-anomalies.md`.
 
@@ -22,7 +22,8 @@ Aucune nouvelle fonctionnalité ; aucune règle métier modifiée. Détail : `do
 
 ### Tests
 - 9 tests de non-régression : **223 tests** (avec Flask : 223 réussis ; sans Flask : 180 réussis, 43 ignorés),
-  avec `python -m unittest` comme avec `python -m unittest discover -s tests`.
+  avec `python -m unittest` comme avec `python -m unittest discover -s tests` ; Crash Test 10/10,
+  contrôles de qualification 28/28, contrôles de livraison 32/32, CI 12/12.
 
 ### Documentation
 - Soutenance (`docs/soutenance.md`, PowerPoint) : diapositive 3 partagée entre les membres A (inventaire) et

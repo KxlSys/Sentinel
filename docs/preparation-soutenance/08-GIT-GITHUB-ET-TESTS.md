@@ -16,15 +16,15 @@
 | **CI** (GitHub Actions) | tests lancés automatiquement à chaque push / PR (`.github/workflows/ci.yml`) |
 | **origin** | le dépôt distant GitHub `KxlSys/Sentinel` |
 
-### 1.2 Historique réel du projet (vérifié le 05/12/2026)
+### 1.2 Historique réel du projet (v1.2.1)
 
 | Version | Tag → commit | Contenu | État réel |
 |---|---|---|---|
 | **v1.0.0** | `v1.0.0` → `bcb2f15` (fusion PR #3, 30/11) | **CLI** complète : F1-F6, 174 tests | publiée (tag + release) |
 | **v1.1.0** | `v1.1.0` → `178d91e` (fusion PR #4, 30/11) | + **interface web** Flask (lecture et actions de base) ; 189 tests | publiée |
-| **v1.2.0** | `v1.2.0` → `60ff185` (fusion PR #5, 01/12) | + web **interactif** : import, jeux de données, exécutions à la demande, historique ; 214 tests | publiée ; **version actuelle de `main`** |
+| **v1.2.0** | `v1.2.0` → `60ff185` (fusion PR #5, 01/12) | + web **interactif** : import, jeux de données, exécutions à la demande, historique ; 214 tests | publiée |
 | (fiches) | branche `docs/preparation-soutenance` | ces fiches pédagogiques, aucun code modifié | fusionnée dans `main` (PR #6, `0a496c2`) |
-| **v1.2.1** (préparée) | branche `fix/pre-soutenance-robustness` | correctifs ANO-AUDIT-001 à 003, 223 tests ; aucune nouvelle fonctionnalité | PR ouverte, **non fusionnée** ; tag **non créé** (en attente de validation) |
+| **v1.2.1** | `v1.2.1` (fusion PR #7, 06/12) | correctifs ANO-AUDIT-001 à 003, 223 tests (180 sans Flask), alignement soutenance ; aucune nouvelle fonctionnalité | **version actuelle de `main`** (tag + release) |
 
 PR antérieures : #1 (fondations), #2 (fonctionnalités F1-F6). Les commits sont enregistrés sous l'identité Git du
 compte propriétaire du dépôt et ont été **produits par l'assistant IA** sur instruction de l'équipe (voir
@@ -159,7 +159,7 @@ Suite complète après les trois corrections : 223 tests OK avec Flask ; 180 OK 
 
 ## 4. Check-list
 
-- [ ] Je sais dire ce qu'il y a dans v1.0.0, v1.1.0, v1.2.0 et la v1.2.1 préparée, et laquelle est sur `main`.
+- [ ] Je sais dire ce qu'il y a dans v1.0.0, v1.1.0, v1.2.0 et v1.2.1, et laquelle est sur `main` (`v1.2.1`).
 - [ ] Je sais restaurer une ancienne version sans toucher à `main`.
 - [ ] Je tape **toujours** `python -m unittest discover -s tests -v`.
 - [ ] Je sais lancer **un** test et l'expliquer (structure, données, assertion).

@@ -11,7 +11,7 @@ sur une copie de `donnees_inedites/`. Les dates « Créé le » dépendent du mo
 
 | Quand | Action | Qui |
 |---|---|---|
-| Veille | `git switch main && git pull` ; `python main.py --version` → la version présentée (`ASSR Sentinel 1.2.1` si la PR des correctifs est fusionnée, sinon `1.2.0`) | A |
+| Veille | `git switch main && git pull` ; `python main.py --version` → `ASSR Sentinel 1.2.1` | A |
 | Veille | `python -m unittest discover -s tests -v` → OK | chacun sur son PC |
 | Veille | répétition complète chronométrée (2 fois) | tous |
 | Veille | copie du projet sur clé USB **et** sur un 2e PC (secours) | D |
@@ -60,7 +60,7 @@ Attendu (réel) : M01 https DOWN (certificat expiré, simulé), M02 mysql ERROR,
 À dire : « Aucun accès réseau : les statuts sont lus dans le scénario JSON. Le contrôle TCP réel est facultatif et
 n'est pas réalisé. »
 
-### Étape 3 — Membre C (2 min 30) : analyse SSH, R1/R2, déduplication, seuil
+### Étape 3 — Membre C (2 min) : analyse SSH, R1/R2, déduplication, seuil
 
 ```bash
 sen analyze          # 1re fois
@@ -76,7 +76,7 @@ Changement de seuil **sans toucher au code** : ouvrir `donnees_inedites/config.j
 `detection.r2.failure_threshold` de 3 à **2**, enregistrer, puis `sen analyze` → une 3e alerte
 **R2 `alice` depuis `192.0.2.60`** (11:12:00). **Remettre 3 immédiatement** (`git restore donnees_inedites/config.json`).
 
-### Étape 4 — Membre D (2 min 30) : incidents, redémarrage, rapports
+### Étape 4 — Membre D (2 min) : incidents, redémarrage, rapports
 
 ```bash
 sen incidents                                         # alertes sans incident, numérotées
@@ -138,7 +138,7 @@ Dire : « C'est une extension facultative qui appelle le même moteur. »
 
 ## 7. Check-list juste avant de commencer
 
-- [ ] `python main.py --version` → version présentée (1.2.1 après fusion des correctifs)
+- [ ] `python main.py --version` → `ASSR Sentinel 1.2.1`
 - [ ] `out/inedit/` supprimé ; `git status` propre
 - [ ] seuil R2 = 3
 - [ ] terminal à la racine du projet, police lisible

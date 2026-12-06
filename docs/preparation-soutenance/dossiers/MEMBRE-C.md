@@ -8,7 +8,7 @@
 | Questions | [`../09-QUESTIONS-SOUTENANCE.md`](../09-QUESTIONS-SOUTENANCE.md), partie **C** (C1 à C10) + questions communes |
 | Exercices (sans correction) | [`../10-EXERCICES-PRATIQUES.md`](../10-EXERCICES-PRATIQUES.md), **C1 à C3** + E1, E2 |
 | Corrections (après avoir cherché) | [`../11-CORRECTIONS-EXERCICES.md`](../11-CORRECTIONS-EXERCICES.md), C1 à C3, E1, E2 |
-| Sa partie de la démonstration | [`../12-SCENARIO-DEMONSTRATION.md`](../12-SCENARIO-DEMONSTRATION.md), **étape 3** (2 min 30, avec changement de seuil) |
+| Sa partie de la démonstration | [`../12-SCENARIO-DEMONSTRATION.md`](../12-SCENARIO-DEMONSTRATION.md), **étape 3** (2 min, avec changement de seuil) |
 | Son temps de parole | [`../13-REPARTITION-SOUTENANCE.md`](../13-REPARTITION-SOUTENANCE.md) §2 : son module sur la diapo 2, diapo 4, démo étape 3, bilan (anomalie et test) |
 
 ## Fonctions essentielles

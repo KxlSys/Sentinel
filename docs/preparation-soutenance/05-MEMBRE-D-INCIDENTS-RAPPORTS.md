@@ -22,7 +22,7 @@ D sait :
 | `src/commandes.py` | `run_incidents` (l. 172), sous-menu (l. 188), `_convert` (l. 231), `_change` (l. 239), `run_report` (l. 294) |
 | `out/alerts.json`, `out/incidents.json`, `out/*.csv/json/txt` | fichiers produits (non versionnés) |
 | `docs/exemples/` | rapports exemples versionnés (livrable CDC §10) |
-| `tests/test_incidents.py` (16), `tests/test_rapports.py` (6) | tests |
+| `tests/test_incidents.py` (17), `tests/test_rapports.py` (6) | tests |
 
 ## 3. Fonctions principales
 
